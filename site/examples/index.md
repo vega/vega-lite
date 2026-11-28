@@ -63,4 +63,4 @@ Here we list great examples of Vega-Lite visualizations that were created by the
 - [Dashboard for the Effects of Labor Market Subsidies in Austria](https://observablehq.com/@schmoigl/effektivitat) by [@schmoigl](https://observablehq.com/@schmoigl)
 - [Size of People around the World](https://observablehq.com/@schmoigl/makeover2) by [@schmoigl](https://observablehq.com/@schmoigl)
 - [Diverging Dot Plot](https://observablehq.com/d/2d34f7b4448f1969) by [@shadfrigui](https://x.com/shadfrigui)
-
+- [Comparing y-axis ranges with Grand Canyon visitation](https://gist.github.com/lmo0317/5721c6c7617080189324e79d9bcfc438#file-readme-md) by ModuMath
