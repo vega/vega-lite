@@ -1404,7 +1404,8 @@ export function valueExpr(
     undefinedIfExprNotRequired?: boolean;
   },
 ): string {
-  const unit = timeUnit && normalizeTimeUnit(timeUnit)?.unit;
+  const normalizedTimeUnit = timeUnit && normalizeTimeUnit(timeUnit);
+  const unit = normalizedTimeUnit?.unit;
   let isTime = unit || type === 'temporal';
 
   let expr;
@@ -1414,7 +1415,7 @@ export function valueExpr(
     expr = v.signal;
   } else if (isDateTime(v)) {
     isTime = true;
-    expr = dateTimeToExpr(v);
+    expr = dateTimeToExpr(normalizedTimeUnit?.utc ? {...v, utc: true} : v);
   } else if (isString(v) || isNumber(v)) {
     if (isTime) {
       expr = `datetime(${stringify(v)})`;
@@ -1422,7 +1423,7 @@ export function valueExpr(
       if (isLocalSingleTimeUnit(unit)) {
         // for single timeUnit, we will use dateTimeToExpr to convert number/string to match the timeUnit
         if ((isNumber(v) && v < 10000) || (isString(v) && isNaN(Date.parse(v)))) {
-          expr = dateTimeToExpr({[unit]: v});
+          expr = dateTimeToExpr({[unit]: v, ...(normalizedTimeUnit?.utc ? {utc: true} : {})});
         }
       }
     }

@@ -70,9 +70,23 @@ describe('timeUnit', () => {
     });
 
     it('should return correct field expression with utc for milliseconds', () => {
-      expect(fieldExpr('utcquarter', 'x')).toBe('datetime(2012, (utcquarter(datum["x"])-1)*3, 1, 0, 0, 0, 0)');
+      expect(fieldExpr('utcquarter', 'x')).toBe('utc(2012, (utcquarter(datum["x"])-1)*3, 1, 0, 0, 0, 0)');
 
-      expect(fieldExpr('utcmilliseconds', 'x')).toBe('datetime(2012, 0, 1, 0, 0, 0, utcmilliseconds(datum["x"]))');
+      expect(fieldExpr('utcmilliseconds', 'x')).toBe('utc(2012, 0, 1, 0, 0, 0, utcmilliseconds(datum["x"]))');
+    });
+
+    it('should return correct field expression for week', () => {
+      expect(fieldExpr('week', 'x')).toBe(
+        'datetime(2012, 0, week(datum["x"])*7-((day(datetime(2012, 0, 1))+6)%7), 0, 0, 0, 0)',
+      );
+      expect(fieldExpr('utcweek', 'x')).toBe(
+        'utc(2012, 0, utcweek(datum["x"])*7-((utcday(utc(2012, 0, 1))+6)%7), 0, 0, 0, 0)',
+      );
+    });
+
+    it('should return correct field expression for day of year', () => {
+      expect(fieldExpr('dayofyear', 'x')).toBe('datetime(2012, 0, dayofyear(datum["x"]), 0, 0, 0, 0)');
+      expect(fieldExpr('yeardayofyear', 'x')).toBe('datetime(year(datum["x"]), 0, dayofyear(datum["x"]), 0, 0, 0, 0)');
     });
   });
 
