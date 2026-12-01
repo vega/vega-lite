@@ -48,7 +48,7 @@
           "type": "stack",
           "groupby": ["date"],
           "field": "price",
-          "sort": {"field": ["price"], "order": ["descending"]},
+          "sort": {"field": [], "order": []},
           "as": ["price_start", "price_end"],
           "offset": "zero"
         },
