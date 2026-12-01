@@ -1,4 +1,4 @@
-import {Gradient, ScaleType, SignalRef, Text, TimeFormatSpecifier} from 'vega';
+import {Gradient, LabelAnchor, ScaleType, SignalRef, Text, TimeFormatSpecifier} from 'vega';
 import {isArray, isBoolean, isNumber, isString} from 'vega-util';
 import {isPrimitive} from './util.js';
 import {
@@ -46,6 +46,7 @@ import {
   STROKEOPACITY,
   STROKEWIDTH,
   TEXT,
+  LABEL,
   THETA,
   THETA2,
   TIME,
@@ -203,6 +204,50 @@ export type TextDef<F extends Field> =
   | FieldOrDatumDefWithCondition<StringFieldDef<F>, Text>
   | FieldOrDatumDefWithCondition<StringDatumDef<F>, Text>
   | ValueDefWithCondition<StringFieldDef<F>, Text>;
+
+/**
+ * A position of a label relative to the bounds of the mark item it labels.
+ */
+export interface LabelPosition {
+  /**
+   * The side or corner of the item where the label is placed.
+   * One of `"top-left"`, `"top"`, `"top-right"`, `"left"`, `"middle"`, `"right"`, `"bottom-left"`, `"bottom"`, or `"bottom-right"`.
+   */
+  anchor: LabelAnchor;
+
+  /**
+   * The distance in pixels between the bounds of the item and the label.
+   * A negative offset places the label inside the bounds.
+   *
+   * __Default value:__ `2`
+   */
+  offset?: number;
+}
+
+export interface LabelDefMixins {
+  /**
+   * Candidate positions of the label, tried in order. A label that collides at every position is hidden.
+   *
+   * __Default value:__ `[{anchor: "top-right"}, {anchor: "top"}, {anchor: "top-left"}, {anchor: "left"}, {anchor: "bottom-left"}, {anchor: "bottom"}, {anchor: "bottom-right"}, {anchor: "right"}]`, each with an offset of `2`.
+   */
+  position?: LabelPosition[];
+
+  /**
+   * Text mark properties of the labels, such as `fontSize`, `color`, or `clip`. This definition includes all [properties of a text mark](https://vega.github.io/vega-lite/docs/text.html#properties) except `type`.
+   * The label transform sets `x`, `y`, `align`, and `baseline`, so these properties are ignored, as are `dx`, `dy`, `angle`, `radius`, and `theta`.
+   * Expressions refer to the data row as `datum`.
+   */
+  mark?: Omit<MarkDef<'text'>, 'type'>;
+
+  /**
+   * How far, in pixels, labels may extend past the plot. If `null`, there is no limit.
+   *
+   * __Default value:__ `0`
+   */
+  padding?: number | null;
+}
+
+export type LabelDef<F extends Field> = TextDef<F> & LabelDefMixins;
 
 /**
  * A ValueDef with optional Condition<ValueDef | FieldDef>
@@ -1308,6 +1353,7 @@ export function channelCompatibility(
     case FILL:
     case STROKE:
     case TEXT:
+    case LABEL:
     case DETAIL:
     case KEY:
     case TOOLTIP:

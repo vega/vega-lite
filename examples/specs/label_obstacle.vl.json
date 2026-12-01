@@ -1,0 +1,40 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "A highlight band marked with labelObstacle false. The labels may overlap the band, and they still avoid the line.",
+  "data": {"url": "data/stocks.csv"},
+  "transform": [{"filter": "datum.symbol === 'GOOG' && year(datum.date) >= 2008"}],
+  "width": 400,
+  "layer": [
+    {
+      "data": {"values": [{"start": "2008-06-01", "end": "2009-06-01"}]},
+      "mark": {"type": "rect", "color": "gold", "opacity": 0.4, "labelObstacle": false},
+      "encoding": {
+        "x": {"field": "start", "type": "temporal", "axis": {"title": "date"}},
+        "x2": {"field": "end"}
+      }
+    },
+    {
+      "encoding": {
+        "x": {"field": "date", "type": "temporal"},
+        "y": {"field": "price", "type": "quantitative"}
+      },
+      "layer": [
+        {"mark": "line"},
+        {
+          "mark": {"type": "point", "opacity": 0},
+          "encoding": {
+            "label": {
+              "field": "price",
+              "type": "quantitative",
+              "format": ".0f",
+              "position": [
+                {"anchor": "top", "offset": 3},
+                {"anchor": "bottom", "offset": 3}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

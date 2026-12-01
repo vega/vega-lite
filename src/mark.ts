@@ -563,6 +563,13 @@ export interface MarkDefMixins<ES extends ExprRef | SignalRef> {
    */
   clip?: boolean | ES;
 
+  /**
+   * Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.
+   *
+   * __Default value:__ `true`
+   */
+  labelObstacle?: boolean;
+
   // Offset properties should not be a part of config
 
   /**

@@ -240,6 +240,14 @@ export function emptyFieldDef(fieldDef: unknown, channel: ExtendedChannel) {
 export const LINE_WITH_VARYING_SIZE =
   'Line marks cannot encode size with a non-groupby field. You may want to use trail marks instead.';
 
+export function labelIgnoresProperty(property: string) {
+  return `Ignoring "${property}" in the label mark because the label transform positions each label itself.`;
+}
+
+export function labelDropsOpacity() {
+  return `Ignoring "opacity" in the label mark because it also has "fillOpacity". The label transform uses "opacity" to hide labels that do not fit.`;
+}
+
 export function incompatibleChannel(
   channel: ExtendedChannel,
   markOrFacet: Mark | 'facet' | CompositeMark,
