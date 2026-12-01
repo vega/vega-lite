@@ -219,6 +219,21 @@ function normalizeDay(d: string | number): number {
   }
 }
 
+// Vega time units floor week and day of year into the year of the date.
+function januaryFirstWeekday(year: number) {
+  // setUTCFullYear avoids the Date constructor mapping years 0-99 to 1900-1999.
+  const date = new Date(0);
+  date.setUTCFullYear(year, 0, 1);
+  return date.getUTCDay();
+}
+
+// DateTime has no week or day-of-year fields, but dateTimeParts receives them
+// from predicate time units.
+function dateUnitValue(d: DateTime | DateTimeExpr, unit: 'week' | 'dayofyear') {
+  const value = (d as Record<string, unknown>)[unit];
+  return typeof value === 'number' || typeof value === 'string' ? value : undefined;
+}
+
 /**
  * @param d the date.
  * @param normalize whether to normalize quarter, month, day. This should probably be true if d is a DateTime.
@@ -260,6 +275,19 @@ function dateTimeParts(d: DateTime | DateTimeExpr, normalize: boolean) {
     // This is only correct because we always set year to 2006 for day
     const day = normalize ? normalizeDay(d.day) : d.day;
     parts.push(isNumber(day) ? day + 1 : `${day}+1`);
+  } else if (dateUnitValue(d, 'dayofyear') !== undefined) {
+    parts.push(dateUnitValue(d, 'dayofyear'));
+  } else if (dateUnitValue(d, 'week') !== undefined) {
+    const week = dateUnitValue(d, 'week');
+    const year = d.year ?? 2012;
+    if (typeof week === 'number' && typeof year === 'number') {
+      parts.push(week * 7 - ((januaryFirstWeekday(year) + 6) % 7));
+    } else {
+      // Week numbers are resolved at runtime; see Vega's timeFloor.
+      const timeFn = d.utc ? 'utc' : 'datetime';
+      const dayFn = d.utc ? 'utcday' : 'day';
+      parts.push(`${week}*7-((${dayFn}(${timeFn}(${year}, 0, 1))+6)%7)`);
+    }
   } else {
     parts.push(1); // Date starts at 1 in JS
   }

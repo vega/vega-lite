@@ -307,36 +307,57 @@ export function containsTimeUnit(fullTimeUnit: TimeUnit, timeUnit: TimeUnit) {
  * Returns Vega expression for a given timeUnit and fieldRef
  */
 export function fieldExpr(
-  fullTimeUnit: TimeUnit,
+  timeUnit: TimeUnit | TimeUnitParams,
   field: string,
   {end = false, expr = 'datum'}: {end?: boolean; expr?: 'datum' | 'datum.datum'} = {},
 ): string {
+  const {unit: fullTimeUnit, utc} = normalizeTimeUnit(timeUnit);
   const fieldRef = accessPathWithDatum(field, expr);
 
-  const utc = isUTCTimeUnit(fullTimeUnit) ? 'utc' : '';
+  const utcPrefix = utc ? 'utc' : '';
 
-  function func(timeUnit: TimeUnit) {
-    if (timeUnit === 'quarter') {
+  function func(unit: TimeUnit) {
+    if (unit === 'quarter') {
       // quarter starting at 0 (0,3,6,9).
-      return `(${utc}quarter(${fieldRef})-1)`;
+      return `(${utcPrefix}quarter(${fieldRef})-1)`;
     } else {
-      return `${utc}${timeUnit}(${fieldRef})`;
+      return `${utcPrefix}${unit}(${fieldRef})`;
     }
   }
 
   let lastTimeUnit: TimeUnit;
 
   const dateExpr: DateTimeExpr = {};
+  if (utc) {
+    dateExpr.utc = true;
+  }
 
   for (const part of TIMEUNIT_PARTS) {
-    if (containsTimeUnit(fullTimeUnit, part)) {
+    if (containsTimeUnit(fullTimeUnit, part) && part !== 'week' && part !== 'dayofyear') {
       (dateExpr as any)[part] = func(part);
       lastTimeUnit = part;
     }
   }
 
+  // Week and day of year are numbers, not calendar fields. Map them to the date
+  // within the year that the time unit floors to.
+  const yearExpr = dateExpr.year ?? 2012;
+  if (containsTimeUnit(fullTimeUnit, 'week') && !containsTimeUnit(fullTimeUnit, 'day')) {
+    dateExpr.date = `${utcPrefix}week(${fieldRef})*7-((${utcPrefix}day(${utcPrefix || 'datetime'}(${yearExpr}, 0, 1))+6)%7)`;
+    lastTimeUnit = 'week';
+  } else if (containsTimeUnit(fullTimeUnit, 'dayofyear')) {
+    dateExpr.date = `${utcPrefix}dayofyear(${fieldRef})`;
+    lastTimeUnit = 'dayofyear';
+  }
+
   if (end) {
-    (dateExpr as any)[lastTimeUnit] += '+1';
+    if (lastTimeUnit === 'week') {
+      dateExpr.date = `(${dateExpr.date})+7`;
+    } else if (lastTimeUnit === 'dayofyear') {
+      dateExpr.date = `(${dateExpr.date})+1`;
+    } else {
+      (dateExpr as any)[lastTimeUnit] += '+1';
+    }
   }
 
   return dateTimeExprToExpr(dateExpr);
