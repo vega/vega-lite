@@ -52,6 +52,7 @@ import {initLayoutSize} from './layoutsize/init.js';
 import {parseUnitLayoutSize} from './layoutsize/parse.js';
 import {LegendInternalIndex} from './legend/component.js';
 import {defaultFilled, initMarkdef} from './mark/init.js';
+import {assembleLabelMarks} from './mark/label.js';
 import {parseMarkGroups} from './mark/mark.js';
 import {isLayerModel, Model, ModelWithField} from './model.js';
 import {ScaleIndex} from './scale/component.js';
@@ -355,7 +356,10 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
       marks = assembleUnitSelectionMarks(this, marks);
     }
 
-    return marks.map(this.correctDataNames);
+    marks = marks.map(this.correctDataNames);
+
+    // Labels avoid marks of every layer, so the outermost view of the layers adds them.
+    return this.parent && isLayerModel(this.parent) ? marks : assembleLabelMarks(this, marks);
   }
   public assembleGroupStyle(): string | string[] {
     const {style} = this.view || {};

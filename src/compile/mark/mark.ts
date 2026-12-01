@@ -337,7 +337,7 @@ function getMarkGroup(model: UnitModel, opt: {fromPrefix: string} = {fromPrefix:
  * marks to account for panning/zooming interactions. We identify bound scales
  * by the selectionExtent property, which gets added during scale parsing.
  */
-function scaleClip(model: UnitModel) {
+export function scaleClip(model: UnitModel) {
   const xScale = model.getScaleComponent('x');
   const yScale = model.getScaleComponent('y');
   return xScale?.get('selectionExtent') || yScale?.get('selectionExtent') ? true : undefined;

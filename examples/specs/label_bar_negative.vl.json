@@ -1,0 +1,34 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "A bar chart with positive and negative values. The labels of bars that grow down are placed below the bars.",
+  "data": {
+    "url": "data/us-employment.csv"
+  },
+  "transform": [
+    {
+      "filter": "year(datum.month) >= 2009 && year(datum.month) <= 2010"
+    }
+  ],
+  "width": 800,
+  "mark": "bar",
+  "encoding": {
+    "x": {
+      "field": "month",
+      "type": "ordinal",
+      "timeUnit": "yearmonth",
+      "title": "month"
+    },
+    "y": {
+      "field": "nonfarm_change",
+      "type": "quantitative",
+      "title": "Change in nonfarm jobs (thousands)"
+    },
+    "label": {
+      "field": "nonfarm_change",
+      "format": ".0f",
+      "mark": {
+        "fontSize": 9
+      }
+    }
+  }
+}

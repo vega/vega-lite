@@ -1,0 +1,24 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "A bar chart with the sum of the yield above each bar. A label moves inside the top of its bar when there is no room above it.",
+  "data": {
+    "url": "data/barley.json"
+  },
+  "mark": "bar",
+  "encoding": {
+    "x": {
+      "field": "variety",
+      "type": "nominal"
+    },
+    "y": {
+      "field": "yield",
+      "type": "quantitative",
+      "aggregate": "sum"
+    },
+    "label": {
+      "field": "yield",
+      "aggregate": "sum",
+      "format": ".0f"
+    }
+  }
+}

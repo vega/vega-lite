@@ -1,0 +1,31 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "A value at each point of an area. The fill is not an obstacle, so the labels avoid only the line of the area and each other.",
+  "data": {
+    "url": "data/stocks.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.symbol === 'AAPL' && year(datum.date) >= 2007"
+    }
+  ],
+  "width": 400,
+  "mark": {
+    "type": "area",
+    "line": true
+  },
+  "encoding": {
+    "x": {
+      "field": "date",
+      "type": "temporal"
+    },
+    "y": {
+      "field": "price",
+      "type": "quantitative"
+    },
+    "label": {
+      "field": "price",
+      "format": ".0f"
+    }
+  }
+}
