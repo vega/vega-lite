@@ -566,7 +566,7 @@ export interface MarkDefMixins<ES extends ExprRef | SignalRef> {
   /**
    * Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.
    *
-   * __Default value:__ `true`
+   * __Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.
    */
   labelObstacle?: boolean;
 

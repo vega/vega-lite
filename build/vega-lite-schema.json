@@ -12854,6 +12854,20 @@
               "description": "The format type for labels. One of `\"number\"`, `\"time\"`, or a [registered custom format type](https://vega.github.io/vega-lite/docs/config.html#custom-format-type).\n\n__Default value:__\n- `\"time\"` for temporal fields and ordinal and nominal fields with `timeUnit`.\n- `\"number\"` for quantitative fields as well as ordinal and nominal fields without `timeUnit`.",
               "type": "string"
             },
+            "inherit": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/LabelInheritChannel"
+                },
+                {
+                  "items": {
+                    "$ref": "#/definitions/LabelInheritChannel"
+                  },
+                  "type": "array"
+                }
+              ],
+              "description": "Channels of the labeled mark that the labels use too. `\"color\"`, `\"fill\"`, and `\"stroke\"` set the fill of the labels. `\"opacity\"`, `\"fillOpacity\"`, and `\"strokeOpacity\"` set the fill opacity of the labels. A label copies the channel definition, including its scale and conditions. Without a channel definition, it copies the value of the mark definition. The `mark` of the label wins over inherited values.\n\n__Default value:__ `[]`"
+            },
             "mark": {
               "additionalProperties": false,
               "description": "Text mark properties of the labels, such as `fontSize`, `color`, or `clip`. This definition includes all [properties of a text mark](https://vega.github.io/vega-lite/docs/text.html#properties) except `type`. The label transform sets `x`, `y`, `align`, and `baseline`, so these properties are ignored, as are `dx`, `dy`, `angle`, `radius`, and `theta`. Expressions refer to the data row as `datum`.",
@@ -13271,7 +13285,7 @@
                   "description": "Invalid data mode, which defines how the marks and corresponding scales should represent invalid values (`null` and `NaN` in continuous scales *without* defined output for invalid values).\n\n- `\"filter\"` — *Exclude* all invalid values from the visualization's *marks* and *scales*. For path marks (for line, area, trail), this option will create paths that connect valid points, as if the data rows with invalid values do not exist.\n\n- `\"break-paths-filter-domains\"` — Break path marks (for line, area, trail) at invalid values.  For non-path marks, this is equivalent to `\"filter\"`. All *scale* domains will *exclude* these filtered data points.\n\n- `\"break-paths-show-domains\"` — Break paths (for line, area, trail) at invalid values.  Hide invalid values for non-path marks. All *scale* domains will *include* these filtered data points (for both path and non-path marks).\n\n- `\"show\"` or `null` — Show all data points in the marks and scale domains. Each scale will use the output for invalid values defined in `config.scale.invalid` or, if unspecified, by default invalid values will produce the same visual values as zero (if the scale includes zero) or the minimum value (if the scale does not include zero).\n\n- `\"break-paths-show-path-domains\"` (default) — This is equivalent to `\"break-paths-show-domains\"` for path-based marks (line/area/trail) and `\"filter\"` for non-path marks.\n\n__Note__: If any channel's scale has an output for invalid values defined in `config.scale.invalid`, all values for the scales will be considered \"valid\" since they can produce a reasonable output for the scales. Thus, fields for such channels will not be filtered and will not cause path breaks."
                 },
                 "labelObstacle": {
-                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`",
+                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.",
                   "type": "boolean"
                 },
                 "limit": {
@@ -13857,7 +13871,7 @@
               ]
             },
             "position": {
-              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ `[{anchor: \"top-right\"}, {anchor: \"top\"}, {anchor: \"top-left\"}, {anchor: \"left\"}, {anchor: \"bottom-left\"}, {anchor: \"bottom\"}, {anchor: \"bottom-right\"}, {anchor: \"right\"}]`, each with an offset of `2`.",
+              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ Depends on the mark.\n- `point`, `circle`, and `square`: `top-right`, `top`, `top-left`, `left`, `bottom-left`, `bottom`, `bottom-right`, and `right`, each with an offset of `2`.\n- Vertical `bar`: `top` with an offset of `2`, then `top` with an offset of `-2`. Horizontal `bar`: `right`, then `right`, with the same offsets.\n- Stacked `bar` and `rect`: `middle` with an offset of `0`.\n- `line`, `trail`, and `area`: `top`, then `bottom`, each with an offset of `3`. `right`, then `left` for horizontal marks.",
               "items": {
                 "$ref": "#/definitions/LabelPosition"
               },
@@ -13947,6 +13961,20 @@
               "description": "The format type for labels. One of `\"number\"`, `\"time\"`, or a [registered custom format type](https://vega.github.io/vega-lite/docs/config.html#custom-format-type).\n\n__Default value:__\n- `\"time\"` for temporal fields and ordinal and nominal fields with `timeUnit`.\n- `\"number\"` for quantitative fields as well as ordinal and nominal fields without `timeUnit`.",
               "type": "string"
             },
+            "inherit": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/LabelInheritChannel"
+                },
+                {
+                  "items": {
+                    "$ref": "#/definitions/LabelInheritChannel"
+                  },
+                  "type": "array"
+                }
+              ],
+              "description": "Channels of the labeled mark that the labels use too. `\"color\"`, `\"fill\"`, and `\"stroke\"` set the fill of the labels. `\"opacity\"`, `\"fillOpacity\"`, and `\"strokeOpacity\"` set the fill opacity of the labels. A label copies the channel definition, including its scale and conditions. Without a channel definition, it copies the value of the mark definition. The `mark` of the label wins over inherited values.\n\n__Default value:__ `[]`"
+            },
             "mark": {
               "additionalProperties": false,
               "description": "Text mark properties of the labels, such as `fontSize`, `color`, or `clip`. This definition includes all [properties of a text mark](https://vega.github.io/vega-lite/docs/text.html#properties) except `type`. The label transform sets `x`, `y`, `align`, and `baseline`, so these properties are ignored, as are `dx`, `dy`, `angle`, `radius`, and `theta`. Expressions refer to the data row as `datum`.",
@@ -14364,7 +14392,7 @@
                   "description": "Invalid data mode, which defines how the marks and corresponding scales should represent invalid values (`null` and `NaN` in continuous scales *without* defined output for invalid values).\n\n- `\"filter\"` — *Exclude* all invalid values from the visualization's *marks* and *scales*. For path marks (for line, area, trail), this option will create paths that connect valid points, as if the data rows with invalid values do not exist.\n\n- `\"break-paths-filter-domains\"` — Break path marks (for line, area, trail) at invalid values.  For non-path marks, this is equivalent to `\"filter\"`. All *scale* domains will *exclude* these filtered data points.\n\n- `\"break-paths-show-domains\"` — Break paths (for line, area, trail) at invalid values.  Hide invalid values for non-path marks. All *scale* domains will *include* these filtered data points (for both path and non-path marks).\n\n- `\"show\"` or `null` — Show all data points in the marks and scale domains. Each scale will use the output for invalid values defined in `config.scale.invalid` or, if unspecified, by default invalid values will produce the same visual values as zero (if the scale includes zero) or the minimum value (if the scale does not include zero).\n\n- `\"break-paths-show-path-domains\"` (default) — This is equivalent to `\"break-paths-show-domains\"` for path-based marks (line/area/trail) and `\"filter\"` for non-path marks.\n\n__Note__: If any channel's scale has an output for invalid values defined in `config.scale.invalid`, all values for the scales will be considered \"valid\" since they can produce a reasonable output for the scales. Thus, fields for such channels will not be filtered and will not cause path breaks."
                 },
                 "labelObstacle": {
-                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`",
+                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.",
                   "type": "boolean"
                 },
                 "limit": {
@@ -14950,7 +14978,7 @@
               ]
             },
             "position": {
-              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ `[{anchor: \"top-right\"}, {anchor: \"top\"}, {anchor: \"top-left\"}, {anchor: \"left\"}, {anchor: \"bottom-left\"}, {anchor: \"bottom\"}, {anchor: \"bottom-right\"}, {anchor: \"right\"}]`, each with an offset of `2`.",
+              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ Depends on the mark.\n- `point`, `circle`, and `square`: `top-right`, `top`, `top-left`, `left`, `bottom-left`, `bottom`, `bottom-right`, and `right`, each with an offset of `2`.\n- Vertical `bar`: `top` with an offset of `2`, then `top` with an offset of `-2`. Horizontal `bar`: `right`, then `right`, with the same offsets.\n- Stacked `bar` and `rect`: `middle` with an offset of `0`.\n- `line`, `trail`, and `area`: `top`, then `bottom`, each with an offset of `3`. `right`, then `left` for horizontal marks.",
               "items": {
                 "$ref": "#/definitions/LabelPosition"
               },
@@ -14994,6 +15022,20 @@
               ],
               "description": "A field definition or one or more value definition(s) with a parameter predicate."
             },
+            "inherit": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/LabelInheritChannel"
+                },
+                {
+                  "items": {
+                    "$ref": "#/definitions/LabelInheritChannel"
+                  },
+                  "type": "array"
+                }
+              ],
+              "description": "Channels of the labeled mark that the labels use too. `\"color\"`, `\"fill\"`, and `\"stroke\"` set the fill of the labels. `\"opacity\"`, `\"fillOpacity\"`, and `\"strokeOpacity\"` set the fill opacity of the labels. A label copies the channel definition, including its scale and conditions. Without a channel definition, it copies the value of the mark definition. The `mark` of the label wins over inherited values.\n\n__Default value:__ `[]`"
+            },
             "mark": {
               "additionalProperties": false,
               "description": "Text mark properties of the labels, such as `fontSize`, `color`, or `clip`. This definition includes all [properties of a text mark](https://vega.github.io/vega-lite/docs/text.html#properties) except `type`. The label transform sets `x`, `y`, `align`, and `baseline`, so these properties are ignored, as are `dx`, `dy`, `angle`, `radius`, and `theta`. Expressions refer to the data row as `datum`.",
@@ -15411,7 +15453,7 @@
                   "description": "Invalid data mode, which defines how the marks and corresponding scales should represent invalid values (`null` and `NaN` in continuous scales *without* defined output for invalid values).\n\n- `\"filter\"` — *Exclude* all invalid values from the visualization's *marks* and *scales*. For path marks (for line, area, trail), this option will create paths that connect valid points, as if the data rows with invalid values do not exist.\n\n- `\"break-paths-filter-domains\"` — Break path marks (for line, area, trail) at invalid values.  For non-path marks, this is equivalent to `\"filter\"`. All *scale* domains will *exclude* these filtered data points.\n\n- `\"break-paths-show-domains\"` — Break paths (for line, area, trail) at invalid values.  Hide invalid values for non-path marks. All *scale* domains will *include* these filtered data points (for both path and non-path marks).\n\n- `\"show\"` or `null` — Show all data points in the marks and scale domains. Each scale will use the output for invalid values defined in `config.scale.invalid` or, if unspecified, by default invalid values will produce the same visual values as zero (if the scale includes zero) or the minimum value (if the scale does not include zero).\n\n- `\"break-paths-show-path-domains\"` (default) — This is equivalent to `\"break-paths-show-domains\"` for path-based marks (line/area/trail) and `\"filter\"` for non-path marks.\n\n__Note__: If any channel's scale has an output for invalid values defined in `config.scale.invalid`, all values for the scales will be considered \"valid\" since they can produce a reasonable output for the scales. Thus, fields for such channels will not be filtered and will not cause path breaks."
                 },
                 "labelObstacle": {
-                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`",
+                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.",
                   "type": "boolean"
                 },
                 "limit": {
@@ -15997,7 +16039,7 @@
               ]
             },
             "position": {
-              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ `[{anchor: \"top-right\"}, {anchor: \"top\"}, {anchor: \"top-left\"}, {anchor: \"left\"}, {anchor: \"bottom-left\"}, {anchor: \"bottom\"}, {anchor: \"bottom-right\"}, {anchor: \"right\"}]`, each with an offset of `2`.",
+              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ Depends on the mark.\n- `point`, `circle`, and `square`: `top-right`, `top`, `top-left`, `left`, `bottom-left`, `bottom`, `bottom-right`, and `right`, each with an offset of `2`.\n- Vertical `bar`: `top` with an offset of `2`, then `top` with an offset of `-2`. Horizontal `bar`: `right`, then `right`, with the same offsets.\n- Stacked `bar` and `rect`: `middle` with an offset of `0`.\n- `line`, `trail`, and `area`: `top`, then `bottom`, each with an offset of `3`. `right`, then `left` for horizontal marks.",
               "items": {
                 "$ref": "#/definitions/LabelPosition"
               },
@@ -16018,6 +16060,18 @@
           "type": "object"
         }
       ]
+    },
+    "LabelInheritChannel": {
+      "description": "A channel of the labeled mark that its labels can use too.",
+      "enum": [
+        "color",
+        "fill",
+        "stroke",
+        "opacity",
+        "fillOpacity",
+        "strokeOpacity"
+      ],
+      "type": "string"
     },
     "LabelOverlap": {
       "anyOf": [
@@ -20522,7 +20576,7 @@
           "description": "Invalid data mode, which defines how the marks and corresponding scales should represent invalid values (`null` and `NaN` in continuous scales *without* defined output for invalid values).\n\n- `\"filter\"` — *Exclude* all invalid values from the visualization's *marks* and *scales*. For path marks (for line, area, trail), this option will create paths that connect valid points, as if the data rows with invalid values do not exist.\n\n- `\"break-paths-filter-domains\"` — Break path marks (for line, area, trail) at invalid values.  For non-path marks, this is equivalent to `\"filter\"`. All *scale* domains will *exclude* these filtered data points.\n\n- `\"break-paths-show-domains\"` — Break paths (for line, area, trail) at invalid values.  Hide invalid values for non-path marks. All *scale* domains will *include* these filtered data points (for both path and non-path marks).\n\n- `\"show\"` or `null` — Show all data points in the marks and scale domains. Each scale will use the output for invalid values defined in `config.scale.invalid` or, if unspecified, by default invalid values will produce the same visual values as zero (if the scale includes zero) or the minimum value (if the scale does not include zero).\n\n- `\"break-paths-show-path-domains\"` (default) — This is equivalent to `\"break-paths-show-domains\"` for path-based marks (line/area/trail) and `\"filter\"` for non-path marks.\n\n__Note__: If any channel's scale has an output for invalid values defined in `config.scale.invalid`, all values for the scales will be considered \"valid\" since they can produce a reasonable output for the scales. Thus, fields for such channels will not be filtered and will not cause path breaks."
         },
         "labelObstacle": {
-          "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`",
+          "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.",
           "type": "boolean"
         },
         "limit": {
@@ -22114,7 +22168,7 @@
           "description": "Invalid data mode, which defines how the marks and corresponding scales should represent invalid values (`null` and `NaN` in continuous scales *without* defined output for invalid values).\n\n- `\"filter\"` — *Exclude* all invalid values from the visualization's *marks* and *scales*. For path marks (for line, area, trail), this option will create paths that connect valid points, as if the data rows with invalid values do not exist.\n\n- `\"break-paths-filter-domains\"` — Break path marks (for line, area, trail) at invalid values.  For non-path marks, this is equivalent to `\"filter\"`. All *scale* domains will *exclude* these filtered data points.\n\n- `\"break-paths-show-domains\"` — Break paths (for line, area, trail) at invalid values.  Hide invalid values for non-path marks. All *scale* domains will *include* these filtered data points (for both path and non-path marks).\n\n- `\"show\"` or `null` — Show all data points in the marks and scale domains. Each scale will use the output for invalid values defined in `config.scale.invalid` or, if unspecified, by default invalid values will produce the same visual values as zero (if the scale includes zero) or the minimum value (if the scale does not include zero).\n\n- `\"break-paths-show-path-domains\"` (default) — This is equivalent to `\"break-paths-show-domains\"` for path-based marks (line/area/trail) and `\"filter\"` for non-path marks.\n\n__Note__: If any channel's scale has an output for invalid values defined in `config.scale.invalid`, all values for the scales will be considered \"valid\" since they can produce a reasonable output for the scales. Thus, fields for such channels will not be filtered and will not cause path breaks."
         },
         "labelObstacle": {
-          "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`",
+          "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.",
           "type": "boolean"
         },
         "limit": {
@@ -28138,6 +28192,20 @@
               "description": "The format type for labels. One of `\"number\"`, `\"time\"`, or a [registered custom format type](https://vega.github.io/vega-lite/docs/config.html#custom-format-type).\n\n__Default value:__\n- `\"time\"` for temporal fields and ordinal and nominal fields with `timeUnit`.\n- `\"number\"` for quantitative fields as well as ordinal and nominal fields without `timeUnit`.",
               "type": "string"
             },
+            "inherit": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/LabelInheritChannel"
+                },
+                {
+                  "items": {
+                    "$ref": "#/definitions/LabelInheritChannel"
+                  },
+                  "type": "array"
+                }
+              ],
+              "description": "Channels of the labeled mark that the labels use too. `\"color\"`, `\"fill\"`, and `\"stroke\"` set the fill of the labels. `\"opacity\"`, `\"fillOpacity\"`, and `\"strokeOpacity\"` set the fill opacity of the labels. A label copies the channel definition, including its scale and conditions. Without a channel definition, it copies the value of the mark definition. The `mark` of the label wins over inherited values.\n\n__Default value:__ `[]`"
+            },
             "mark": {
               "additionalProperties": false,
               "description": "Text mark properties of the labels, such as `fontSize`, `color`, or `clip`. This definition includes all [properties of a text mark](https://vega.github.io/vega-lite/docs/text.html#properties) except `type`. The label transform sets `x`, `y`, `align`, and `baseline`, so these properties are ignored, as are `dx`, `dy`, `angle`, `radius`, and `theta`. Expressions refer to the data row as `datum`.",
@@ -28555,7 +28623,7 @@
                   "description": "Invalid data mode, which defines how the marks and corresponding scales should represent invalid values (`null` and `NaN` in continuous scales *without* defined output for invalid values).\n\n- `\"filter\"` — *Exclude* all invalid values from the visualization's *marks* and *scales*. For path marks (for line, area, trail), this option will create paths that connect valid points, as if the data rows with invalid values do not exist.\n\n- `\"break-paths-filter-domains\"` — Break path marks (for line, area, trail) at invalid values.  For non-path marks, this is equivalent to `\"filter\"`. All *scale* domains will *exclude* these filtered data points.\n\n- `\"break-paths-show-domains\"` — Break paths (for line, area, trail) at invalid values.  Hide invalid values for non-path marks. All *scale* domains will *include* these filtered data points (for both path and non-path marks).\n\n- `\"show\"` or `null` — Show all data points in the marks and scale domains. Each scale will use the output for invalid values defined in `config.scale.invalid` or, if unspecified, by default invalid values will produce the same visual values as zero (if the scale includes zero) or the minimum value (if the scale does not include zero).\n\n- `\"break-paths-show-path-domains\"` (default) — This is equivalent to `\"break-paths-show-domains\"` for path-based marks (line/area/trail) and `\"filter\"` for non-path marks.\n\n__Note__: If any channel's scale has an output for invalid values defined in `config.scale.invalid`, all values for the scales will be considered \"valid\" since they can produce a reasonable output for the scales. Thus, fields for such channels will not be filtered and will not cause path breaks."
                 },
                 "labelObstacle": {
-                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`",
+                  "description": "Whether labels of an [`encoding.label`](https://vega.github.io/vega-lite/docs/label.html) channel avoid this mark. Set to `false` to let labels overlap the mark, for example for a selection box or an annotation.\n\n__Default value:__ `true`, except `false` for `area` marks, whose fill covers most of the plot. An area's `line` overlay is a separate line mark, so labels still avoid the edge of the area.",
                   "type": "boolean"
                 },
                 "limit": {
@@ -29141,7 +29209,7 @@
               ]
             },
             "position": {
-              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ `[{anchor: \"top-right\"}, {anchor: \"top\"}, {anchor: \"top-left\"}, {anchor: \"left\"}, {anchor: \"bottom-left\"}, {anchor: \"bottom\"}, {anchor: \"bottom-right\"}, {anchor: \"right\"}]`, each with an offset of `2`.",
+              "description": "Candidate positions of the label, tried in order. A label that collides at every position is hidden.\n\n__Default value:__ Depends on the mark.\n- `point`, `circle`, and `square`: `top-right`, `top`, `top-left`, `left`, `bottom-left`, `bottom`, `bottom-right`, and `right`, each with an offset of `2`.\n- Vertical `bar`: `top` with an offset of `2`, then `top` with an offset of `-2`. Horizontal `bar`: `right`, then `right`, with the same offsets.\n- Stacked `bar` and `rect`: `middle` with an offset of `0`.\n- `line`, `trail`, and `area`: `top`, then `bottom`, each with an offset of `3`. `right`, then `left` for horizontal marks.",
               "items": {
                 "$ref": "#/definitions/LabelPosition"
               },

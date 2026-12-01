@@ -1,20 +1,19 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
-  "description": "A highlight band marked with labelObstacle false. The labels may overlap the band, and they still avoid the line.",
+  "description": "A highlight band that labels may overlap. The band sets labelObstacle to false, and the labels still avoid the line.",
   "data": {"url": "data/stocks.csv"},
-  "width": 400,
   "layer": [
     {
-      "data": {"values": [{"start": "2008-06-01", "end": "2009-06-01"}]},
+      "data": {"values": [{}]},
       "mark": {
         "type": "rect",
         "color": "gold",
-        "opacity": 0.4,
+        "opacity": 0.3,
         "labelObstacle": false
       },
       "encoding": {
-        "x": {"field": "start", "type": "temporal", "axis": {"title": "date"}},
-        "x2": {"field": "end"}
+        "x": {"datum": 2005, "scale": {"zero": false}},
+        "x2": {"datum": 2007}
       }
     },
     {
@@ -22,19 +21,37 @@
         {
           "mark": "line",
           "encoding": {
-            "x": {"field": "date", "type": "temporal"},
-            "y": {"field": "price", "type": "quantitative"}
+            "x": {
+              "field": "year",
+              "type": "quantitative",
+              "scale": {"zero": false},
+              "axis": {"format": "d"}
+            },
+            "y": {
+              "field": "value",
+              "type": "quantitative",
+              "title": "Mean price"
+            }
           }
         },
         {
-          "mark": {"type": "point", "opacity": 0},
+          "mark": {"type": "point", "opacity": 0, "filled": true},
           "encoding": {
-            "x": {"field": "date", "type": "temporal"},
-            "y": {"field": "price", "type": "quantitative"},
-            "label": {
-              "field": "price",
+            "x": {
+              "field": "year",
               "type": "quantitative",
+              "scale": {"zero": false},
+              "axis": {"format": "d"}
+            },
+            "y": {
+              "field": "value",
+              "type": "quantitative",
+              "title": "Mean price"
+            },
+            "label": {
+              "field": "value",
               "format": ".0f",
+              "type": "nominal",
               "position": [
                 {"anchor": "top", "offset": 3},
                 {"anchor": "bottom", "offset": 3}
@@ -46,6 +63,11 @@
     }
   ],
   "transform": [
-    {"filter": "datum.symbol === 'GOOG' && year(datum.date) >= 2008"}
+    {"filter": "datum.symbol === 'MSFT'"},
+    {"calculate": "year(datum.date)", "as": "year"},
+    {
+      "aggregate": [{"op": "mean", "field": "price", "as": "value"}],
+      "groupby": ["year"]
+    }
   ]
 }

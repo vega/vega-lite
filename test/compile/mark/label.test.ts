@@ -18,7 +18,7 @@ function findMark(marks: any[], name: string) {
   return marks.find((m) => m.name === name);
 }
 
-const labelMarkNames = (marks: any[]) => marks.filter((m) => m.name?.endsWith('marks_label')).map((m) => m.name);
+const labelMarkNames = (marks: any[]) => marks.filter((m) => m.name?.includes('marks_label')).map((m) => m.name);
 
 const pointLabelLayer = (label: any = {field: 'b'}, mark: any = {type: 'point', opacity: 0}) => ({
   mark,
@@ -107,15 +107,389 @@ describe('encoding.label', () => {
   it(
     'warns and drops the label on other marks',
     log.wrap((localLogger) => {
-      for (const mark of ['bar', 'line', 'area', 'text', 'rect'] as const) {
+      for (const mark of ['text', 'rule', 'tick', 'arc'] as const) {
         const marks = compileMarks({data: DATA, mark, encoding: {label: {field: 'c', type: 'nominal'}}});
         expect(labelMarkNames(marks)).toEqual([]);
       }
       expect(localLogger.warns).toEqual(
-        ['bar', 'line', 'area', 'text', 'rect'].map((mark) => log.message.incompatibleChannel('label', mark as any)),
+        ['text', 'rule', 'tick', 'arc'].map((mark) => log.message.incompatibleChannel('label', mark as any)),
       );
     }),
   );
+
+  describe('bar and rect', () => {
+    const barSpec = (mark: any, encoding: any, label: any = {field: 'b', type: 'quantitative', aggregate: 'sum'}) => ({
+      data: DATA,
+      mark,
+      encoding: {
+        x: {field: 'c', type: 'nominal'},
+        y: {field: 'b', type: 'quantitative', aggregate: 'sum'},
+        ...encoding,
+        label,
+      },
+    });
+    const transformsOf = (marks: any[]) =>
+      marks.filter((m) => m.name?.includes('marks_label')).map((m) => m.transform[0]);
+
+    it('places a vertical bar label above the bar, then inside its top', () => {
+      const marks = compileMarks(barSpec('bar', {}, {field: 'b', type: 'quantitative', aggregate: 'sum'}));
+      expect(findMark(marks, 'marks_label').from).toEqual({data: 'marks'});
+      expect(findMark(marks, 'marks_label').transform[0]).toMatchObject({anchor: ['top', 'top'], offset: [2, -2]});
+    });
+
+    it('places a horizontal bar label right of the bar, then inside its end', () => {
+      const marks = compileMarks(
+        barSpec('bar', {
+          x: {field: 'b', type: 'quantitative', aggregate: 'sum', scale: {domainMin: 0}},
+          y: {field: 'c', type: 'nominal'},
+        }),
+      );
+      expect(transformsOf(marks)).toMatchObject([{anchor: ['right', 'right'], offset: [2, -2]}]);
+    });
+
+    it('centers the label in a stacked bar segment with one label mark', () => {
+      const marks = compileMarks(barSpec('bar', {color: {field: 's', type: 'nominal'}}));
+      expect(transformsOf(marks)).toMatchObject([{anchor: ['middle'], offset: [0]}]);
+    });
+
+    it('centers the label in a rect', () => {
+      const marks = compileMarks({
+        data: DATA,
+        mark: 'rect',
+        encoding: {
+          x: {field: 'c', type: 'nominal'},
+          y: {field: 's', type: 'nominal'},
+          label: {field: 'b', type: 'quantitative'},
+        },
+      });
+      expect(transformsOf(marks)).toMatchObject([{anchor: ['middle'], offset: [0]}]);
+    });
+
+    it('uses the position of the spec with one label mark', () => {
+      const marks = compileMarks(
+        barSpec('bar', {}, {field: 'b', type: 'quantitative', position: [{anchor: 'middle', offset: 0}]}),
+      );
+      expect(transformsOf(marks)).toMatchObject([{anchor: ['middle'], offset: [0]}]);
+    });
+
+    describe('positive and negative bars', () => {
+      const marks = compileMarks(barSpec('bar', {}));
+      const [positive, negative] = ['marks_label', 'marks_label_negative'].map((name) => findMark(marks, name));
+
+      it('emits one label mark per edge, reading the same bars', () => {
+        expect(marks.map((m) => m.name)).toEqual(['marks', 'marks_label', 'marks_label_negative']);
+        expect(positive.from).toEqual({data: 'marks'});
+        expect(negative.from).toEqual({data: 'marks'});
+        expect(positive.transform[0]).toMatchObject({anchor: ['top', 'top'], offset: [2, -2]});
+        expect(negative.transform[0]).toMatchObject({anchor: ['bottom', 'bottom'], offset: [2, -2]});
+      });
+
+      it('blanks the label of the other sign', () => {
+        expect(positive.encode.update.text[0]).toEqual({test: 'datum.datum["sum_b"] < 0', value: ''});
+        expect(negative.encode.update.text[0]).toEqual({test: 'datum.datum["sum_b"] >= 0', value: ''});
+        expect(positive.encode.update.text[1]).toEqual({signal: 'format(datum.datum["sum_b"], "")'});
+      });
+
+      it('lets the second mark avoid the first', () => {
+        expect(positive.transform[0].avoidMarks).toBeUndefined();
+        expect(negative.transform[0].avoidMarks).toEqual(['marks_label']);
+      });
+
+      it('uses the opposite edge of a horizontal bar', () => {
+        const horizontal = compileMarks(
+          barSpec('bar', {x: {field: 'b', type: 'quantitative', aggregate: 'sum'}, y: {field: 'c', type: 'nominal'}}),
+        );
+        expect(findMark(horizontal, 'marks_label_negative').transform[0]).toMatchObject({anchor: ['left', 'left']});
+      });
+
+      it('makes later labels avoid both label marks', () => {
+        const layered = compileMarks({
+          data: DATA,
+          encoding: {x: {field: 'c', type: 'nominal'}, y: {field: 'b', type: 'quantitative', aggregate: 'sum'}},
+          layer: [
+            {mark: 'bar', encoding: {label: {field: 'b', type: 'quantitative', aggregate: 'sum'}}},
+            {mark: 'point', encoding: {label: {field: 'c', type: 'nominal'}}},
+          ],
+        });
+        expect(findMark(layered, 'layer_1_marks_label').transform[0].avoidMarks).toEqual([
+          'layer_0_marks',
+          'layer_0_marks_label',
+          'layer_0_marks_label_negative',
+        ]);
+      });
+    });
+
+    it('treats a single bar of each category as unstacked', () => {
+      const marks = compileMarks(
+        barSpec('bar', {y: {field: 'b', type: 'quantitative'}}, {field: 'b', type: 'quantitative'}),
+      );
+      expect(labelMarkNames(marks)).toEqual(['marks_label', 'marks_label_negative']);
+    });
+
+    it('uses one label mark when the measure cannot be negative', () => {
+      const cannotBeNegative = [
+        {y: {field: 'b', type: 'quantitative', aggregate: 'count'}},
+        {y: {field: 'b', type: 'quantitative', aggregate: 'variance'}},
+        {y: {field: 'b', type: 'quantitative', aggregate: 'sum', scale: {domain: [0, 10]}}},
+        {y: {field: 'b', type: 'quantitative', aggregate: 'sum', scale: {domainMin: 0}}},
+        {y: {datum: 3}},
+        {y: {field: 'b', type: 'quantitative'}, y2: {field: 'a'}},
+      ];
+      for (const encoding of cannotBeNegative) {
+        expect(labelMarkNames(compileMarks(barSpec('bar', encoding)))).toEqual(['marks_label']);
+      }
+    });
+
+    it('uses two label marks when the domain can include negative values', () => {
+      const marks = compileMarks(
+        barSpec('bar', {y: {field: 'b', type: 'quantitative', aggregate: 'sum', scale: {domain: [-5, 10]}}}),
+      );
+      expect(labelMarkNames(marks)).toEqual(['marks_label', 'marks_label_negative']);
+    });
+
+    it(
+      'warns and drops the label of a stacked bar with a corner radius, which compiles to an unnamed group',
+      log.wrap((localLogger) => {
+        const marks = compileMarks(
+          barSpec('bar', {color: {field: 's', type: 'nominal'}}, {field: 'b', type: 'quantitative'}),
+        );
+        expect(labelMarkNames(marks)).toEqual(['marks_label']);
+        const rounded = compileMarks(
+          barSpec(
+            {type: 'bar', cornerRadiusEnd: 4},
+            {color: {field: 's', type: 'nominal'}},
+            {field: 'b', type: 'quantitative'},
+          ),
+        );
+        expect(labelMarkNames(rounded)).toEqual([]);
+        expect(localLogger.warns).toEqual([log.message.labelOnUnnamedMark('bar')]);
+      }),
+    );
+  });
+
+  describe('line, trail, and area', () => {
+    const encoding: any = {
+      x: {field: 'a', type: 'quantitative'},
+      y: {field: 'b', type: 'quantitative'},
+    };
+    const compileLabeled = (mark: any, extra: any = {}, label: any = {field: 'b', type: 'quantitative'}) =>
+      compileMarks({data: DATA, mark, encoding: {...encoding, ...extra, label}});
+
+    it('labels the points of a line through an invisible point overlay', () => {
+      const marks = compileLabeled('line');
+      expect(marks.map((m) => m.name)).toEqual(['layer_0_marks', 'layer_1_marks', 'layer_1_marks_label']);
+      expect(marks[1].encode.update.opacity).toEqual({value: 0});
+      expect(marks[0].type).toBe('line');
+      expect(findMark(marks, 'layer_1_marks_label').from).toEqual({data: 'layer_1_marks'});
+      expect(findMark(marks, 'layer_1_marks_label').transform[0]).toMatchObject({
+        anchor: ['top', 'bottom'],
+        offset: [3, 3],
+        avoidMarks: ['layer_0_marks'],
+      });
+    });
+
+    it('labels trails and areas the same way', () => {
+      for (const mark of ['trail', 'area'] as const) {
+        const marks = compileLabeled(mark, mark === 'trail' ? {size: {field: 'a', type: 'quantitative'}} : {});
+        expect(marks.map((m) => m.name)).toEqual(['layer_0_marks', 'layer_1_marks', 'layer_1_marks_label']);
+      }
+    });
+
+    it('uses right and left for a horizontal line', () => {
+      const marks = compileLabeled({type: 'line', orient: 'horizontal'});
+      expect(findMark(marks, 'layer_1_marks_label').transform[0]).toMatchObject({
+        anchor: ['right', 'left'],
+        offset: [3, 3],
+      });
+    });
+
+    it('keeps the position of the spec', () => {
+      const marks = compileLabeled('line', {}, {field: 'b', type: 'quantitative', position: [{anchor: 'left'}]});
+      expect(findMark(marks, 'layer_1_marks_label').transform[0]).toMatchObject({anchor: ['left'], offset: [2]});
+    });
+
+    it('reuses the points of the mark', () => {
+      const marks = compileLabeled({type: 'line', point: {color: 'red', opacity: 1}});
+      expect(marks[1].encode.update.opacity).toEqual({value: 1});
+      expect(marks[1].encode.update.fill).toEqual({value: 'red'});
+    });
+
+    it('adds invisible points even when the mark turns points off', () => {
+      const marks = compileLabeled({type: 'line', point: false});
+      expect(marks[1].encode.update.opacity).toEqual({value: 0});
+    });
+
+    it('avoids the line and the edge of an area but not its fill', () => {
+      const marks = compileLabeled({type: 'area', line: true});
+      expect(marks.map((m) => m.name)).toEqual([
+        'layer_0_marks',
+        'layer_1_marks',
+        'layer_2_marks',
+        'layer_2_marks_label',
+      ]);
+      expect(marks[0].type).toBe('area');
+      expect(marks[1].type).toBe('line');
+      expect(marks[3].transform[0].avoidMarks).toEqual(['layer_1_marks']);
+    });
+
+    it('does not label the line overlay of an area', () => {
+      expect(labelMarkNames(compileLabeled({type: 'area', line: true}))).toEqual(['layer_2_marks_label']);
+    });
+
+    it('labels the points of a multi-series line with one set of labels', () => {
+      const marks = compileLabeled('line', {color: {field: 's', type: 'nominal'}});
+      expect(marks.map((m) => m.name)).toEqual(['layer_0_pathgroup', 'layer_1_marks', 'layer_1_marks_label']);
+      expect(findMark(marks, 'layer_1_marks_label').transform[0].avoidMarks).toEqual(['layer_0_pathgroup']);
+    });
+
+    it('passes labelObstacle to the points of a line but not to the line of an area', () => {
+      const labeled = compileMarks({
+        data: DATA,
+        layer: [
+          {mark: {type: 'line', point: true, labelObstacle: false}, encoding},
+          {mark: 'point', encoding: {...encoding, label: {field: 'c', type: 'nominal'}}},
+        ],
+      });
+      expect(findMark(labeled, 'layer_1_marks_label').transform[0].avoidMarks).toBeUndefined();
+      const area = compileLabeled({type: 'area', line: true, labelObstacle: false});
+      expect(findMark(area, 'layer_2_marks_label').transform[0].avoidMarks).toEqual(['layer_1_marks']);
+    });
+
+    it(
+      'does not move the label of a rule, which cannot be labeled',
+      log.wrap((localLogger) => {
+        const marks = compileLabeled({type: 'rule', point: true});
+        expect(labelMarkNames(marks)).toEqual([]);
+        expect(localLogger.warns).toEqual([log.message.incompatibleChannel('label', 'rule')]);
+      }),
+    );
+  });
+
+  describe('inherit', () => {
+    const encoding: any = {x: {field: 'a', type: 'quantitative'}, y: {field: 'b', type: 'quantitative'}};
+    const labelUpdate = (mark: any, extra: any, label: any) =>
+      findMark(
+        compileMarks({
+          data: DATA,
+          mark,
+          encoding: {...encoding, ...extra, label: {field: 'c', type: 'nominal', ...label}},
+        }),
+        mark === 'line' || mark?.type === 'line' ? 'layer_1_marks_label' : 'marks_label',
+      ).encode.update;
+
+    it('copies the color channel with its scale', () => {
+      const update = labelUpdate('point', {color: {field: 's', type: 'nominal'}}, {inherit: 'color'});
+      expect(update.fill).toEqual({scale: 'color', field: 'datum.s'});
+    });
+
+    it('does not inherit without the property', () => {
+      expect(labelUpdate('point', {color: {field: 's', type: 'nominal'}}, {}).fill).toEqual({value: 'black'});
+    });
+
+    it('copies fill and stroke as the fill of the label', () => {
+      expect(labelUpdate('point', {fill: {field: 's', type: 'nominal'}}, {inherit: ['fill']}).fill).toEqual({
+        scale: 'fill',
+        field: 'datum.s',
+      });
+      expect(labelUpdate('point', {stroke: {field: 's', type: 'nominal'}}, {inherit: 'stroke'}).fill).toEqual({
+        scale: 'stroke',
+        field: 'datum.s',
+      });
+    });
+
+    it('copies opacity channels as fill opacity', () => {
+      for (const channel of ['opacity', 'fillOpacity', 'strokeOpacity']) {
+        const update = labelUpdate('point', {[channel]: {field: 'a', type: 'quantitative'}}, {inherit: channel});
+        expect(update.fillOpacity).toEqual({scale: channel, field: 'datum.a'});
+        expect(update.opacity).toBeUndefined();
+      }
+    });
+
+    it('copies conditions of the channel', () => {
+      const update = labelUpdate(
+        'point',
+        {color: {condition: {test: 'datum.a > 1', value: 'red'}, value: 'gray'}},
+        {inherit: 'color'},
+      );
+      expect(update.fill[0].test).toBe('datum.datum.a > 1');
+      expect(update.fill[0].value).toBe('red');
+    });
+
+    it('uses the mark definition value without a channel definition', () => {
+      const update = labelUpdate(
+        {type: 'point', color: 'red', fillOpacity: 0.5},
+        {},
+        {inherit: ['color', 'fillOpacity']},
+      );
+      expect(update.fill).toEqual({value: 'red'});
+      expect(update.fillOpacity).toEqual({value: 0.5});
+    });
+
+    it('does not inherit an opacity of 0, so an invisible base keeps visible labels', () => {
+      const update = labelUpdate({type: 'point', opacity: 0}, {}, {inherit: 'opacity'});
+      expect(update.fillOpacity).toBeUndefined();
+    });
+
+    it('lets the mark of the label win', () => {
+      const update = labelUpdate(
+        'point',
+        {color: {field: 's', type: 'nominal'}, opacity: {field: 'a', type: 'quantitative'}},
+        {inherit: ['color', 'opacity'], mark: {color: 'blue', opacity: 0.2}},
+      );
+      expect(update.fill).toEqual({value: 'blue'});
+      expect(update.fillOpacity).toEqual({value: 0.2});
+    });
+
+    it('ignores a channel that the mark does not set', () => {
+      const update = labelUpdate('point', {}, {inherit: ['color', 'stroke', 'strokeOpacity']});
+      expect(update.fill).toEqual({value: 'black'});
+    });
+
+    it('inherits the color of a line through its point overlay', () => {
+      const update = labelUpdate('line', {color: {field: 's', type: 'nominal'}}, {inherit: 'color'});
+      expect(update.fill).toEqual({scale: 'color', field: 'datum.s'});
+    });
+
+    it('moves values of the line definition into the mark of the label', () => {
+      const update = labelUpdate({type: 'line', color: 'red', opacity: 0.5}, {}, {inherit: ['color', 'opacity']});
+      expect(update.fill).toEqual({value: 'red'});
+      expect(update.fillOpacity).toEqual({value: 0.5});
+    });
+
+    it('keeps the mark of the label over values of the line definition', () => {
+      const update = labelUpdate(
+        {type: 'line', color: 'red', opacity: 0.5},
+        {},
+        {inherit: ['color', 'opacity'], mark: {fill: 'blue', fillOpacity: 0.1}},
+      );
+      expect(update.fill).toEqual({value: 'blue'});
+      expect(update.fillOpacity).toEqual({value: 0.1});
+    });
+  });
+
+  describe('labelObstacle', () => {
+    const encoding: any = {x: {field: 'a', type: 'quantitative'}, y: {field: 'b', type: 'quantitative'}};
+    const avoided = (obstacle: any) =>
+      findMark(
+        compileMarks({
+          data: DATA,
+          encoding,
+          layer: [
+            {mark: {type: 'area', ...obstacle}},
+            {mark: 'point', encoding: {label: {field: 'c', type: 'nominal'}}},
+          ],
+        }),
+        'layer_1_marks_label',
+      ).transform[0].avoidMarks;
+
+    it('defaults to false for area marks', () => {
+      expect(avoided({})).toBeUndefined();
+    });
+
+    it('lets an area opt in', () => {
+      expect(avoided({labelObstacle: true})).toEqual(['layer_0_marks']);
+    });
+  });
 
   describe('text', () => {
     const compileLabel = (label: any, extra: any = {}) =>
@@ -349,7 +723,7 @@ describe('encoding.label', () => {
         encoding,
         layer: [{mark: {type: 'area', line: true}}, pointLabelLayer()],
       });
-      const label = marks.find((m) => m.name?.endsWith('marks_label'));
+      const label = marks.find((m) => m.name?.includes('marks_label'));
       const avoid = label.transform[0].avoidMarks;
       const area = marks.find((m) => m.type === 'area');
       const line = marks.find((m) => m.type === 'line');

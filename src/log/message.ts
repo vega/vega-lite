@@ -248,6 +248,10 @@ export function labelDropsOpacity() {
   return `Ignoring "opacity" in the label mark because it also has "fillOpacity". The label transform uses "opacity" to hide labels that do not fit.`;
 }
 
+export function labelOnUnnamedMark(mark: Mark) {
+  return `Ignoring "label" because the ${mark} mark compiles to an unnamed group, which labels cannot read.`;
+}
+
 export function incompatibleChannel(
   channel: ExtendedChannel,
   markOrFacet: Mark | 'facet' | CompositeMark,

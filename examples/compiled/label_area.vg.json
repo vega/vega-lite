@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v6.json",
-  "description": "Value labels on an area. The fill is not an obstacle, so the labels avoid only the area's line and each other.",
+  "description": "A value at each point of an area. The fill is not an obstacle, so the labels avoid only the line of the area and each other.",
   "background": "white",
   "padding": 5,
   "width": 400,
@@ -45,6 +45,14 @@
       "source": "source_0",
       "transform": [
         {
+          "type": "stack",
+          "groupby": ["date"],
+          "field": "price",
+          "sort": {"field": ["price"], "order": ["descending"]},
+          "as": ["price_start", "price_end"],
+          "offset": "zero"
+        },
+        {
           "type": "filter",
           "expr": "(isDate(datum[\"date\"]) || (isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]))) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
         }
@@ -53,14 +61,14 @@
   ],
   "marks": [
     {
-      "name": "layer_0_layer_0_marks",
+      "name": "layer_0_marks",
       "type": "area",
       "style": ["area"],
       "sort": {"field": "x"},
       "from": {"data": "data_0"},
       "encode": {
         "update": {
-          "opacity": {"value": 0.3},
+          "opacity": {"value": 0.7},
           "orient": {"value": "vertical"},
           "fill": {"value": "#4c78a8"},
           "description": {
@@ -76,7 +84,7 @@
       }
     },
     {
-      "name": "layer_0_layer_1_marks",
+      "name": "layer_1_marks",
       "type": "line",
       "style": ["line"],
       "sort": {"field": "x"},
@@ -96,30 +104,29 @@
       }
     },
     {
-      "name": "layer_1_marks",
+      "name": "layer_2_marks",
       "type": "symbol",
       "style": ["point"],
       "from": {"data": "data_1"},
       "encode": {
         "update": {
           "opacity": {"value": 0},
-          "fill": {"value": "transparent"},
-          "stroke": {"value": "#4c78a8"},
+          "fill": {"value": "#4c78a8"},
           "ariaRoleDescription": {"value": "point"},
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
           "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price"}
+          "y": {"scale": "y", "field": "price_end"}
         }
       }
     },
     {
-      "name": "layer_1_marks_label",
+      "name": "layer_2_marks_label",
       "type": "text",
       "style": ["text"],
       "interactive": false,
-      "from": {"data": "layer_1_marks"},
+      "from": {"data": "layer_2_marks"},
       "encode": {
         "update": {
           "fill": {"value": "black"},
@@ -135,7 +142,7 @@
           "size": {"signal": "[width, height]"},
           "anchor": ["top", "bottom"],
           "offset": [3, 3],
-          "avoidMarks": ["layer_0_layer_1_marks"]
+          "avoidMarks": ["layer_1_marks"]
         }
       ]
     }
@@ -159,7 +166,8 @@
         "fields": [
           {"data": "data_0", "field": "price_start"},
           {"data": "data_0", "field": "price_end"},
-          {"data": "data_1", "field": "price"}
+          {"data": "data_1", "field": "price_start"},
+          {"data": "data_1", "field": "price_end"}
         ]
       },
       "range": [{"signal": "height"}, 0],

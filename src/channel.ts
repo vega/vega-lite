@@ -620,7 +620,16 @@ function getSupportedMark(channel: ExtendedChannel): SupportedMark {
     case TEXT:
       return {text: 'always'};
     case LABEL:
-      return {point: 'always', circle: 'always', square: 'always'};
+      return {
+        point: 'always',
+        circle: 'always',
+        square: 'always',
+        bar: 'always',
+        rect: 'always',
+        line: 'always',
+        trail: 'always',
+        area: 'always',
+      };
     case ANGLE:
       return {point: 'always', square: 'always', text: 'always'};
     case URL:

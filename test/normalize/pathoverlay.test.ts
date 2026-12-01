@@ -8,6 +8,47 @@ import {NormalizedUnitSpec} from '../../src/spec/unit.js';
 describe('PathOverlayNormalizer', () => {
   const pathOverlayNormalizer = new PathOverlayNormalizer();
 
+  it('moves the label of a line onto an invisible point overlay with the default position.', () => {
+    const spec: TopLevel<NormalizedUnitSpec> & DataMixins = {
+      data: {url: 'data/stocks.csv'},
+      mark: 'line',
+      encoding: {
+        x: {field: 'date', type: 'temporal'},
+        y: {field: 'price', type: 'quantitative'},
+        label: {field: 'price', type: 'quantitative'},
+      },
+    };
+
+    expect(pathOverlayNormalizer.hasMatchingType(spec, {})).toBe(true);
+    expect(normalize(spec)).toEqual({
+      data: {url: 'data/stocks.csv'},
+      layer: [
+        {
+          mark: 'line',
+          encoding: {
+            x: {field: 'date', type: 'temporal'},
+            y: {field: 'price', type: 'quantitative'},
+          },
+        },
+        {
+          mark: {type: 'point', opacity: 0, filled: true},
+          encoding: {
+            x: {field: 'date', type: 'temporal'},
+            y: {field: 'price', type: 'quantitative'},
+            label: {
+              field: 'price',
+              type: 'quantitative',
+              position: [
+                {anchor: 'top', offset: 3},
+                {anchor: 'bottom', offset: 3},
+              ],
+            },
+          },
+        },
+      ],
+    });
+  });
+
   it('correctly normalizes line with overlayed point.', () => {
     const spec: TopLevel<NormalizedUnitSpec> & DataMixins = {
       data: {url: 'data/stocks.csv'},

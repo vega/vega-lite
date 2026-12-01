@@ -218,6 +218,20 @@ describe('stack', () => {
     }
   });
 
+  it('should not include label in stackBy', () => {
+    const spec: TopLevel<NormalizedUnitSpec> = {
+      data: {url: 'data/barley.json'},
+      mark: 'bar',
+      encoding: {
+        x: {aggregate: 'sum', field: 'yield', type: 'quantitative'},
+        y: {field: 'variety', type: 'nominal'},
+        label: {field: 'site', type: 'nominal'},
+      },
+    };
+
+    expect(stack(spec.mark, spec.encoding)).toBeNull();
+  });
+
   it('should always be disabled if both x and y are aggregate', () => {
     for (const mark of PRIMITIVE_MARKS) {
       const spec: TopLevel<NormalizedUnitSpec> = {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v6.json",
-  "description": "Value labels on a multi-series line. The labels avoid every series line and the labels of the other series.",
+  "description": "A value at each point of a multi-series line, without markers. The labels of all series avoid every line and each other.",
   "background": "white",
   "padding": 5,
   "width": 400,
@@ -11,21 +11,7 @@
       "name": "source_0",
       "url": "data/stocks.csv",
       "format": {"type": "csv", "parse": {"date": "date"}},
-      "transform": [
-        {
-          "field": "date",
-          "type": "timeunit",
-          "units": ["year"],
-          "as": ["year_date", "year_date_end"]
-        },
-        {
-          "type": "aggregate",
-          "groupby": ["year_date", "symbol"],
-          "ops": ["mean"],
-          "fields": ["price"],
-          "as": ["mean_price"]
-        }
-      ]
+      "transform": [{"type": "filter", "expr": "year(datum.date) >= 2009"}]
     },
     {
       "name": "data_0",
@@ -33,7 +19,7 @@
       "transform": [
         {
           "type": "filter",
-          "expr": "(isDate(datum[\"year_date\"]) || (isValid(datum[\"year_date\"]) && isFinite(+datum[\"year_date\"]))) && isValid(datum[\"mean_price\"]) && isFinite(+datum[\"mean_price\"])"
+          "expr": "(isDate(datum[\"date\"]) || (isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]))) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
         }
       ]
     }
@@ -66,12 +52,12 @@
             "update": {
               "stroke": {"scale": "color", "field": "symbol"},
               "description": {
-                "signal": "\"date (year): \" + (timeFormat(datum[\"year_date\"], timeUnitSpecifier([\"year\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"}))) + \"; Mean of price: \" + (format(datum[\"mean_price\"], \"\")) + \"; symbol: \" + (isValid(datum[\"symbol\"]) ? isArray(datum[\"symbol\"]) ? join(datum[\"symbol\"], ' ') : datum[\"symbol\"] : \"\"+datum[\"symbol\"])"
+                "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\")) + \"; symbol: \" + (isValid(datum[\"symbol\"]) ? isArray(datum[\"symbol\"]) ? join(datum[\"symbol\"], ' ') : datum[\"symbol\"] : \"\"+datum[\"symbol\"])"
               },
-              "x": {"scale": "x", "field": "year_date"},
-              "y": {"scale": "y", "field": "mean_price"},
+              "x": {"scale": "x", "field": "date"},
+              "y": {"scale": "y", "field": "price"},
               "defined": {
-                "signal": "isValid(datum[\"year_date\"]) && isFinite(+datum[\"year_date\"]) && isValid(datum[\"mean_price\"]) && isFinite(+datum[\"mean_price\"])"
+                "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
               }
             }
           }
@@ -86,14 +72,13 @@
       "encode": {
         "update": {
           "opacity": {"value": 0},
-          "fill": {"value": "transparent"},
-          "stroke": {"scale": "color", "field": "symbol"},
+          "fill": {"scale": "color", "field": "symbol"},
           "ariaRoleDescription": {"value": "point"},
           "description": {
-            "signal": "\"date (year): \" + (timeFormat(datum[\"year_date\"], timeUnitSpecifier([\"year\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"}))) + \"; Mean of price: \" + (format(datum[\"mean_price\"], \"\")) + \"; symbol: \" + (isValid(datum[\"symbol\"]) ? isArray(datum[\"symbol\"]) ? join(datum[\"symbol\"], ' ') : datum[\"symbol\"] : \"\"+datum[\"symbol\"])"
+            "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\")) + \"; symbol: \" + (isValid(datum[\"symbol\"]) ? isArray(datum[\"symbol\"]) ? join(datum[\"symbol\"], ' ') : datum[\"symbol\"] : \"\"+datum[\"symbol\"])"
           },
-          "x": {"scale": "x", "field": "year_date"},
-          "y": {"scale": "y", "field": "mean_price"}
+          "x": {"scale": "x", "field": "date"},
+          "y": {"scale": "y", "field": "price"}
         }
       }
     },
@@ -107,9 +92,9 @@
         "update": {
           "fill": {"value": "black"},
           "description": {
-            "signal": "\"Mean of price: \" + (format(datum.datum[\"mean_price\"], \".0f\"))"
+            "signal": "\"price: \" + (format(datum.datum[\"price\"], \".0f\"))"
           },
-          "text": {"signal": "format(datum.datum[\"mean_price\"], \".0f\")"}
+          "text": {"signal": "format(datum.datum[\"price\"], \".0f\")"}
         }
       },
       "transform": [
@@ -129,8 +114,8 @@
       "type": "time",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "year_date"},
-          {"data": "data_0", "field": "year_date"}
+          {"data": "source_0", "field": "date"},
+          {"data": "data_0", "field": "date"}
         ]
       },
       "range": [0, {"signal": "width"}]
@@ -140,8 +125,8 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "mean_price"},
-          {"data": "data_0", "field": "mean_price"}
+          {"data": "source_0", "field": "price"},
+          {"data": "data_0", "field": "price"}
         ]
       },
       "range": [{"signal": "height"}, 0],
@@ -168,9 +153,6 @@
       "gridScale": "y",
       "grid": true,
       "tickCount": {"signal": "ceil(width/40)"},
-      "tickMinStep": {
-        "signal": "datetime(2002, 0, 1, 0, 0, 0, 0) - datetime(2001, 0, 1, 0, 0, 0, 0)"
-      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -197,23 +179,17 @@
       "scale": "x",
       "orient": "bottom",
       "grid": false,
-      "title": "date (year)",
-      "format": {
-        "signal": "timeUnitSpecifier([\"year\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"})"
-      },
+      "title": "date",
       "labelFlush": true,
       "labelOverlap": true,
       "tickCount": {"signal": "ceil(width/40)"},
-      "tickMinStep": {
-        "signal": "datetime(2002, 0, 1, 0, 0, 0, 0) - datetime(2001, 0, 1, 0, 0, 0, 0)"
-      },
       "zindex": 0
     },
     {
       "scale": "y",
       "orient": "left",
       "grid": false,
-      "title": "Mean of price",
+      "title": "price",
       "labelOverlap": true,
       "tickCount": {"signal": "ceil(height/40)"},
       "zindex": 0
@@ -224,7 +200,7 @@
       "stroke": "color",
       "symbolType": "circle",
       "title": "symbol",
-      "encode": {"symbols": {"update": {"fill": {"value": "transparent"}}}}
+      "fill": "color"
     }
   ]
 }

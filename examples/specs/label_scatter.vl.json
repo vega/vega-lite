@@ -1,22 +1,54 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
-  "description": "A scatter plot where each car is labeled with its name. Labels try the top-right of a point first and then the other positions. Labels that collide with a point or another label at every position are hidden.",
-  "data": {"url": "data/cars.json"},
-  "transform": [{"filter": "datum.Origin === 'Japan' && datum.Cylinders === 4"}],
+  "description": "A scatter plot where each car is labeled with its name. Labels try the top-right of a point first and then the bottom-left. Labels that collide with a point or another label at both positions are hidden.",
+  "data": {
+    "url": "data/cars.json"
+  },
+  "transform": [
+    {
+      "filter": "datum.Origin === 'Japan' && datum.Cylinders === 4"
+    }
+  ],
   "width": 500,
   "height": 350,
-  "mark": {"type": "point", "filled": true},
+  "mark": {
+    "type": "point",
+    "filled": true
+  },
   "encoding": {
-    "x": {"field": "Horsepower", "type": "quantitative", "scale": {"zero": false}},
-    "y": {"field": "Miles_per_Gallon", "type": "quantitative", "scale": {"zero": false}},
-    "size": {"field": "Acceleration", "type": "quantitative"},
+    "x": {
+      "field": "Horsepower",
+      "type": "quantitative",
+      "scale": {
+        "zero": false
+      }
+    },
+    "y": {
+      "field": "Miles_per_Gallon",
+      "type": "quantitative",
+      "scale": {
+        "zero": false
+      }
+    },
+    "size": {
+      "field": "Acceleration",
+      "type": "quantitative"
+    },
     "label": {
       "field": "Name",
       "position": [
-        {"anchor": "top-right", "offset": 2},
-        {"anchor": "bottom-left", "offset": 2}
+        {
+          "anchor": "top-right",
+          "offset": 2
+        },
+        {
+          "anchor": "bottom-left",
+          "offset": 2
+        }
       ],
-      "mark": {"fontSize": 9}
+      "mark": {
+        "fontSize": 9
+      }
     }
   }
 }

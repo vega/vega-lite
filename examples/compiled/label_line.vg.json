@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v6.json",
-  "description": "Value labels on a line without markers. The point layer is invisible, and the labels avoid the line because it is a visible mark in the same view.",
+  "description": "A value at each point of a line, without markers. The line mark has no point layer of its own, so the label creates invisible points, and the labels avoid the line.",
   "background": "white",
   "padding": 5,
   "width": 400,
@@ -58,8 +58,7 @@
       "encode": {
         "update": {
           "opacity": {"value": 0},
-          "fill": {"value": "transparent"},
-          "stroke": {"value": "#4c78a8"},
+          "fill": {"value": "#4c78a8"},
           "ariaRoleDescription": {"value": "point"},
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"

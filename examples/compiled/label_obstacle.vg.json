@@ -1,24 +1,26 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v6.json",
-  "description": "A highlight band marked with labelObstacle false. The labels may overlap the band, and they still avoid the line.",
+  "description": "A highlight band that labels may overlap. The band sets labelObstacle to false, and the labels still avoid the line.",
   "background": "white",
   "padding": 5,
-  "width": 400,
+  "width": 300,
   "height": 300,
   "style": "cell",
   "data": [
-    {
-      "name": "source_1",
-      "values": [{"start": "2008-06-01", "end": "2009-06-01"}]
-    },
+    {"name": "source_1", "values": [{}]},
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}},
+      "format": {"type": "csv"},
       "transform": [
+        {"type": "filter", "expr": "datum.symbol === 'MSFT'"},
+        {"type": "formula", "expr": "year(datum.date)", "as": "year"},
         {
-          "type": "filter",
-          "expr": "datum.symbol === 'GOOG' && year(datum.date) >= 2008"
+          "type": "aggregate",
+          "groupby": ["year"],
+          "ops": ["mean"],
+          "fields": ["price"],
+          "as": ["value"]
         }
       ]
     },
@@ -28,19 +30,7 @@
       "transform": [
         {
           "type": "filter",
-          "expr": "(isDate(datum[\"date\"]) || (isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]))) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
-        }
-      ]
-    },
-    {
-      "name": "data_1",
-      "source": "source_1",
-      "transform": [
-        {"type": "formula", "expr": "toDate(datum[\"start\"])", "as": "start"},
-        {"type": "formula", "expr": "toDate(datum[\"end\"])", "as": "end"},
-        {
-          "type": "filter",
-          "expr": "(isDate(datum[\"start\"]) || (isValid(datum[\"start\"]) && isFinite(+datum[\"start\"])))"
+          "expr": "isValid(datum[\"year\"]) && isFinite(+datum[\"year\"]) && isValid(datum[\"value\"]) && isFinite(+datum[\"value\"])"
         }
       ]
     }
@@ -50,16 +40,13 @@
       "name": "layer_0_marks",
       "type": "rect",
       "style": ["rect"],
-      "from": {"data": "data_1"},
+      "from": {"data": "source_1"},
       "encode": {
         "update": {
-          "opacity": {"value": 0.4},
+          "opacity": {"value": 0.3},
           "fill": {"value": "gold"},
-          "description": {
-            "signal": "\"start: \" + (timeFormat(datum[\"start\"], \"%b %d, %Y\")) + \"; end: \" + (timeFormat(datum[\"end\"], \"%b %d, %Y\"))"
-          },
-          "x": {"scale": "x", "field": "start"},
-          "x2": {"scale": "x", "field": "end"},
+          "x": {"scale": "x", "value": 2005},
+          "x2": {"scale": "x", "value": 2007},
           "y": {"value": 0},
           "y2": {"field": {"group": "height"}}
         }
@@ -75,12 +62,12 @@
         "update": {
           "stroke": {"value": "#4c78a8"},
           "description": {
-            "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
+            "signal": "\"year: \" + (format(datum[\"year\"], \"d\")) + \"; Mean price: \" + (format(datum[\"value\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price"},
+          "x": {"scale": "x", "field": "year"},
+          "y": {"scale": "y", "field": "value"},
           "defined": {
-            "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
+            "signal": "isValid(datum[\"year\"]) && isFinite(+datum[\"year\"]) && isValid(datum[\"value\"]) && isFinite(+datum[\"value\"])"
           }
         }
       }
@@ -93,14 +80,13 @@
       "encode": {
         "update": {
           "opacity": {"value": 0},
-          "fill": {"value": "transparent"},
-          "stroke": {"value": "#4c78a8"},
+          "fill": {"value": "#4c78a8"},
           "ariaRoleDescription": {"value": "point"},
           "description": {
-            "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
+            "signal": "\"year: \" + (format(datum[\"year\"], \"d\")) + \"; Mean price: \" + (format(datum[\"value\"], \"\")) + \"; value: \" + (format(datum[\"value\"], \".0f\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price"}
+          "x": {"scale": "x", "field": "year"},
+          "y": {"scale": "y", "field": "value"}
         }
       }
     },
@@ -114,9 +100,9 @@
         "update": {
           "fill": {"value": "black"},
           "description": {
-            "signal": "\"price: \" + (format(datum.datum[\"price\"], \".0f\"))"
+            "signal": "\"value: \" + (format(datum.datum[\"value\"], \".0f\"))"
           },
-          "text": {"signal": "format(datum.datum[\"price\"], \".0f\")"}
+          "text": {"signal": "format(datum.datum[\"value\"], \".0f\")"}
         }
       },
       "transform": [
@@ -133,24 +119,26 @@
   "scales": [
     {
       "name": "x",
-      "type": "time",
+      "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "start"},
-          {"data": "data_1", "field": "end"},
-          {"data": "source_0", "field": "date"},
-          {"data": "data_0", "field": "date"}
+          [2005],
+          [2007],
+          {"data": "source_0", "field": "year"},
+          {"data": "data_0", "field": "year"}
         ]
       },
-      "range": [0, {"signal": "width"}]
+      "range": [0, {"signal": "width"}],
+      "zero": false,
+      "nice": true
     },
     {
       "name": "y",
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "price"},
-          {"data": "data_0", "field": "price"}
+          {"data": "source_0", "field": "value"},
+          {"data": "data_0", "field": "value"}
         ]
       },
       "range": [{"signal": "height"}, 0],
@@ -159,20 +147,6 @@
     }
   ],
   "axes": [
-    {
-      "scale": "x",
-      "orient": "bottom",
-      "gridScale": "y",
-      "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
-      "domain": false,
-      "labels": false,
-      "aria": false,
-      "maxExtent": 0,
-      "minExtent": 0,
-      "ticks": false,
-      "zindex": 0
-    },
     {
       "scale": "y",
       "orient": "left",
@@ -191,17 +165,19 @@
       "scale": "x",
       "orient": "bottom",
       "grid": false,
-      "title": "date",
+      "title": "year",
+      "format": "d",
       "labelFlush": true,
       "labelOverlap": true,
       "tickCount": {"signal": "ceil(width/40)"},
+      "tickMinStep": 1,
       "zindex": 0
     },
     {
       "scale": "y",
       "orient": "left",
       "grid": false,
-      "title": "price",
+      "title": "Mean price",
       "labelOverlap": true,
       "tickCount": {"signal": "ceil(height/40)"},
       "zindex": 0

@@ -1,8 +1,11 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
-  "description": "Value labels on a line without markers. The point layer is invisible, and the labels avoid the line because it is a visible mark in the same view.",
+  "description": "A value at each point of a line, without markers. The line mark has no point layer of its own, so the label creates invisible points, and the labels avoid the line.",
   "data": {"url": "data/stocks.csv"},
   "width": 400,
+  "transform": [
+    {"filter": "datum.symbol === 'GOOG' && year(datum.date) >= 2008"}
+  ],
   "layer": [
     {
       "mark": "line",
@@ -12,14 +15,14 @@
       }
     },
     {
-      "mark": {"type": "point", "opacity": 0},
+      "mark": {"type": "point", "opacity": 0, "filled": true},
       "encoding": {
         "x": {"field": "date", "type": "temporal"},
         "y": {"field": "price", "type": "quantitative"},
         "label": {
           "field": "price",
-          "type": "quantitative",
           "format": ".0f",
+          "type": "nominal",
           "position": [
             {"anchor": "top", "offset": 3},
             {"anchor": "bottom", "offset": 3}
@@ -27,8 +30,5 @@
         }
       }
     }
-  ],
-  "transform": [
-    {"filter": "datum.symbol === 'GOOG' && year(datum.date) >= 2008"}
   ]
 }

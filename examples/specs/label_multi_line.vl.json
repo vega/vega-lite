@@ -1,29 +1,32 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
-  "description": "Value labels on a multi-series line. The labels avoid every series line and the labels of the other series.",
-  "data": {"url": "data/stocks.csv"},
-  "width": 400,
-  "encoding": {
-    "x": {"field": "date", "timeUnit": "year", "type": "temporal"},
-    "y": {"field": "price", "aggregate": "mean", "type": "quantitative"},
-    "color": {"field": "symbol", "type": "nominal"}
+  "description": "A value at each point of a multi-series line, without markers. The labels of all series avoid every line and each other.",
+  "data": {
+    "url": "data/stocks.csv"
   },
-  "layer": [
-    {"mark": "line"},
+  "transform": [
     {
-      "mark": {"type": "point", "opacity": 0},
-      "encoding": {
-        "label": {
-          "field": "price",
-          "aggregate": "mean",
-          "type": "quantitative",
-          "format": ".0f",
-          "position": [
-            {"anchor": "top", "offset": 3},
-            {"anchor": "bottom", "offset": 3}
-          ]
-        }
-      }
+      "filter": "year(datum.date) >= 2009"
     }
-  ]
+  ],
+  "width": 400,
+  "mark": "line",
+  "encoding": {
+    "x": {
+      "field": "date",
+      "type": "temporal"
+    },
+    "y": {
+      "field": "price",
+      "type": "quantitative"
+    },
+    "color": {
+      "field": "symbol",
+      "type": "nominal"
+    },
+    "label": {
+      "field": "price",
+      "format": ".0f"
+    }
+  }
 }

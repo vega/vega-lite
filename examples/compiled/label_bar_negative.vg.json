@@ -1,0 +1,179 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "A bar chart with positive and negative values. The labels of bars that grow down are placed below the bars.",
+  "background": "white",
+  "padding": 5,
+  "width": 800,
+  "height": 300,
+  "style": "cell",
+  "data": [
+    {
+      "name": "source_0",
+      "url": "data/us-employment.csv",
+      "format": {"type": "csv", "parse": {"month": "date"}},
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "year(datum.month) >= 2009 && year(datum.month) <= 2010"
+        },
+        {
+          "field": "month",
+          "type": "timeunit",
+          "units": ["year", "month"],
+          "as": ["yearmonth_month", "yearmonth_month_end"]
+        },
+        {
+          "type": "stack",
+          "groupby": ["yearmonth_month"],
+          "field": "nonfarm_change",
+          "sort": {"field": [], "order": []},
+          "as": ["nonfarm_change_start", "nonfarm_change_end"],
+          "offset": "zero"
+        },
+        {
+          "type": "filter",
+          "expr": "isValid(datum[\"nonfarm_change\"]) && isFinite(+datum[\"nonfarm_change\"])"
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "name": "marks",
+      "type": "rect",
+      "style": ["bar"],
+      "from": {"data": "source_0"},
+      "encode": {
+        "update": {
+          "fill": {"value": "#4c78a8"},
+          "ariaRoleDescription": {"value": "bar"},
+          "description": {
+            "signal": "\"month: \" + (timeFormat(datum[\"yearmonth_month\"], timeUnitSpecifier([\"year\",\"month\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"}))) + \"; Change in nonfarm jobs (thousands): \" + (format(datum[\"nonfarm_change\"], \"\")) + \"; nonfarm_change: \" + (format(datum[\"nonfarm_change\"], \".0f\"))"
+          },
+          "x": {"scale": "x", "field": "yearmonth_month"},
+          "width": {"signal": "max(0.25, bandwidth('x'))"},
+          "y": {"scale": "y", "field": "nonfarm_change_end"},
+          "y2": {"scale": "y", "field": "nonfarm_change_start"}
+        }
+      }
+    },
+    {
+      "name": "marks_label",
+      "type": "text",
+      "style": ["text"],
+      "interactive": false,
+      "from": {"data": "marks"},
+      "encode": {
+        "update": {
+          "fontSize": {"value": 9},
+          "fill": {"value": "black"},
+          "description": {
+            "signal": "\"nonfarm_change: \" + (format(datum.datum[\"nonfarm_change\"], \".0f\"))"
+          },
+          "text": [
+            {"test": "datum.datum[\"nonfarm_change\"] < 0", "value": ""},
+            {"signal": "format(datum.datum[\"nonfarm_change\"], \".0f\")"}
+          ]
+        }
+      },
+      "transform": [
+        {
+          "type": "label",
+          "size": {"signal": "[width, height]"},
+          "anchor": ["top", "top"],
+          "offset": [2, -2]
+        }
+      ]
+    },
+    {
+      "name": "marks_label_negative",
+      "type": "text",
+      "style": ["text"],
+      "interactive": false,
+      "from": {"data": "marks"},
+      "encode": {
+        "update": {
+          "fontSize": {"value": 9},
+          "fill": {"value": "black"},
+          "description": {
+            "signal": "\"nonfarm_change: \" + (format(datum.datum[\"nonfarm_change\"], \".0f\"))"
+          },
+          "text": [
+            {"test": "datum.datum[\"nonfarm_change\"] >= 0", "value": ""},
+            {"signal": "format(datum.datum[\"nonfarm_change\"], \".0f\")"}
+          ]
+        }
+      },
+      "transform": [
+        {
+          "type": "label",
+          "size": {"signal": "[width, height]"},
+          "anchor": ["bottom", "bottom"],
+          "offset": [2, -2],
+          "avoidMarks": ["marks_label"]
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {"data": "source_0", "field": "yearmonth_month", "sort": true},
+      "range": [0, {"signal": "width"}],
+      "paddingInner": 0.1,
+      "paddingOuter": 0.05
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": {
+        "data": "source_0",
+        "fields": ["nonfarm_change_start", "nonfarm_change_end"]
+      },
+      "range": [{"signal": "height"}, 0],
+      "nice": true,
+      "zero": true
+    }
+  ],
+  "axes": [
+    {
+      "scale": "y",
+      "orient": "left",
+      "gridScale": "x",
+      "grid": true,
+      "tickCount": {"signal": "ceil(height/40)"},
+      "domain": false,
+      "labels": false,
+      "aria": false,
+      "maxExtent": 0,
+      "minExtent": 0,
+      "ticks": false,
+      "zindex": 0
+    },
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "grid": false,
+      "title": "month",
+      "format": {
+        "signal": "timeUnitSpecifier([\"year\",\"month\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"})"
+      },
+      "formatType": "time",
+      "labelOverlap": true,
+      "tickMinStep": {
+        "signal": "datetime(2001, 1, 1, 0, 0, 0, 0) - datetime(2001, 0, 1, 0, 0, 0, 0)"
+      },
+      "zindex": 0
+    },
+    {
+      "scale": "y",
+      "orient": "left",
+      "grid": false,
+      "title": "Change in nonfarm jobs (thousands)",
+      "labelOverlap": true,
+      "tickCount": {"signal": "ceil(height/40)"},
+      "zindex": 0
+    }
+  ]
+}

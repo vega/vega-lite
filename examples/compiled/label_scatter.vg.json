@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v6.json",
-  "description": "A scatter plot where each car is labeled with its name. Labels try the top-right of a point first and then the other positions. Labels that collide with a point or another label at every position are hidden.",
+  "description": "A scatter plot where each car is labeled with its name. Labels try the top-right of a point first and then the bottom-left. Labels that collide with a point or another label at both positions are hidden.",
   "background": "white",
   "padding": 5,
   "width": 500,
