@@ -86,6 +86,7 @@ The keys in the `encoding` object are encoding channels. Vega-Lite supports the 
 - [Geographic Position Channels](#geo): `longitude`, `latitude`, `longitude2`, `latitude2`
 - [Mark Property Channels](#mark-prop): `angle`, `color` (and `fill` / `stroke`), `opacity`, `fillOpacity`, `strokeOpacity`, `shape`, `size`, `strokeDash`, `strokeWidth`
 - [Text and Tooltip Channels](#text): `text`, `tooltip`
+- [Label Channel](label.html): `label`
 - [Hyperlink Channel](#href): `href`
 - [Description Channel](#description): `description`
 - [Level of Detail Channel](#detail): `detail`
