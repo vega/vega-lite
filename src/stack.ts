@@ -207,8 +207,8 @@ export function stack(m: Mark | MarkDef, encoding: Encoding<string>): StackPrope
 
   // Should have grouping level of detail that is different from the dimension field
   const stackBy = NONPOSITION_CHANNELS.reduce((sc, channel) => {
-    // Ignore tooltip in stackBy (https://github.com/vega/vega-lite/issues/4001)
-    if (channel !== 'tooltip' && channelHasField(encoding, channel)) {
+    // Ignore tooltip in stackBy (https://github.com/vega/vega-lite/issues/4001), and label, which only adds text to a mark
+    if (channel !== 'tooltip' && channel !== 'label' && channelHasField(encoding, channel)) {
       const channelDef = encoding[channel];
       for (const cDef of array(channelDef)) {
         const fieldDef = getFieldDef(cDef);
