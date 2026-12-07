@@ -301,7 +301,7 @@ export interface Encoding<F extends Field> {
 
   /**
    * Label of the mark, as a text mark that the Vega `label` transform places around each item of the labeled mark so that labels do not overlap each other or the other visible marks in the same view.
-   * Labels that fit nowhere are hidden. `point`, `circle`, `square`, `bar`, and `rect` marks can be labeled, with one label for each mark.
+   * Labels that fit nowhere are hidden. `point`, `circle`, `square`, `bar`, `rect`, `line`, `trail`, and `area` marks can be labeled: each mark of the first five gets one label, and each data point of a line, trail, or area gets one label.
    *
    * __Default value:__ If undefined, the mark is not labeled.
    */

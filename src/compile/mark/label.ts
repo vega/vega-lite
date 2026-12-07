@@ -2,13 +2,14 @@ import type {LabelTransform} from 'vega';
 import {array, isArray, isNumber, isObject, isString} from 'vega-util';
 import {isCountingAggregateOp} from '../../aggregate.js';
 import {isFieldDef, type LabelPosition} from '../../channeldef.js';
-import {getDefaultLabelPosition} from '../../label.js';
+import {getDefaultLabelPosition, getInheritedLabelProps} from '../../label.js';
 import * as log from '../../log/index.js';
 import {NormalizedUnitSpec} from '../../spec/index.js';
 import {VgEncodeEntry} from '../../vega.schema.js';
-import {getStyles} from '../common.js';
+import {getMarkPropOrConfig, getStyles, signalOrValueRef} from '../common.js';
 import {isLayerModel, isUnitModel, type Model} from '../model.js';
 import {UnitModel} from '../unit.js';
+import {nonPosition} from './encode/nonposition.js';
 import {text} from './text.js';
 import {scaleClip} from './mark.js';
 
@@ -194,9 +195,39 @@ function getSignedMeasureField(unit: UnitModel): string | undefined {
   return rebaseExpression(unit.vgField(channel, {expr: 'datum'}));
 }
 
+/**
+ * The fill and fill opacity of the labels that come from channels of the labeled mark.
+ * A channel definition is copied with its scale and conditions. A mark definition value or config value is only used
+ * without a channel definition. See `getInheritedLabelProps` for the rules that the normalizer shares.
+ */
+function getInheritedEncode(unit: UnitModel, markProps: LabelMarkProps): VgEncodeEntry {
+  const update: VgEncodeEntry = {};
+  const inherited = getInheritedLabelProps(
+    unit.encoding.label.inherit,
+    markProps,
+    (channel) => !!unit.encoding[channel],
+    (channel) => getMarkPropOrConfig(channel, unit.markDef, unit.config),
+  );
+  for (const {target, channel, value} of inherited) {
+    if (value === undefined) {
+      Object.assign(update, nonPosition(channel, unit, {vgChannel: target}));
+    } else {
+      update[target] = signalOrValueRef(value);
+    }
+  }
+  return update;
+}
+
+interface LabelMarkProps {
+  color?: unknown;
+  fill?: unknown;
+  opacity?: unknown;
+  fillOpacity?: unknown;
+}
+
 function getLabelEncode(unit: UnitModel): {update: VgEncodeEntry; markDef: UnitModel['markDef']} {
   const {label} = unit.encoding;
-  const {position: _position, mark: markProps = {}, padding: _padding, ...textChannelDef} = label;
+  const {position: _position, mark: markProps = {}, padding: _padding, inherit: _inherit, ...textChannelDef} = label;
 
   for (const prop of IGNORED_MARK_PROPERTIES) {
     if (markProps[prop] !== undefined) {
@@ -215,7 +246,7 @@ function getLabelEncode(unit: UnitModel): {update: VgEncodeEntry; markDef: UnitM
   textModel.parseSelections();
 
   const update: VgEncodeEntry = {};
-  const entry: VgEncodeEntry = {...text.encodeEntry(textModel)};
+  const entry: VgEncodeEntry = {...text.encodeEntry(textModel), ...getInheritedEncode(unit, markProps)};
   for (const [channel, ref] of Object.entries(entry)) {
     if (!IGNORED_ENCODE_CHANNELS.includes(channel)) {
       update[channel as keyof VgEncodeEntry] = rebaseOntoItemDatum(ref);

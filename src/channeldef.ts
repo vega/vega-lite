@@ -224,6 +224,11 @@ export interface LabelPosition {
   offset?: number;
 }
 
+/**
+ * A channel of the labeled mark that its labels can use too.
+ */
+export type LabelInheritChannel = 'color' | 'fill' | 'stroke' | 'opacity' | 'fillOpacity' | 'strokeOpacity';
+
 export interface LabelDefMixins {
   /**
    * Candidate positions of the label, tried in order. A label that collides at every position is hidden.
@@ -232,6 +237,7 @@ export interface LabelDefMixins {
    * - `point`, `circle`, and `square`: `top-right`, `top`, `top-left`, `left`, `bottom-left`, `bottom`, `bottom-right`, and `right`, each with an offset of `2`.
    * - Vertical `bar`: `top` with an offset of `2`, then `top` with an offset of `-2`. Horizontal `bar`: `right`, then `right`, with the same offsets.
    * - Stacked `bar` and `rect`: `middle` with an offset of `0`.
+   * - `line`, `trail`, and `area`: `top`, then `bottom`, each with an offset of `3`. `right`, then `left` for horizontal marks.
    */
   position?: LabelPosition[];
 
@@ -248,6 +254,15 @@ export interface LabelDefMixins {
    * __Default value:__ `0`
    */
   padding?: number | null;
+
+  /**
+   * Channels of the labeled mark that the labels use too. `"color"`, `"fill"`, and `"stroke"` set the fill of the labels. `"opacity"`, `"fillOpacity"`, and `"strokeOpacity"` set the fill opacity of the labels.
+   * A label copies the channel definition, including its scale and conditions. Without a channel definition, it copies the value of the mark definition.
+   * The `mark` of the label wins over inherited values.
+   *
+   * __Default value:__ `[]`
+   */
+  inherit?: LabelInheritChannel | LabelInheritChannel[];
 }
 
 export type LabelDef<F extends Field> = TextDef<F> & LabelDefMixins;

@@ -626,6 +626,9 @@ function getSupportedMark(channel: ExtendedChannel): SupportedMark {
         square: 'always',
         bar: 'always',
         rect: 'always',
+        line: 'always',
+        trail: 'always',
+        area: 'always',
       };
     case ANGLE:
       return {point: 'always', square: 'always', text: 'always'};

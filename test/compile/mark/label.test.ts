@@ -299,6 +299,267 @@ describe('encoding.label', () => {
     );
   });
 
+  describe('line, trail, and area', () => {
+    const encoding: any = {
+      x: {field: 'a', type: 'quantitative'},
+      y: {field: 'b', type: 'quantitative'},
+    };
+    const compileLabeled = (mark: any, extra: any = {}, label: any = {field: 'b', type: 'quantitative'}) =>
+      compileMarks({data: DATA, mark, encoding: {...encoding, ...extra, label}});
+
+    it('labels the points of a line through an invisible point overlay', () => {
+      const marks = compileLabeled('line');
+      expect(marks.map((m) => m.name)).toEqual(['layer_0_marks', 'layer_1_marks', 'layer_1_marks_label']);
+      expect(marks[1].encode.update.opacity).toEqual({value: 0});
+      expect(marks[0].type).toBe('line');
+      expect(findMark(marks, 'layer_1_marks_label').from).toEqual({data: 'layer_1_marks'});
+      expect(findMark(marks, 'layer_1_marks_label').transform[0]).toMatchObject({
+        anchor: ['top', 'bottom'],
+        offset: [3, 3],
+        avoidMarks: ['layer_0_marks'],
+      });
+    });
+
+    describe('opacity of the area', () => {
+      const areaOpacity = (mark: any, label: any = {field: 'b', type: 'quantitative'}) =>
+        compileMarks({data: DATA, mark, encoding: {...encoding, label}})[0].encode.update.opacity;
+
+      it('keeps the opacity of a labeled area without overlays', () => {
+        expect(areaOpacity('area')).toBeUndefined();
+        expect(areaOpacity({type: 'area', point: false})).toBeUndefined();
+        expect(areaOpacity({type: 'area', opacity: 0.2})).toEqual({value: 0.2});
+      });
+
+      it('reduces the opacity of an area with a point or a line overlay, as without a label', () => {
+        const reduced = {value: 0.7};
+        expect(areaOpacity({type: 'area', point: true})).toEqual(reduced);
+        expect(areaOpacity({type: 'area', point: 'transparent'})).toEqual(reduced);
+        expect(areaOpacity({type: 'area', line: true})).toEqual(reduced);
+      });
+
+      it('does not change the base mark of a line or a trail', () => {
+        const base = (mark: any, label?: any) =>
+          compileMarks({data: DATA, mark, encoding: label ? {...encoding, label} : encoding})[0].encode.update;
+        const label = {field: 'b', type: 'quantitative'};
+        for (const mark of ['line', 'trail']) {
+          expect(base(mark, label).opacity).toEqual(base(mark).opacity);
+        }
+      });
+    });
+
+    it('labels trails and areas the same way', () => {
+      for (const mark of ['trail', 'area'] as const) {
+        const marks = compileLabeled(mark, mark === 'trail' ? {size: {field: 'a', type: 'quantitative'}} : {});
+        expect(marks.map((m) => m.name)).toEqual(['layer_0_marks', 'layer_1_marks', 'layer_1_marks_label']);
+      }
+    });
+
+    it('uses right and left for a horizontal line', () => {
+      const marks = compileLabeled({type: 'line', orient: 'horizontal'});
+      expect(findMark(marks, 'layer_1_marks_label').transform[0]).toMatchObject({
+        anchor: ['right', 'left'],
+        offset: [3, 3],
+      });
+    });
+
+    it('keeps the position of the spec', () => {
+      const marks = compileLabeled('line', {}, {field: 'b', type: 'quantitative', position: [{anchor: 'left'}]});
+      expect(findMark(marks, 'layer_1_marks_label').transform[0]).toMatchObject({anchor: ['left'], offset: [2]});
+    });
+
+    it('reuses the points of the mark', () => {
+      const marks = compileLabeled({type: 'line', point: {color: 'red', opacity: 1}});
+      expect(marks[1].encode.update.opacity).toEqual({value: 1});
+      expect(marks[1].encode.update.fill).toEqual({value: 'red'});
+    });
+
+    it('adds invisible points even when the mark turns points off', () => {
+      const marks = compileLabeled({type: 'line', point: false});
+      expect(marks[1].encode.update.opacity).toEqual({value: 0});
+    });
+
+    it('avoids the line and the edge of an area but not its fill', () => {
+      const marks = compileLabeled({type: 'area', line: true});
+      expect(marks.map((m) => m.name)).toEqual([
+        'layer_0_marks',
+        'layer_1_marks',
+        'layer_2_marks',
+        'layer_2_marks_label',
+      ]);
+      expect(marks[0].type).toBe('area');
+      expect(marks[1].type).toBe('line');
+      expect(marks[3].transform[0].avoidMarks).toEqual(['layer_1_marks']);
+    });
+
+    it('does not label the line overlay of an area', () => {
+      expect(labelMarkNames(compileLabeled({type: 'area', line: true}))).toEqual(['layer_2_marks_label']);
+    });
+
+    it('labels the points of a multi-series line with one set of labels', () => {
+      const marks = compileLabeled('line', {color: {field: 's', type: 'nominal'}});
+      expect(marks.map((m) => m.name)).toEqual(['layer_0_pathgroup', 'layer_1_marks', 'layer_1_marks_label']);
+      expect(findMark(marks, 'layer_1_marks_label').transform[0].avoidMarks).toEqual(['layer_0_pathgroup']);
+    });
+
+    it('passes labelObstacle to the points of a line but not to the line of an area', () => {
+      const labeled = compileMarks({
+        data: DATA,
+        layer: [
+          {mark: {type: 'line', point: true, labelObstacle: false}, encoding},
+          {mark: 'point', encoding: {...encoding, label: {field: 'c', type: 'nominal'}}},
+        ],
+      });
+      expect(findMark(labeled, 'layer_1_marks_label').transform[0].avoidMarks).toBeUndefined();
+      const area = compileLabeled({type: 'area', line: true, labelObstacle: false});
+      expect(findMark(area, 'layer_2_marks_label').transform[0].avoidMarks).toEqual(['layer_1_marks']);
+    });
+
+    it(
+      'does not move the label of a rule, which cannot be labeled',
+      log.wrap((localLogger) => {
+        const marks = compileLabeled({type: 'rule', point: true});
+        expect(labelMarkNames(marks)).toEqual([]);
+        expect(localLogger.warns).toEqual([log.message.incompatibleChannel('label', 'rule')]);
+      }),
+    );
+  });
+
+  describe('inherit', () => {
+    const encoding: any = {x: {field: 'a', type: 'quantitative'}, y: {field: 'b', type: 'quantitative'}};
+    const labelUpdate = (mark: any, extra: any, label: any) =>
+      findMark(
+        compileMarks({
+          data: DATA,
+          mark,
+          encoding: {...encoding, ...extra, label: {field: 'c', type: 'nominal', ...label}},
+        }),
+        mark === 'line' || mark?.type === 'line' ? 'layer_1_marks_label' : 'marks_label',
+      ).encode.update;
+
+    it('copies the color channel with its scale', () => {
+      const update = labelUpdate('point', {color: {field: 's', type: 'nominal'}}, {inherit: 'color'});
+      expect(update.fill).toEqual({scale: 'color', field: 'datum.s'});
+    });
+
+    it('does not inherit without the property', () => {
+      expect(labelUpdate('point', {color: {field: 's', type: 'nominal'}}, {}).fill).toEqual({value: 'black'});
+    });
+
+    it('copies fill and stroke as the fill of the label', () => {
+      expect(labelUpdate('point', {fill: {field: 's', type: 'nominal'}}, {inherit: ['fill']}).fill).toEqual({
+        scale: 'fill',
+        field: 'datum.s',
+      });
+      expect(labelUpdate('point', {stroke: {field: 's', type: 'nominal'}}, {inherit: 'stroke'}).fill).toEqual({
+        scale: 'stroke',
+        field: 'datum.s',
+      });
+    });
+
+    it('copies opacity channels as fill opacity', () => {
+      for (const channel of ['opacity', 'fillOpacity', 'strokeOpacity']) {
+        const update = labelUpdate('point', {[channel]: {field: 'a', type: 'quantitative'}}, {inherit: channel});
+        expect(update.fillOpacity).toEqual({scale: channel, field: 'datum.a'});
+        expect(update.opacity).toBeUndefined();
+      }
+    });
+
+    it('copies conditions of the channel', () => {
+      const update = labelUpdate(
+        'point',
+        {color: {condition: {test: 'datum.a > 1', value: 'red'}, value: 'gray'}},
+        {inherit: 'color'},
+      );
+      expect(update.fill[0].test).toBe('datum.datum.a > 1');
+      expect(update.fill[0].value).toBe('red');
+    });
+
+    it('uses the mark definition value without a channel definition', () => {
+      const update = labelUpdate(
+        {type: 'point', color: 'red', fillOpacity: 0.5},
+        {},
+        {inherit: ['color', 'fillOpacity']},
+      );
+      expect(update.fill).toEqual({value: 'red'});
+      expect(update.fillOpacity).toEqual({value: 0.5});
+    });
+
+    it('does not inherit an opacity of 0, so an invisible base keeps visible labels', () => {
+      const update = labelUpdate({type: 'point', opacity: 0}, {}, {inherit: 'opacity'});
+      expect(update.fillOpacity).toBeUndefined();
+    });
+
+    it('lets the mark of the label win', () => {
+      const update = labelUpdate(
+        'point',
+        {color: {field: 's', type: 'nominal'}, opacity: {field: 'a', type: 'quantitative'}},
+        {inherit: ['color', 'opacity'], mark: {color: 'blue', opacity: 0.2}},
+      );
+      expect(update.fill).toEqual({value: 'blue'});
+      expect(update.fillOpacity).toEqual({value: 0.2});
+    });
+
+    it('uses the default mark color for a color the mark does not set', () => {
+      expect(labelUpdate('point', {}, {inherit: ['color', 'stroke', 'strokeOpacity']}).fill).toEqual({
+        value: '#4c78a8',
+      });
+      expect(labelUpdate('point', {}, {inherit: ['stroke', 'strokeOpacity']}).fill).toEqual({value: 'black'});
+    });
+
+    it('uses the color of a bar without a color channel', () => {
+      const update = labelUpdate('bar', {y: {field: 'b', type: 'quantitative', aggregate: 'sum'}}, {inherit: 'color'});
+      expect(update.fill).toEqual({value: '#4c78a8'});
+    });
+
+    it('uses the color of the mark config', () => {
+      const compileWithConfig = (config: any, mark: any, label: any) =>
+        findMark(
+          compileMarks({
+            data: DATA,
+            config,
+            mark,
+            encoding: {...encoding, label: {field: 'c', type: 'nominal', ...label}},
+          }),
+          mark === 'line' ? 'layer_1_marks_label' : 'marks_label',
+        ).encode.update;
+      expect(compileWithConfig({point: {color: 'green'}}, 'point', {inherit: 'color'}).fill).toEqual({
+        value: 'green',
+      });
+      expect(compileWithConfig({mark: {color: 'purple'}}, 'point', {inherit: 'color'}).fill).toEqual({
+        value: 'purple',
+      });
+      expect(
+        compileWithConfig({line: {color: 'red', opacity: 0.4}}, 'line', {inherit: ['color', 'opacity']}),
+      ).toMatchObject({fill: {value: 'red'}, fillOpacity: {value: 0.4}});
+    });
+
+    it('does not inherit the opacity 0 of a line, so its labels stay visible', () => {
+      const update = labelUpdate({type: 'line', opacity: 0}, {}, {inherit: 'opacity'});
+      expect(update.fillOpacity).toBeUndefined();
+    });
+
+    it('inherits the color of a line through its point overlay', () => {
+      const update = labelUpdate('line', {color: {field: 's', type: 'nominal'}}, {inherit: 'color'});
+      expect(update.fill).toEqual({scale: 'color', field: 'datum.s'});
+    });
+
+    it('moves values of the line definition into the mark of the label', () => {
+      const update = labelUpdate({type: 'line', color: 'red', opacity: 0.5}, {}, {inherit: ['color', 'opacity']});
+      expect(update.fill).toEqual({value: 'red'});
+      expect(update.fillOpacity).toEqual({value: 0.5});
+    });
+
+    it('keeps the mark of the label over values of the line definition', () => {
+      const update = labelUpdate(
+        {type: 'line', color: 'red', opacity: 0.5},
+        {},
+        {inherit: ['color', 'opacity'], mark: {fill: 'blue', fillOpacity: 0.1}},
+      );
+      expect(update.fill).toEqual({value: 'blue'});
+      expect(update.fillOpacity).toEqual({value: 0.1});
+    });
+  });
+
   describe('labelObstacle', () => {
     const encoding: any = {x: {field: 'a', type: 'quantitative'}, y: {field: 'b', type: 'quantitative'}};
     const avoided = (obstacle: any) =>
