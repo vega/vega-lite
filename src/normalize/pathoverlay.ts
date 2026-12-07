@@ -1,6 +1,8 @@
 import type {SignalRef} from 'vega';
 import {isObject} from 'vega-util';
 import {Config} from '../config.js';
+import {LabelDef} from '../channeldef.js';
+import {getDefaultLabelPosition, getInheritedLabelProps} from '../label.js';
 import {Encoding, normalizeEncoding} from '../encoding.js';
 import {ExprRef} from '../expr.js';
 import {AreaConfig, isMarkDef, LineConfig, Mark, MarkConfig, MarkDef} from '../mark.js';
@@ -78,6 +80,41 @@ function getLineOverlay(
   }
 }
 
+/**
+ * The label of a path mark goes onto the point overlay with the default positions of the path mark. The overlay does
+ * not know the path mark definition, so inherited values from it move into the label's `mark`.
+ */
+function getOverlayLabel(
+  label: LabelDef<string>,
+  markDef: MarkDef,
+  pointOverlay: MarkConfig<ExprRef | SignalRef>,
+  encoding: Encoding<string>,
+  config: Config<SignalRef>,
+): LabelDef<string> {
+  const horizontal = initMarkdef(markDef, encoding, config).orient === 'horizontal';
+  const mark: Record<string, unknown> = {...label.mark};
+  // The transparent overlay draws nothing, so it must not hide the opacity of the mark that the labels inherit.
+  const {opacity, ...overlayProps} = pointOverlay;
+  const overlayDef: MarkDef = {...markDef, ...overlayProps, ...(opacity ? {opacity} : {})};
+  const inherited = getInheritedLabelProps(
+    label.inherit,
+    mark,
+    (channel) => !!encoding[channel],
+    (channel) => getMarkPropOrConfig(channel, overlayDef, config),
+  );
+  for (const {target, value} of inherited) {
+    // Channel definitions are copied by the compiler, from the same encoding on the point overlay.
+    if (value !== undefined) {
+      mark[target] = value;
+    }
+  }
+  return {
+    ...label,
+    position: label.position ?? getDefaultLabelPosition(markDef.type, {horizontal}),
+    ...(keys(mark).length > 0 ? {mark} : {}),
+  };
+}
+
 export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWithPathOverlay> {
   public name = 'path-overlay';
 
@@ -89,11 +126,14 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
         case 'line':
         case 'rule':
         case 'trail':
-          return !!getPointOverlay(markDef, config[markDef.type], encoding);
+          return (
+            !!getPointOverlay(markDef, config[markDef.type], encoding) || (markDef.type !== 'rule' && !!encoding?.label)
+          );
         case 'area':
           return (
             // false / null are also included as we want to remove the properties
             !!getPointOverlay(markDef, config[markDef.type], encoding) ||
+            !!encoding?.label ||
             !!getLineOverlay(markDef, config[markDef.type])
           );
       }
@@ -110,9 +150,17 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
 
     const markDef: MarkDef = isMarkDef(mark) ? mark : {type: mark};
 
-    const pointOverlay = getPointOverlay(markDef, config[markDef.type], encoding);
+    const {label, ...encodingWithoutLabel} = encoding;
+    const labeled = !!label && markDef.type !== 'rule';
+
+    // Labels go on the point overlay, which is invisible unless the mark asks for points.
+    const requestedPointOverlay = getPointOverlay(markDef, config[markDef.type], encoding);
+    const pointOverlay = requestedPointOverlay || (labeled ? {opacity: 0} : undefined);
 
     const lineOverlay = markDef.type === 'area' && getLineOverlay(markDef, config[markDef.type]);
+
+    // The area is reduced only for overlays that the mark asks for, and not for the invisible overlay of a label.
+    const reducesAreaOpacity = !!requestedPointOverlay || !!lineOverlay;
 
     const layer: NormalizedUnitSpec[] = [
       {
@@ -120,6 +168,7 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
         ...(params ? {params} : {}),
         mark: dropLineAndPoint({
           ...(markDef.type === 'area' &&
+          reducesAreaOpacity &&
           getMarkPropOrConfig('opacity', markDef, config) == undefined &&
           getMarkPropOrConfig('fillOpacity', markDef, config) == undefined
             ? {opacity: DEFAULT_REDUCED_OPACITY}
@@ -127,7 +176,7 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
           ...markDef,
         }),
         // drop shape from encoding as this might be used to trigger point overlay
-        encoding: omit(encoding, ['shape']),
+        encoding: omit(labeled ? encodingWithoutLabel : encoding, ['shape']),
       },
     ];
 
@@ -152,7 +201,11 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
     // overlay line layer should be on the edge of area but passing y2/x2 makes
     // it as "rule" mark so that it draws unwanted vertical/horizontal lines.
     // point overlay also should not have y2/x2 as it does not support.
-    overlayEncoding = omit(overlayEncoding, ['y2', 'x2']);
+    overlayEncoding = omit(overlayEncoding, ['y2', 'x2', 'label']);
+    const lineOverlayEncoding = overlayEncoding;
+    if (labeled) {
+      overlayEncoding = {...overlayEncoding, label: getOverlayLabel(label, markDef, pointOverlay, encoding, config)};
+    }
 
     if (lineOverlay) {
       layer.push({
@@ -162,7 +215,7 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
           ...pick(markDef, ['clip', 'interpolate', 'tension', 'tooltip']),
           ...lineOverlay,
         },
-        encoding: overlayEncoding,
+        encoding: lineOverlayEncoding,
       });
     }
     if (pointOverlay) {
@@ -173,6 +226,8 @@ export class PathOverlayNormalizer implements NonFacetUnitNormalizer<UnitSpecWit
           opacity: 1,
           filled: true,
           ...pick(markDef, ['clip', 'tooltip']),
+          // The edge of an area is its line overlay, which labels keep avoiding.
+          ...(markDef.type === 'area' ? {} : pick(markDef, ['labelObstacle'])),
           ...pointOverlay,
         },
         encoding: overlayEncoding,

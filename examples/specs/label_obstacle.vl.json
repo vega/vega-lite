@@ -1,0 +1,78 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "A highlight band that labels may overlap. The band sets labelObstacle to false, and the labels still avoid the line.",
+  "data": {
+    "url": "data/stocks.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.symbol === 'MSFT'"
+    },
+    {
+      "calculate": "year(datum.date)",
+      "as": "year"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "mean",
+          "field": "price",
+          "as": "value"
+        }
+      ],
+      "groupby": [
+        "year"
+      ]
+    }
+  ],
+  "layer": [
+    {
+      "data": {
+        "values": [
+          {}
+        ]
+      },
+      "mark": {
+        "type": "rect",
+        "color": "gold",
+        "opacity": 0.3,
+        "labelObstacle": false
+      },
+      "encoding": {
+        "x": {
+          "datum": 2005,
+          "scale": {
+            "zero": false
+          }
+        },
+        "x2": {
+          "datum": 2007
+        }
+      }
+    },
+    {
+      "mark": "line",
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "quantitative",
+          "scale": {
+            "zero": false
+          },
+          "axis": {
+            "format": "d"
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "title": "Mean price"
+        },
+        "label": {
+          "field": "value",
+          "format": ".0f"
+        }
+      }
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import {
   isXorY,
   isXorYOffset,
   KEY,
+  LABEL,
   LATITUDE,
   LATITUDE2,
   LONGITUDE,
@@ -68,6 +69,7 @@ import {
   isTypedFieldDef,
   isUnbinnedQuantitativeFieldOrDatumDef,
   isValueDef,
+  LabelDef,
   LatLongDef,
   NumericArrayMarkPropDef,
   NumericMarkPropDef,
@@ -298,6 +300,14 @@ export interface Encoding<F extends Field> {
   text?: TextDef<F>;
 
   /**
+   * Label of the mark, as a text mark that the Vega `label` transform places around each item of the labeled mark so that labels do not overlap each other or the other visible marks in the same view.
+   * Labels that fit nowhere are hidden. `point`, `circle`, `square`, `bar`, `rect`, `line`, `trail`, and `area` marks can be labeled: each mark of the first five gets one label, and each data point of a line, trail, or area gets one label.
+   *
+   * __Default value:__ If undefined, the mark is not labeled.
+   */
+  label?: LabelDef<F>;
+
+  /**
    * The tooltip text to show upon mouse hover. Specifying `tooltip` encoding overrides [the `tooltip` property in the mark definition](https://vega.github.io/vega-lite/docs/mark.html#mark-def).
    *
    * See the [`tooltip`](https://vega.github.io/vega-lite/docs/tooltip.html) documentation for a detailed discussion about tooltip in Vega-Lite.
@@ -488,7 +498,7 @@ export function extractTransformsFromEncoding(oldEncoding: Encoding<any>, config
             // define the format type for later compilation
             const formatType = isTypedFieldDef(channelDef) && channelDef.type !== TEMPORAL && 'time';
             if (formatType) {
-              if (channel === TEXT || channel === TOOLTIP) {
+              if (channel === TEXT || channel === LABEL || channel === TOOLTIP) {
                 (newFieldDef as any)['formatType'] = formatType;
               } else if (isNonPositionScaleChannel(channel)) {
                 (newFieldDef as any)['legend'] = {
@@ -756,6 +766,7 @@ export function pathGroupingFields(mark: Mark, encoding: Encoding<string>): stri
 
       // text, shape, shouldn't be a part of line/trail/area [falls through]
       case TEXT:
+      case LABEL:
       case SHAPE:
       case ANGLE:
       // falls through
