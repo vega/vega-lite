@@ -4,6 +4,7 @@ import {CompositeMark, CompositeMarkDef} from './index.js';
 import {
   Field,
   FieldDefBase,
+  fieldDisplayName,
   isContinuousFieldOrDatumDef,
   isFieldDef,
   isFieldOrDatumDefForTimeFormat,
@@ -136,7 +137,7 @@ export function getCompositeMarkTooltip(
 
 export function getTitle(continuousAxisChannelDef: PositionFieldDef<string>) {
   const {title, field} = continuousAxisChannelDef;
-  return getFirstDefined(title, field);
+  return getFirstDefined(title, fieldDisplayName(field));
 }
 
 export function makeCompositeAggregatePartFactory<P extends PartsMixins<any>>(

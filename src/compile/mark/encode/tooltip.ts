@@ -115,7 +115,8 @@ export function tooltipDataTuples(
         };
 
     const title = fieldDef.title || defaultTitle(fieldDef, formatConfig);
-    const key = array(title).join(', ').replaceAll(/"/g, '\\"');
+    // The key is used in a double-quoted string literal of the Vega expression.
+    const key = array(title).join(', ').replaceAll(/\\/g, '\\\\').replaceAll(/"/g, '\\"');
 
     let value: string;
 

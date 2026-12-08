@@ -1,5 +1,5 @@
 import {Gradient, ScaleType, SignalRef, Text, TimeFormatSpecifier} from 'vega';
-import {isArray, isBoolean, isNumber, isString} from 'vega-util';
+import {isArray, isBoolean, isNumber, isString, splitAccessPath} from 'vega-util';
 import {isPrimitive} from './util.js';
 import {
   Aggregate,
@@ -906,8 +906,21 @@ export function isCount(fieldDef: FieldDefBase<Field>) {
 
 export type FieldTitleFormatter = (fieldDef: FieldDefBase<string>, config: Config) => string;
 
+/**
+ * Returns the name of a field for display, following the naming of Vega's field accessors:
+ * a single field is unescaped (e.g., `"a\\.b"` becomes `"a.b"`) and a nested path is kept as written.
+ */
+export function fieldDisplayName(field: string) {
+  if (!field) {
+    return field;
+  }
+  const path = splitAccessPath(field);
+  return path.length === 1 ? path[0] : field;
+}
+
 export function verbalTitleFormatter(fieldDef: FieldDefBase<string>, config: Config) {
-  const {field, bin, timeUnit, aggregate} = fieldDef;
+  const {bin, timeUnit, aggregate} = fieldDef;
+  const field = fieldDisplayName(fieldDef.field);
   if (aggregate === 'count') {
     return config.countTitle;
   } else if (isBinning(bin)) {
@@ -919,9 +932,9 @@ export function verbalTitleFormatter(fieldDef: FieldDefBase<string>, config: Con
     }
   } else if (aggregate) {
     if (isArgmaxDef(aggregate)) {
-      return `${field} for max ${aggregate.argmax}`;
+      return `${field} for max ${fieldDisplayName(aggregate.argmax)}`;
     } else if (isArgminDef(aggregate)) {
-      return `${field} for min ${aggregate.argmin}`;
+      return `${field} for min ${fieldDisplayName(aggregate.argmin)}`;
     } else {
       return `${titleCase(getAggregateOp(aggregate))} of ${field}`;
     }
@@ -930,11 +943,12 @@ export function verbalTitleFormatter(fieldDef: FieldDefBase<string>, config: Con
 }
 
 export function functionalTitleFormatter(fieldDef: FieldDefBase<string>) {
-  const {aggregate, bin, timeUnit, field} = fieldDef;
+  const {aggregate, bin, timeUnit} = fieldDef;
+  const field = fieldDisplayName(fieldDef.field);
   if (isArgmaxDef(aggregate)) {
-    return `${field} for argmax(${aggregate.argmax})`;
+    return `${field} for argmax(${fieldDisplayName(aggregate.argmax)})`;
   } else if (isArgminDef(aggregate)) {
-    return `${field} for argmin(${aggregate.argmin})`;
+    return `${field} for argmin(${fieldDisplayName(aggregate.argmin)})`;
   }
 
   const timeUnitParams = timeUnit && !isBinnedTimeUnit(timeUnit) ? normalizeTimeUnit(timeUnit) : undefined;
@@ -950,7 +964,7 @@ export function functionalTitleFormatter(fieldDef: FieldDefBase<string>) {
 export const defaultTitleFormatter: FieldTitleFormatter = (fieldDef: FieldDefBase<string>, config: Config) => {
   switch (config.fieldTitle) {
     case 'plain':
-      return fieldDef.field;
+      return fieldDisplayName(fieldDef.field);
     case 'functional':
       return functionalTitleFormatter(fieldDef);
     default:

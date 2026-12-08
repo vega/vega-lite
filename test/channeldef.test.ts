@@ -370,6 +370,52 @@ describe('fieldDef', () => {
       const fieldDef = {field: 'f', type: TEMPORAL};
       expect(defaultTitle(fieldDef, {})).toBe('f');
     });
+
+    describe('with escaped or nested fields', () => {
+      it.each([
+        ['a\\.b', 'a.b'],
+        ['a\\[0\\]', 'a[0]'],
+        ["vega\\'s", "vega's"],
+        ['a\\\\b', 'a\\b'],
+        ['["a.b"]', 'a.b'],
+        ['Beak Length (mm)', 'Beak Length (mm)'],
+        // nested paths keep the path syntax as written
+        ['a.b', 'a.b'],
+        ['foo["bar"]', 'foo["bar"]'],
+        ["foo['bar']", "foo['bar']"],
+        ['a.b\\.c', 'a.b\\.c'],
+      ])('should return the field name for %s as %s', (field, expected) => {
+        expect(defaultTitle({field}, {})).toBe(expected);
+        expect(defaultTitle({field}, {fieldTitle: 'functional'})).toBe(expected);
+        expect(defaultTitle({field}, {fieldTitle: 'plain'})).toBe(expected);
+      });
+
+      it('should unescape the field in verbal titles', () => {
+        expect(defaultTitle({field: 'a\\.b', aggregate: 'sum'}, {})).toBe('Sum of a.b');
+        expect(defaultTitle({field: 'a\\.b', bin: true}, {})).toBe('a.b (binned)');
+        expect(defaultTitle({field: 'a\\.b', timeUnit: 'month'}, {})).toBe('a.b (month)');
+        expect(defaultTitle({field: 'a\\.b', aggregate: {argmax: 'c\\.d'}}, {})).toBe('a.b for max c.d');
+        expect(defaultTitle({field: 'a\\.b', aggregate: {argmin: 'c\\.d'}}, {})).toBe('a.b for min c.d');
+      });
+
+      it('should unescape the field in functional titles', () => {
+        const config = {fieldTitle: 'functional'} as const;
+        expect(defaultTitle({field: 'a\\.b', aggregate: 'sum'}, config)).toBe('SUM(a.b)');
+        expect(defaultTitle({field: 'a\\.b', bin: true}, config)).toBe('BIN(a.b)');
+        expect(defaultTitle({field: 'a\\.b', timeUnit: 'month'}, config)).toBe('MONTH(a.b)');
+        expect(defaultTitle({field: 'a\\.b', aggregate: {argmax: 'c\\.d'}}, config)).toBe('a.b for argmax(c.d)');
+        expect(defaultTitle({field: 'a\\.b', aggregate: {argmin: 'c\\.d'}}, config)).toBe('a.b for argmin(c.d)');
+      });
+
+      it('should unescape the field in plain titles', () => {
+        expect(defaultTitle({field: 'a\\.b', aggregate: 'sum'}, {fieldTitle: 'plain'})).toBe('a.b');
+      });
+
+      it('should keep nested paths in aggregate titles', () => {
+        expect(defaultTitle({field: 'a.b', aggregate: 'sum'}, {})).toBe('Sum of a.b');
+        expect(defaultTitle({field: 'a.b', aggregate: 'sum'}, {fieldTitle: 'functional'})).toBe('SUM(a.b)');
+      });
+    });
   });
 });
 

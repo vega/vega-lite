@@ -50,7 +50,7 @@
           "stroke": {"value": "#4c78a8"},
           "ariaRoleDescription": {"value": "point"},
           "description": {
-            "signal": "\"source\\.reco: \" + (format(datum[\"source.reco\"], \"\")) + \"; source\\.yes: \" + (format(datum[\"source.yes\"], \"\"))"
+            "signal": "\"source.reco: \" + (format(datum[\"source.reco\"], \"\")) + \"; source.yes: \" + (format(datum[\"source.yes\"], \"\"))"
           },
           "x": {"scale": "x", "field": "source\\.reco"},
           "y": {"scale": "y", "field": "source\\.yes"}
@@ -109,7 +109,7 @@
       "scale": "x",
       "orient": "bottom",
       "grid": false,
-      "title": "source\\.reco",
+      "title": "source.reco",
       "labelFlush": true,
       "labelOverlap": true,
       "tickCount": {"signal": "ceil(width/40)"},
@@ -119,7 +119,7 @@
       "scale": "y",
       "orient": "left",
       "grid": false,
-      "title": "source\\.yes",
+      "title": "source.yes",
       "labelOverlap": true,
       "tickCount": {"signal": "ceil(height/40)"},
       "zindex": 0
