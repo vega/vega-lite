@@ -113,6 +113,8 @@ export interface DateTimeExpr {
   year?: string;
   quarter?: string;
   month?: string;
+  week?: string | number;
+  dayofyear?: string | number;
   date?: string;
   day?: string;
   hours?: string;
@@ -227,7 +229,7 @@ function normalizeDay(d: string | number): number {
 function dateTimeParts(d: DateTime | DateTimeExpr, normalize: boolean) {
   const parts: (string | number)[] = [];
 
-  if (normalize && d.day !== undefined) {
+  if (normalize && d.day !== undefined && (d as DateTimeExpr).week === undefined) {
     if (keys(d).length > 1) {
       log.warn(log.message.droppedDay(d));
       d = duplicate(d);
@@ -253,8 +255,20 @@ function dateTimeParts(d: DateTime | DateTimeExpr, normalize: boolean) {
     parts.push(0); // months start at zero in JS
   }
 
+  const {week, dayofyear} = d as DateTimeExpr;
+
   if (d.date !== undefined) {
     parts.push(d.date);
+  } else if (dayofyear !== undefined) {
+    // Day of year is 1-based, so it is the date in January with overflow
+    // into the following months (e.g. 60 is February 29 in a leap year).
+    parts.push(isNumber(dayofyear) ? dayofyear : `(${dayofyear})`);
+  } else if (week !== undefined) {
+    // Weeks are Sunday-based and 0-based. January 1, 2012 is a Sunday, so
+    // week w starts on January 1 + 7w (with overflow), plus the day of the
+    // week for units such as yearweekday.
+    const day = d.day === undefined ? 0 : normalize ? normalizeDay(d.day) : d.day;
+    parts.push(isNumber(week) && isNumber(day) ? 1 + 7 * week + day : `1+7*(${week})+(${day})`);
   } else if (d.day !== undefined) {
     // HACK: Day only works as a standalone unit
     // This is only correct because we always set year to 2006 for day
