@@ -21,7 +21,7 @@ The density transform performs one-dimensional [kernel density estimation](https
 
 ## Density Transform Definition
 
-{% include table.html props="density,groupby,cumulative,counts,bandwidth,extent,minsteps,maxsteps,resolve,steps,as" source="DensityTransform" %}
+{% include table.html props="density,groupby,cumulative,counts,bandwidth,extent,clip,minsteps,maxsteps,resolve,steps,as" source="DensityTransform" %}
 
 ## Usage
 
@@ -47,6 +47,8 @@ Performs density estimation for the `"measure"` field, with separate estimations
 To plot a stacked graph of estimates, use a shared `extent` and a fixed number of subdivision `steps` to ensure that the points for each area align well. In addition, setting `counts` to true multiplies the densities by the number of data points in each group, preserving proportional differences:
 
 <div class="vl-example" data-name="area_density_stacked"></div>
+
+Set `"clip": true` on the density transform to stop each group at its observed minimum and maximum. With `"resolve": "shared"`, the groups still use the same sample positions where they overlap. When stacking those shared samples directly on the density transform's output fields, Vega-Lite doesn't fill the removed tails with zeros. Clipping changes the displayed range, not the underlying estimates.
 
 ### Example: Faceted Density Estimates
 

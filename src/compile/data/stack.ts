@@ -1,11 +1,13 @@
 import {Transforms as VgTransform} from 'vega';
 import {isArray, isString} from 'vega-util';
 import {FieldDef, FieldName, getFieldDef, isFieldDef, isOrderOnlyDef, vgField} from '../../channeldef.js';
+import {isAggregate} from '../../encoding.js';
 import {SortFields, SortOrder} from '../../sort.js';
 import {StackOffset} from '../../stack.js';
-import {StackTransform} from '../../transform.js';
+import {isDensity, StackTransform} from '../../transform.js';
 import {duplicate, getFirstDefined, hash} from '../../util.js';
 import {sortParams} from '../common.js';
+import {Model} from '../model.js';
 import {UnitModel} from '../unit.js';
 import {DataFlowNode} from './dataflow.js';
 import {isValidFiniteNumberExpr} from './filterinvalid.js';
@@ -20,6 +22,27 @@ function getStackByFields(model: UnitModel): string[] {
     }
     return fields;
   }, [] as string[]);
+}
+
+function directlyStacksClippedDensity(model: Model, dimension: FieldDef<string>, stackField: string) {
+  if (dimension.bin || dimension.timeUnit || dimension.aggregate) return false;
+
+  // Inspect the last explicit transform of the actual data source. A facet
+  // often defines the density transform above the unit that requests a stack.
+  for (let source = model; source; source = source.parent) {
+    const transform = source.transforms.at(-1);
+    if (transform) {
+      return (
+        isDensity(transform) &&
+        transform.clip &&
+        transform.resolve !== 'independent' &&
+        (transform.as?.[0] ?? 'value') === dimension.field &&
+        (transform.as?.[1] ?? 'density') === stackField
+      );
+    }
+    if (source.data !== undefined) break;
+  }
+  return false;
 }
 
 export interface StackComponent {
@@ -136,6 +159,14 @@ export class StackNode extends DataFlowNode {
       .filter((def) => !!def);
 
     const stackby = getStackByFields(model);
+    const stackField = model.vgField(fieldChannel);
+    // Shared KDE samples already align across groups. Imputing their missing
+    // values would reintroduce the tails that the transform clipped.
+    const preserveClipping =
+      impute &&
+      dimensionFieldDefs.length === 1 &&
+      !isAggregate(encoding) &&
+      directlyStacksClippedDensity(model, dimensionFieldDefs[0], stackField);
     const orderDef = model.encoding.order;
 
     let sort: SortFields;
@@ -159,12 +190,12 @@ export class StackNode extends DataFlowNode {
 
     return new StackNode(parent, {
       dimensionFieldDefs,
-      stackField: model.vgField(fieldChannel),
+      stackField,
       facetby: [],
       stackby,
       sort,
       offset,
-      impute,
+      impute: preserveClipping ? false : impute,
       as: [
         model.vgField(fieldChannel, {suffix: 'start', forAs: true}),
         model.vgField(fieldChannel, {suffix: 'end', forAs: true}),

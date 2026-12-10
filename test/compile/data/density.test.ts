@@ -2,7 +2,7 @@ import {DensityTransformNode} from '../../../src/compile/data/density.js';
 import {Transform} from '../../../src/transform.js';
 import {PlaceholderDataFlowNode} from './util.js';
 
-describe('compile/data/fold', () => {
+describe('compile/data/density', () => {
   describe('assemble', () => {
     it('should return a proper vg transform', () => {
       const transform: Transform = {
@@ -74,6 +74,11 @@ describe('compile/data/fold', () => {
         resolve: 'independent',
         as: ['value', 'density'],
       });
+    });
+
+    it('passes clipping through to KDE', () => {
+      const density = new DensityTransformNode(null, {density: 'v', groupby: ['a'], clip: true});
+      expect(density.assemble()).toMatchObject({type: 'kde', clip: true, resolve: 'shared'});
     });
   });
 

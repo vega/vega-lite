@@ -478,6 +478,14 @@ export interface DensityTransform {
   extent?: [number, number];
 
   /**
+   * Whether to emit samples only within each group's observed extent, intersected with the sampling domain.
+   * With shared resolution, group endpoints are added to the common sample grid so overlapping curves can stack.
+   *
+   * __Default value:__ `false`
+   */
+  clip?: boolean;
+
+  /**
    * The minimum number of samples to take along the extent domain for plotting the density.
    *
    * __Default value:__ `25`
