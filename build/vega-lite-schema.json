@@ -8139,6 +8139,10 @@
           "description": "The bandwidth (standard deviation) of the Gaussian kernel. If unspecified or set to zero, the bandwidth value is automatically estimated from the input data using Scott’s rule.",
           "type": "number"
         },
+        "clip": {
+          "description": "Whether to emit samples only within each group's observed extent, intersected with the sampling domain. With shared resolution, group endpoints are added to the common sample grid so overlapping curves can stack.\n\n__Default value:__ `true` for grouped, non-cumulative densities with shared resolution and no explicit `extent`; `false` otherwise.",
+          "type": "boolean"
+        },
         "counts": {
           "description": "A boolean flag indicating if the output values should be probability estimates (false) or smoothed counts (true).\n\n__Default value:__ `false`",
           "type": "boolean"
