@@ -2,7 +2,7 @@ import {parseLayerModel} from '../util.js';
 import {compile} from '../../src/compile/compile.js';
 
 describe('Layer', () => {
-  it('should not crash when a sort channel is missing from one layer', () => {
+  it('should keep the shared domain sort when a sort channel is missing from one layer', () => {
     const spec = {
       data: {
         values: [
@@ -29,7 +29,13 @@ describe('Layer', () => {
       ],
     };
 
-    expect(() => compile(spec)).not.toThrow();
+    const {spec: compiled} = compile(spec);
+    expect(compiled.scales.find((scale) => scale.name === 'y').domain).toMatchObject({
+      sort: {field: 'amount', order: 'descending'},
+    });
+
+    const {spec: withoutSortField} = compile({...spec, layer: [spec.layer[1]]});
+    expect(withoutSortField.scales.find((scale) => scale.name === 'y').domain).not.toHaveProperty('sort');
   });
 
   describe('parseScale', () => {
