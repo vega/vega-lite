@@ -171,7 +171,10 @@
               "x": {"scale": "child_x", "field": "a"},
               "width": {"signal": "max(0.25, bandwidth('child_x'))"},
               "y": {"scale": "child_y", "field": "b"},
-              "height": {"signal": "max(0.25, bandwidth('child_y'))"}
+              "height": {"signal": "max(0.25, bandwidth('child_y'))"},
+              "pixelAlign": {
+                "signal": "min(bandwidth(\"child_x\"), bandwidth(\"child_y\")) >= (0.25)"
+              }
             }
           }
         }

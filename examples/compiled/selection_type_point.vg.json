@@ -100,7 +100,10 @@
           "x": {"scale": "x", "field": "Cylinders"},
           "width": {"signal": "max(0.25, bandwidth('x'))"},
           "y": {"scale": "y", "field": "Origin"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "height": {"signal": "max(0.25, bandwidth('y'))"},
+          "pixelAlign": {
+            "signal": "min(bandwidth(\"x\"), bandwidth(\"y\")) >= (0.25)"
+          }
         }
       }
     }

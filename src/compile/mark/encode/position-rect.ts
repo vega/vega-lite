@@ -1,5 +1,5 @@
 import type {SignalRef} from 'vega';
-import {isArray, isNumber} from 'vega-util';
+import {isArray, isNumber, stringValue} from 'vega-util';
 import {isBinned, isBinning, isBinParams} from '../../../bin.js';
 import {
   getOffsetChannel,
@@ -39,7 +39,36 @@ import {getFirstDefined} from '../../../util.js';
 import {Mark} from '../../../mark.js';
 import {OFFSETTED_RECT_END_SUFFIX, OFFSETTED_RECT_START_SUFFIX} from '../../data/timeunit.js';
 
+type RectPosition = {
+  entry: VgEncodeEntry;
+  fullBand?: string;
+};
+
 export function rectPosition(model: UnitModel, channel: 'x' | 'y' | 'theta' | 'radius'): VgEncodeEntry {
+  return rectPositionAndBand(model, channel).entry;
+}
+
+export function rectPositionWithPixelAlign(model: UnitModel): VgEncodeEntry {
+  const {markDef, config} = model;
+  const x = rectPositionAndBand(model, 'x');
+  const y = rectPositionAndBand(model, 'y');
+  let pixelAlign = signalOrValueRef(getMarkPropOrConfig('pixelAlign', markDef, config));
+
+  if (!pixelAlign && x.fullBand && y.fullBand) {
+    const minBandSize = getMarkConfig('minBandSize', {type: markDef.type}, config);
+    // The usual minimum-size clamp can make tiles overlap instead of tiling.
+    // Check the live scale sizes so we adapt to domain and layout changes.
+    pixelAlign = minBandSize
+      ? {
+          signal: `min(bandwidth(${stringValue(x.fullBand)}), bandwidth(${stringValue(y.fullBand)})) >= (${signalOrStringValue(minBandSize)})`,
+        }
+      : {value: true};
+  }
+
+  return {...x.entry, ...y.entry, ...(pixelAlign ? {pixelAlign} : {})};
+}
+
+function rectPositionAndBand(model: UnitModel, channel: 'x' | 'y' | 'theta' | 'radius'): RectPosition {
   const {config, encoding, markDef} = model;
   const mark = markDef.type;
 
@@ -73,14 +102,16 @@ export function rectPosition(model: UnitModel, channel: 'x' | 'y' | 'theta' | 'r
     !(encoding as any)[offsetScaleChannel] &&
     !hasDiscreteDomain(scaleType)
   ) {
-    return rectBinPosition({
-      fieldDef: channelDef,
-      fieldDef2: channelDef2,
-      channel,
-      model,
-    });
+    return {
+      entry: rectBinPosition({
+        fieldDef: channelDef,
+        fieldDef2: channelDef2,
+        channel,
+        model,
+      }),
+    };
   } else if (isFieldOrDatumDef(channelDef) && model.isRangedOffset(channel)) {
-    return rangePosition(channel, model, {defaultPos: 'zeroOrMax', defaultPos2: 'zeroOrMin'});
+    return {entry: rangePosition(channel, model, {defaultPos: 'zeroOrMax', defaultPos2: 'zeroOrMin'})};
   } else if (isImage && channelDef && !hasSizeDef && !channelDef2) {
     // Images without an explicit size use their natural dimensions, which Vega only knows at render time.
     // Thus, we cannot use xc/yc and instead output a point position with the image mark's own
@@ -88,13 +119,15 @@ export function rectPosition(model: UnitModel, channel: 'x' | 'y' | 'theta' | 'r
     const alignChannel = channel === 'x' ? 'align' : 'baseline';
     const align = getMarkPropOrConfig(alignChannel, markDef, config) ?? (channel === 'x' ? 'center' : 'middle');
     return {
-      ...pointPosition(channel, model, {defaultPos: 'mid'}),
-      [alignChannel]: signalOrValueRef(align),
+      entry: {
+        ...pointPosition(channel, model, {defaultPos: 'mid'}),
+        [alignChannel]: signalOrValueRef(align),
+      },
     };
   } else if (((isFieldOrDatumDef(channelDef) && hasDiscreteDomain(scaleType)) || isBarOrTickBand) && !channelDef2) {
     return positionAndSize(channelDef, channel, model);
   } else {
-    return rangePosition(channel, model, {defaultPos: 'zeroOrMax', defaultPos2: 'zeroOrMin'});
+    return {entry: rangePosition(channel, model, {defaultPos: 'zeroOrMax', defaultPos2: 'zeroOrMin'})};
   }
 }
 
@@ -162,7 +195,7 @@ function positionAndSize(
   fieldDef: Encoding<string>['x' | 'y' | 'theta' | 'radius'],
   channel: 'x' | 'y' | 'theta' | 'radius',
   model: UnitModel,
-) {
+): RectPosition {
   const {markDef, encoding, config, stack} = model;
   const orient = markDef.orient;
 
@@ -275,7 +308,20 @@ function positionAndSize(
   });
 
   if (vgSizeChannel) {
-    return {[vgChannel]: posRef, ...sizeMixins};
+    const padding = scale?.get('padding') ?? 0;
+    const fullBand =
+      markDef.type === 'rect' &&
+      isFieldDef(fieldDef) &&
+      scale?.get('type') === 'band' &&
+      (scale.get('paddingInner') ?? padding) === 0 &&
+      (scale.get('paddingOuter') ?? padding) === 0 &&
+      !hasSizeFromMarkOrEncoding &&
+      !offsetType &&
+      isRelativeBandSize(bandSize) &&
+      bandSize.band === 1 &&
+      ((vgChannel === channel && bandPosition === 0) || (center && bandPosition === 0.5));
+
+    return {entry: {[vgChannel]: posRef, ...sizeMixins}, fullBand: fullBand ? scaleName : undefined};
   } else {
     // otherwise, we must simulate size by setting position2 = position + size
     // (for theta/radius since Vega doesn't have thetaWidth/radiusWidth)
@@ -283,15 +329,17 @@ function positionAndSize(
     const sizeRef = sizeMixins[vgSizeChannel];
     const sizeOffset = offset ? {...sizeRef, offset} : sizeRef;
     return {
-      [vgChannel]: posRef,
+      entry: {
+        [vgChannel]: posRef,
 
-      // posRef might be an array that wraps position invalid test
-      [vgChannel2]: isArray(posRef)
-        ? [posRef[0], {...posRef[1], offset: sizeOffset}]
-        : {
-            ...posRef,
-            offset: sizeOffset,
-          },
+        // posRef might be an array that wraps position invalid test
+        [vgChannel2]: isArray(posRef)
+          ? [posRef[0], {...posRef[1], offset: sizeOffset}]
+          : {
+              ...posRef,
+              offset: sizeOffset,
+            },
+      },
     };
   }
 }

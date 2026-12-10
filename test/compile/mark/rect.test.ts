@@ -4,6 +4,53 @@ import * as log from '../../../src/log/index.js';
 import {parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
 
 describe('Mark: Rect', () => {
+  describe('pixel alignment', () => {
+    const heatmap = {
+      data: {values: [{x: 'a', y: 'b'}]},
+      mark: 'rect' as const,
+      encoding: {
+        x: {field: 'x', type: 'ordinal' as const},
+        y: {field: 'y', type: 'ordinal' as const},
+      },
+    };
+
+    it('aligns full bands on both axes unless the minimum band size makes them overlap', () => {
+      const {pixelAlign} = rect.encodeEntry(parseUnitModelWithScaleAndLayoutSize(heatmap));
+      expect(pixelAlign).toEqual({signal: 'min(bandwidth("x"), bandwidth("y")) >= (0.25)'});
+    });
+
+    it.each([{padding: 0.1}, {paddingInner: 0.1}, {paddingOuter: 0.1}])('does not align padded bands (%j)', (scale) => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        ...heatmap,
+        encoding: {...heatmap.encoding, x: {...heatmap.encoding.x, scale}},
+      });
+      expect(rect.encodeEntry(model).pixelAlign).toBeUndefined();
+    });
+
+    it('respects intentional gaps from a partial band size', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        ...heatmap,
+        mark: {type: 'rect', width: {band: 0.95}},
+      });
+      expect(rect.encodeEntry(model).pixelAlign).toBeUndefined();
+    });
+
+    it('does not infer adjacency with an encoded offset', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        ...heatmap,
+        encoding: {...heatmap.encoding, xOffset: {field: 'offset', type: 'nominal'}},
+      });
+      expect(rect.encodeEntry(model).pixelAlign).toBeUndefined();
+    });
+
+    it('allows disabling the default on a mark or in the config', () => {
+      const mark = parseUnitModelWithScaleAndLayoutSize({...heatmap, mark: {type: 'rect', pixelAlign: false}});
+      const config = parseUnitModelWithScaleAndLayoutSize({...heatmap, config: {rect: {pixelAlign: false}}});
+      expect(rect.encodeEntry(mark).pixelAlign).toEqual({value: false});
+      expect(rect.encodeEntry(config).pixelAlign).toEqual({value: false});
+    });
+  });
+
   describe('simple with width and height', () => {
     const model = parseUnitModelWithScaleAndLayoutSize({
       data: {url: 'data/cars.json'},
@@ -114,6 +161,7 @@ describe('Mark: Rect', () => {
       expect(props.y).toEqual({scale: 'y', field: 'mean_Acceleration'});
       expect(props.y2).toEqual({scale: 'y', value: 0});
       expect(props.height).toBeUndefined();
+      expect(props.pixelAlign).toBeUndefined();
     });
   });
 

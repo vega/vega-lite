@@ -63,7 +63,10 @@
           "x": {"scale": "x", "field": "date_date"},
           "width": {"signal": "max(0.25, bandwidth('x'))"},
           "y": {"scale": "y", "field": "month_date"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "height": {"signal": "max(0.25, bandwidth('y'))"},
+          "pixelAlign": {
+            "signal": "min(bandwidth(\"x\"), bandwidth(\"y\")) >= (0.25)"
+          }
         }
       }
     }

@@ -633,6 +633,17 @@
             }
           ]
         },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
+        },
         "point": {
           "anyOf": [
             {
@@ -3498,6 +3509,17 @@
               "$ref": "#/definitions/ExprRef"
             }
           ]
+        },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
         },
         "radius": {
           "anyOf": [
@@ -15260,6 +15282,17 @@
             }
           ]
         },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
+        },
         "point": {
           "anyOf": [
             {
@@ -16483,6 +16516,17 @@
             }
           ]
         },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
+        },
         "radius": {
           "anyOf": [
             {
@@ -17358,6 +17402,17 @@
               "$ref": "#/definitions/ExprRef"
             }
           ]
+        },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
         },
         "point": {
           "anyOf": [
@@ -18924,6 +18979,17 @@
               "$ref": "#/definitions/ExprRef"
             }
           ]
+        },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
         },
         "radius": {
           "anyOf": [
@@ -21229,6 +21295,17 @@
               "$ref": "#/definitions/ExprRef"
             }
           ]
+        },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
         },
         "radius": {
           "anyOf": [
@@ -29252,6 +29329,17 @@
               "$ref": "#/definitions/ExprRef"
             }
           ]
+        },
+        "pixelAlign": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/definitions/ExprRef"
+            }
+          ],
+          "description": "Whether to align rectangle edges to pixels to avoid seams between tiles. By default this is enabled for `rect` marks that fill both unpadded bands. Set to `false` to always use antialiased edges."
         },
         "radius": {
           "anyOf": [
