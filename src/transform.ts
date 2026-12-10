@@ -481,7 +481,7 @@ export interface DensityTransform {
    * Whether to emit samples only within each group's observed extent, intersected with the sampling domain.
    * With shared resolution, group endpoints are added to the common sample grid so overlapping curves can stack.
    *
-   * __Default value:__ `false`
+   * __Default value:__ `true` for grouped, non-cumulative densities with shared resolution and no explicit `extent`; `false` otherwise.
    */
   clip?: boolean;
 

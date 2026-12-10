@@ -10,6 +10,7 @@ import {sortParams} from '../common.js';
 import {Model} from '../model.js';
 import {UnitModel} from '../unit.js';
 import {DataFlowNode} from './dataflow.js';
+import {shouldClipDensity} from './density.js';
 import {isValidFiniteNumberExpr} from './filterinvalid.js';
 
 function getStackByFields(model: UnitModel): string[] {
@@ -34,8 +35,8 @@ function directlyStacksClippedDensity(model: Model, dimension: FieldDef<string>,
     if (transform) {
       return (
         isDensity(transform) &&
-        transform.clip &&
         transform.resolve !== 'independent' &&
+        shouldClipDensity(transform) &&
         (transform.as?.[0] ?? 'value') === dimension.field &&
         (transform.as?.[1] ?? 'density') === stackField
       );

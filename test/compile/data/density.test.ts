@@ -1,5 +1,5 @@
 import {DensityTransformNode} from '../../../src/compile/data/density.js';
-import {Transform} from '../../../src/transform.js';
+import {DensityTransform, Transform} from '../../../src/transform.js';
 import {PlaceholderDataFlowNode} from './util.js';
 
 describe('compile/data/density', () => {
@@ -76,9 +76,24 @@ describe('compile/data/density', () => {
       });
     });
 
-    it('passes clipping through to KDE', () => {
-      const density = new DensityTransformNode(null, {density: 'v', groupby: ['a'], clip: true});
-      expect(density.assemble()).toMatchObject({type: 'kde', clip: true, resolve: 'shared'});
+    it('clips grouped shared densities by default', () => {
+      const density = new DensityTransformNode(null, {density: 'v', groupby: ['a']});
+      expect(density.assemble()).toMatchObject({type: 'kde', resolve: 'shared', clip: true});
+    });
+
+    it.each<Partial<DensityTransform>>([{extent: [0, 10]}, {cumulative: true}, {groupby: []}])(
+      'does not default to clipping with %j',
+      (options) => {
+        const density = new DensityTransformNode(null, {density: 'v', groupby: ['a'], ...options});
+        expect(density.assemble()).not.toHaveProperty('clip');
+      },
+    );
+
+    it('respects explicit clipping settings', () => {
+      const optOut = new DensityTransformNode(null, {density: 'v', groupby: ['a'], clip: false});
+      const optIn = new DensityTransformNode(null, {density: 'v', extent: [0, 10], cumulative: true, clip: true});
+      expect(optOut.assemble()).toMatchObject({clip: false});
+      expect(optIn.assemble()).toMatchObject({clip: true});
     });
   });
 

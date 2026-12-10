@@ -48,7 +48,9 @@ To plot a stacked graph of estimates, use a shared `extent` and a fixed number o
 
 <div class="vl-example" data-name="area_density_stacked"></div>
 
-Set `"clip": true` on the density transform to stop each group at its observed minimum and maximum. With `"resolve": "shared"`, the groups still use the same sample positions where they overlap. When stacking those shared samples directly on the density transform's output fields, Vega-Lite doesn't fill the removed tails with zeros. Clipping changes the displayed range, not the underlying estimates.
+Without an explicit `extent`, grouped, non-cumulative densities with `"resolve": "shared"` stop at each group's observed minimum and maximum by default. Groups still use the same sample positions where they overlap. When stacking those shared samples directly on the density transform's output fields, Vega-Lite doesn't fill the removed tails with zeros.
+
+Set `"clip": false` to keep the shared tails. An explicit `extent` or `"cumulative": true` leaves clipping off by default; set `"clip": true` to override that behavior. Clipping changes where estimates are emitted, not the estimates themselves.
 
 ### Example: Faceted Density Estimates
 

@@ -31,16 +31,21 @@ describe('compile/data/stack', () => {
       }).spec;
     }
 
-    it('stacks shared clipped samples without restoring the tails', () => {
-      const output = JSON.stringify(compileDensity({clip: true}));
-      expect(output).toContain('"clip":true');
-      expect(output).toContain('"type":"stack"');
-      expect(output).not.toContain('"type":"impute"');
-    });
+    it.each<Partial<DensityTransform>>([{}, {clip: true, extent: [0, 10]}])(
+      'stacks shared clipped samples without restoring the tails (%j)',
+      (options) => {
+        const output = JSON.stringify(compileDensity(options));
+        expect(output).toContain('"clip":true');
+        expect(output).toContain('"type":"stack"');
+        expect(output).not.toContain('"type":"impute"');
+      },
+    );
 
     it('keeps stack imputation for independent or unclipped density samples', () => {
       expect(JSON.stringify(compileDensity({clip: true, resolve: 'independent'}))).toContain('"type":"impute"');
       expect(JSON.stringify(compileDensity({clip: false}))).toContain('"type":"impute"');
+      expect(JSON.stringify(compileDensity({extent: [0, 10]}))).toContain('"type":"impute"');
+      expect(JSON.stringify(compileDensity({cumulative: true}))).toContain('"type":"impute"');
     });
   });
 
