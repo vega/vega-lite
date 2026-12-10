@@ -1,6 +1,43 @@
 import {parseLayerModel} from '../util.js';
+import {compile} from '../../src/compile/compile.js';
 
 describe('Layer', () => {
+  it('should keep the shared domain sort when a sort channel is missing from one layer', () => {
+    const spec = {
+      data: {
+        values: [
+          {label: 'Food', amount: 1200},
+          {label: 'Drink', amount: 230},
+        ],
+      },
+      encoding: {
+        y: {field: 'label', sort: '-x', title: null, axis: null},
+      },
+      layer: [
+        {
+          mark: 'bar',
+          encoding: {
+            x: {field: 'amount', type: 'quantitative'},
+          },
+        },
+        {
+          mark: 'text',
+          encoding: {
+            text: {field: 'label'},
+          },
+        },
+      ],
+    };
+
+    const {spec: compiled} = compile(spec);
+    expect(compiled.scales.find((scale) => scale.name === 'y').domain).toMatchObject({
+      sort: {field: 'amount', order: 'descending'},
+    });
+
+    const {spec: withoutSortField} = compile({...spec, layer: [spec.layer[1]]});
+    expect(withoutSortField.scales.find((scale) => scale.name === 'y').domain).not.toHaveProperty('sort');
+  });
+
   describe('parseScale', () => {
     it('should merge domains', () => {
       const model = parseLayerModel({
