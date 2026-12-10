@@ -42,6 +42,7 @@ import {OFFSETTED_RECT_END_SUFFIX, OFFSETTED_RECT_START_SUFFIX} from '../../data
 type RectPosition = {
   entry: VgEncodeEntry;
   fullBand?: string;
+  flushBin?: {test?: string};
 };
 
 export function rectPosition(model: UnitModel, channel: 'x' | 'y' | 'theta' | 'radius'): VgEncodeEntry {
@@ -63,6 +64,25 @@ export function rectPositionWithPixelAlign(model: UnitModel): VgEncodeEntry {
           signal: `min(bandwidth(${stringValue(x.fullBand)}), bandwidth(${stringValue(y.fullBand)})) >= (${signalOrStringValue(minBandSize)})`,
         }
       : {value: true};
+  }
+
+  return {...x.entry, ...y.entry, ...(pixelAlign ? {pixelAlign} : {})};
+}
+
+export function barPositionWithPixelAlign(model: UnitModel): VgEncodeEntry {
+  const {markDef, config} = model;
+  const x = rectPositionAndBand(model, 'x');
+  const y = rectPositionAndBand(model, 'y');
+  const channel = markDef.orient === 'horizontal' ? 'y' : 'x';
+  const {flushBin} = channel === 'x' ? x : y;
+  const setting = getMarkPropOrConfig('pixelAlign', markDef, config);
+  let pixelAlign: VgValueRef;
+
+  if (setting === false) {
+    pixelAlign = {value: false};
+  } else if (flushBin) {
+    const test = [flushBin.test, isSignalRef(setting) ? `(${setting.signal})` : undefined].filter(Boolean).join(' && ');
+    pixelAlign = test ? {signal: `${test} ? ${stringValue(channel)} : false`} : {value: channel};
   }
 
   return {...x.entry, ...y.entry, ...(pixelAlign ? {pixelAlign} : {})};
@@ -102,14 +122,7 @@ function rectPositionAndBand(model: UnitModel, channel: 'x' | 'y' | 'theta' | 'r
     !(encoding as any)[offsetScaleChannel] &&
     !hasDiscreteDomain(scaleType)
   ) {
-    return {
-      entry: rectBinPosition({
-        fieldDef: channelDef,
-        fieldDef2: channelDef2,
-        channel,
-        model,
-      }),
-    };
+    return rectBinPosition({fieldDef: channelDef, fieldDef2: channelDef2, channel, model});
   } else if (isFieldOrDatumDef(channelDef) && model.isRangedOffset(channel)) {
     return {entry: rangePosition(channel, model, {defaultPos: 'zeroOrMax', defaultPos2: 'zeroOrMin'})};
   } else if (isImage && channelDef && !hasSizeDef && !channelDef2) {
@@ -398,7 +411,7 @@ function rectBinPosition({
   fieldDef2?: Encoding<string>['x2' | 'y2'];
   channel: 'x' | 'y' | 'theta' | 'radius';
   model: UnitModel;
-}) {
+}): RectPosition {
   const {config, markDef, encoding} = model;
 
   const scale = model.getScaleComponent(channel);
@@ -411,7 +424,8 @@ function rectBinPosition({
   const axis = (model.component.axes as any)[channel]?.[0];
   const axisTranslate = axis?.get('translate') ?? 0.5; // vega default is 0.5
 
-  const spacing = isXorY(channel) ? (getMarkPropOrConfig('binSpacing', markDef, config) ?? 0) : 0;
+  const binSpacing = isXorY(channel) ? getMarkPropOrConfig('binSpacing', markDef, config) : undefined;
+  const spacing = binSpacing ?? 0;
 
   const channel2 = getSecondaryRangeChannel(channel);
   const vgChannel = getVgPositionChannel(channel);
@@ -443,45 +457,64 @@ function rectBinPosition({
 
   if (isBinning(fieldDef.bin) || fieldDef.timeUnit) {
     const useRectOffsetField = fieldDef.timeUnit && bandPosition !== 0.5;
+    const flushBin =
+      markDef.type === 'bar' &&
+      isBinning(fieldDef.bin) &&
+      scaleType === 'linear' &&
+      binSpacing === 0 &&
+      !fieldDef2 &&
+      !offset &&
+      !offset2 &&
+      isRelativeBandSize(bandSize) &&
+      bandSize.band === 1;
 
     return {
-      [vgChannel2]: rectBinRef({
-        fieldDef,
-        scaleName,
-        bandPosition: bandPositionForBandSize,
-        offset: binSpacingOffset2,
-        useRectOffsetField,
-      }),
-      [vgChannel]: rectBinRef({
-        fieldDef,
-        scaleName,
-        bandPosition: isSignalRef(bandPositionForBandSize)
-          ? {signal: `1-${bandPositionForBandSize.signal}`}
-          : 1 - bandPositionForBandSize,
-        offset: binSpacingOffset,
-        useRectOffsetField,
-      }),
+      entry: {
+        [vgChannel2]: rectBinRef({
+          fieldDef,
+          scaleName,
+          bandPosition: bandPositionForBandSize,
+          offset: binSpacingOffset2,
+          useRectOffsetField,
+        }),
+        [vgChannel]: rectBinRef({
+          fieldDef,
+          scaleName,
+          bandPosition: isSignalRef(bandPositionForBandSize)
+            ? {signal: `1-${bandPositionForBandSize.signal}`}
+            : 1 - bandPositionForBandSize,
+          offset: binSpacingOffset,
+          useRectOffsetField,
+        }),
+      },
+      flushBin: flushBin
+        ? {test: minBandSize ? `${bandSizeExpr} >= (${signalOrStringValue(minBandSize)})` : undefined}
+        : undefined,
     };
   } else if (isBinned(fieldDef.bin)) {
     const startRef = ref.valueRefForFieldOrDatumDef(fieldDef, scaleName, {}, {offset: binSpacingOffset2});
 
     if (isFieldDef(fieldDef2)) {
       return {
-        [vgChannel2]: startRef,
-        [vgChannel]: ref.valueRefForFieldOrDatumDef(fieldDef2, scaleName, {}, {offset: binSpacingOffset}),
+        entry: {
+          [vgChannel2]: startRef,
+          [vgChannel]: ref.valueRefForFieldOrDatumDef(fieldDef2, scaleName, {}, {offset: binSpacingOffset}),
+        },
       };
     } else if (isBinParams(fieldDef.bin) && fieldDef.bin.step) {
       return {
-        [vgChannel2]: startRef,
-        [vgChannel]: {
-          signal: `scale("${scaleName}", ${vgField(fieldDef, {expr: 'datum'})} + ${fieldDef.bin.step})`,
-          offset: binSpacingOffset,
+        entry: {
+          [vgChannel2]: startRef,
+          [vgChannel]: {
+            signal: `scale("${scaleName}", ${vgField(fieldDef, {expr: 'datum'})} + ${fieldDef.bin.step})`,
+            offset: binSpacingOffset,
+          },
         },
       };
     }
   }
   log.warn(log.message.channelRequiredForBinned(channel2));
-  return undefined;
+  return {entry: undefined};
 }
 
 /**

@@ -118,8 +118,9 @@ export interface VLOnlyMarkConfig<ES extends ExprRef | SignalRef> extends ColorM
 
   /**
    * Whether to align rectangle edges to pixels to avoid seams between tiles.
-   * By default this is enabled for `rect` marks that fill both unpadded bands.
-   * Set to `false` to always use antialiased edges.
+   * By default this is enabled for `rect` marks that fill both unpadded bands,
+   * and along the bin axis of `bar` marks with automatic linear bins and `binSpacing: 0`.
+   * Set to `false` to keep antialiased edges.
    */
   pixelAlign?: boolean | ES;
 

@@ -14,8 +14,7 @@ export const bar: MarkCompiler = {
         size: 'ignore',
         theta: 'ignore',
       }),
-      ...encode.rectPosition(model, 'x'),
-      ...encode.rectPosition(model, 'y'),
+      ...encode.barPositionWithPixelAlign(model),
     };
 
     return {
