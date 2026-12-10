@@ -1,3 +1,4 @@
+import {parseExpression} from 'vega-expression';
 import {splitAccessPath} from 'vega-util';
 import {FilterNode} from '../src/compile/data/filter.js';
 import {PivotTransformNode} from '../src/compile/data/pivot.js';
@@ -17,6 +18,7 @@ import {
   replaceAll,
   replacePathInField,
   setEqual,
+  singleQuotedString,
   stringify,
   unique,
   uniqueId,
@@ -69,6 +71,12 @@ describe('util', () => {
     it('hashes objects', () => {
       expect(hash({foo: 42})).toBe('{"foo":42}');
     });
+  });
+
+  it('uses single-quoted Vega expression literals without losing escaped characters', () => {
+    expect(singleQuotedString('my "scale"')).toBe(`'my "scale"'`);
+    const value = `writer's \\"path"\n\u2028\u2029`;
+    expect(parseExpression(singleQuotedString(value))).toMatchObject({type: 'Literal', value});
   });
 
   describe('deleteNestedProperty', () => {

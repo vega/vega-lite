@@ -1,5 +1,5 @@
 import type {SignalRef} from 'vega';
-import {isArray, isNumber, stringValue} from 'vega-util';
+import {isArray, isNumber} from 'vega-util';
 import {isBinned, isBinning, isBinParams} from '../../../bin.js';
 import {
   getOffsetChannel,
@@ -35,7 +35,7 @@ import {pointPosition, pointPositionDefaultRef} from './position-point.js';
 import {rangePosition} from './position-range.js';
 import * as ref from './valueref.js';
 import {getOffsetScaleChannel} from '../../../channel.js';
-import {getFirstDefined} from '../../../util.js';
+import {getFirstDefined, singleQuotedString} from '../../../util.js';
 import {Mark} from '../../../mark.js';
 import {OFFSETTED_RECT_END_SUFFIX, OFFSETTED_RECT_START_SUFFIX} from '../../data/timeunit.js';
 
@@ -61,7 +61,7 @@ export function rectPositionWithPixelAlign(model: UnitModel): VgEncodeEntry {
     // Check the live scale sizes so we adapt to domain and layout changes.
     pixelAlign = minBandSize
       ? {
-          signal: `min(bandwidth(${stringValue(x.fullBand)}), bandwidth(${stringValue(y.fullBand)})) >= (${signalOrStringValue(minBandSize)})`,
+          signal: `min(bandwidth(${singleQuotedString(x.fullBand)}), bandwidth(${singleQuotedString(y.fullBand)})) >= (${signalOrStringValue(minBandSize)})`,
         }
       : {value: true};
   }
@@ -82,7 +82,7 @@ export function barPositionWithPixelAlign(model: UnitModel): VgEncodeEntry {
     pixelAlign = {value: false};
   } else if (flushBin) {
     const test = [flushBin.test, isSignalRef(setting) ? `(${setting.signal})` : undefined].filter(Boolean).join(' && ');
-    pixelAlign = test ? {signal: `${test} ? ${stringValue(channel)} : false`} : {value: channel};
+    pixelAlign = test ? {signal: `${test} ? '${channel}' : false`} : {value: channel};
   }
 
   return {...x.entry, ...y.entry, ...(pixelAlign ? {pixelAlign} : {})};
@@ -467,6 +467,10 @@ function rectBinPosition({
       !offset2 &&
       isRelativeBandSize(bandSize) &&
       bandSize.band === 1;
+    const alignTest =
+      flushBin && minBandSize
+        ? `${ref.binSizeExpr({fieldDef, scaleName, quote: singleQuotedString})} >= (${signalOrStringValue(minBandSize)})`
+        : undefined;
 
     return {
       entry: {
@@ -487,9 +491,7 @@ function rectBinPosition({
           useRectOffsetField,
         }),
       },
-      flushBin: flushBin
-        ? {test: minBandSize ? `${bandSizeExpr} >= (${signalOrStringValue(minBandSize)})` : undefined}
-        : undefined,
+      flushBin: flushBin ? {test: alignTest} : undefined,
     };
   } else if (isBinned(fieldDef.bin)) {
     const startRef = ref.valueRefForFieldOrDatumDef(fieldDef, scaleName, {}, {offset: binSpacingOffset2});

@@ -16,7 +16,10 @@ describe('Mark: Bar', () => {
 
     it('aligns the x axis of vertical histograms with no bin spacing', () => {
       const {pixelAlign, x, x2} = bar.encodeEntry(parseUnitModelWithScaleAndLayoutSize(histogram));
-      expect(pixelAlign).toEqual({signal: expect.stringContaining(' >= (0.25) ? "x" : false')});
+      expect(pixelAlign).toEqual({
+        signal:
+          "abs(scale('x', datum['bin_maxbins_10_rating_end']) - scale('x', datum['bin_maxbins_10_rating'])) >= (0.25) ? 'x' : false",
+      });
       expect(x).toMatchObject({offset: {signal: expect.stringMatching(/^0\.5 \+/)}});
       expect(x2).toMatchObject({offset: {signal: expect.stringMatching(/^0\.5 \+/)}});
     });

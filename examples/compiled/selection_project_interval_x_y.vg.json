@@ -312,7 +312,7 @@
           "y": {"scale": "y", "field": "Origin"},
           "height": {"signal": "max(0.25, bandwidth('y'))"},
           "pixelAlign": {
-            "signal": "min(bandwidth(\"x\"), bandwidth(\"y\")) >= (0.25)"
+            "signal": "min(bandwidth('x'), bandwidth('y')) >= (0.25)"
           }
         }
       }

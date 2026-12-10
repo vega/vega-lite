@@ -16,7 +16,7 @@ describe('Mark: Rect', () => {
 
     it('aligns full bands on both axes unless the minimum band size makes them overlap', () => {
       const {pixelAlign} = rect.encodeEntry(parseUnitModelWithScaleAndLayoutSize(heatmap));
-      expect(pixelAlign).toEqual({signal: 'min(bandwidth("x"), bandwidth("y")) >= (0.25)'});
+      expect(pixelAlign).toEqual({signal: "min(bandwidth('x'), bandwidth('y')) >= (0.25)"});
     });
 
     it.each([{padding: 0.1}, {paddingInner: 0.1}, {paddingOuter: 0.1}])('does not align padded bands (%j)', (scale) => {
