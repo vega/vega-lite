@@ -1,6 +1,37 @@
 import {parseLayerModel} from '../util.js';
+import {compile} from '../../src/compile/compile.js';
 
 describe('Layer', () => {
+  it('should not crash when a sort channel is missing from one layer', () => {
+    const spec = {
+      data: {
+        values: [
+          {label: 'Food', amount: 1200},
+          {label: 'Drink', amount: 230},
+        ],
+      },
+      encoding: {
+        y: {field: 'label', sort: '-x', title: null, axis: null},
+      },
+      layer: [
+        {
+          mark: 'bar',
+          encoding: {
+            x: {field: 'amount', type: 'quantitative'},
+          },
+        },
+        {
+          mark: 'text',
+          encoding: {
+            text: {field: 'label'},
+          },
+        },
+      ],
+    };
+
+    expect(() => compile(spec)).not.toThrow();
+  });
+
   describe('parseScale', () => {
     it('should merge domains', () => {
       const model = parseLayerModel({
