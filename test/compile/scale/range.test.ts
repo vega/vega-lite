@@ -494,6 +494,21 @@ describe('compile/scale', () => {
         expect(parseRangeForChannel('color', model)).toEqual(makeExplicit({scheme: 'warmgreys', extent: [0.2, 1]}));
       });
 
+      it('should use the specified scheme over a named range.', () => {
+        const model = parseUnitModelWithScaleExceptRange({
+          mark: 'point',
+          encoding: {
+            color: {
+              field: 'x',
+              type: 'quantitative',
+              scale: {range: 'diverging', scheme: 'redblue', domainMid: 5},
+            },
+          },
+        });
+
+        expect(parseRangeForChannel('color', model)).toEqual(makeExplicit({scheme: 'redblue'}));
+      });
+
       it('should support custom range.', () => {
         const model = parseUnitModelWithScaleExceptRange({
           mark: 'point',
