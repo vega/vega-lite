@@ -31,6 +31,10 @@ The secondary data reference (set with `from`) can be object that specifies how 
 
 {% include table.html props="data,key,fields" source="LookupData" %}
 
+Use a field with unique values for `from.key`. Each primary row receives at most one secondary match. When multiple secondary rows have the same key, changing their order can change which values the lookup returns.
+
+For example, the [Dublin cycle parking data](https://spreadsheettoapp.ai/case-studies/dublin-cycle-parking#check-the-coordinate-key) has separate cargo-stand and indoor-parking records named Drury Street Car Park at the same coordinates. A lookup by location name returns only one of those records. Use a key that identifies the intended parking record, or combine the records first if the chart needs one row per location.
+
 #### Example
 
 This example uses `lookup` to add the properties `age` and `height` to the main data source. The `person` field in the main data source is matched to the `name` field in the secondary data source.
