@@ -14,7 +14,7 @@ Parameters can be initialized using the `value` property.
 
 ## Examples
 
-In the example below, we initalize the `"CylYr"` selection with two values by setting the values for the `"Cylinders"` and `"Years"` fields.
+In the example below, we initialize the `"CylYr"` selection with two values by setting the values for the `"Cylinders"` and `"Years"` fields.
 
 <div class="vl-example" data-name="interactive_point_init"></div>
 
