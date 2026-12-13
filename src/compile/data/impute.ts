@@ -87,13 +87,17 @@ export class ImputeNode extends DataFlowNode {
     };
 
     if (method && method !== 'value') {
+      // Impute appends missing rows. Count neighbors in key order for frames
+      // with a finite bound, without expanding the frame to include ties.
+      const hasBound = frame.some((offset) => offset !== null);
       const deriveNewField: VgWindowTransform = {
         type: 'window',
         as: [`imputed_${impute}_value`],
         ops: [method],
         fields: [impute],
         frame,
-        ignorePeers: false,
+        ...(hasBound ? {sort: {field: key}} : {}),
+        ignorePeers: hasBound,
         ...(groupby ? {groupby} : {}),
       };
       const replaceOriginal: VgFormulaTransform = {

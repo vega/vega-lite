@@ -37,7 +37,8 @@
           "ops": ["mean"],
           "fields": ["b"],
           "frame": [-2, 2],
-          "ignorePeers": false,
+          "sort": {"field": "a"},
+          "ignorePeers": true,
           "groupby": ["c"]
         },
         {
