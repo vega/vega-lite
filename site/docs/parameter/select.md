@@ -153,7 +153,7 @@ function buildToggle() {
 
 ### Nearest
 
-The `nearest` propery accelerates user selection with an invisible voronoi diagram.
+With `nearest` enabled, the pointer can select the closest point without landing directly on it. Vega-Lite uses an invisible Voronoi diagram to determine which point is closest.
 
 For example, in the scatterplot below, points <select onchange="changeSpec('paintbrush_nearest', 'interactive_paintbrush_color' + this.value)"><option value="_nearest">nearest</option><option value="">directly underneath</option></select> the mouse cursor are highlighted as it moves.
 
