@@ -568,6 +568,28 @@ describe('FacetModel', () => {
       });
     });
 
+    it('should pivot each facet independently', async () => {
+      const {spec} = compile({
+        data: {
+          values: [
+            {region: 'A', category: 'sales', amount: 2},
+            {region: 'B', category: 'sales', amount: 3},
+          ],
+        },
+        facet: {column: {field: 'region', type: 'nominal', sort: ['B', 'A']}},
+        spec: {
+          transform: [{pivot: 'category', value: 'amount'}],
+          mark: 'text',
+          encoding: {text: {field: 'sales', type: 'quantitative'}},
+        },
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'});
+      await view.runAsync();
+      const {cells} = getFacetLayoutItems(view);
+      expect(cells.map((item) => item.datum.region)).toEqual(['B', 'A']);
+    });
+
     it('should create one crossed facet tuple per row-column pair at runtime', async () => {
       const {spec} = compile({
         data: {

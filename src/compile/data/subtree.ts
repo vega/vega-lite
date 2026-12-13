@@ -4,6 +4,7 @@ import {DataFlowNode, OutputNode} from './dataflow.js';
 import {FacetNode} from './facet.js';
 import {JoinAggregateTransformNode} from './joinaggregate.js';
 import {FACET_SCALE_PREFIX} from './optimize.js';
+import {PivotTransformNode} from './pivot.js';
 import {StackNode} from './stack.js';
 import {WindowTransformNode} from './window.js';
 
@@ -22,6 +23,7 @@ function cloneSubtree(facet: FacetNode) {
         facet.model.component.data.outputNodes[newName] = copy;
       } else if (
         copy instanceof AggregateNode ||
+        copy instanceof PivotTransformNode ||
         copy instanceof StackNode ||
         copy instanceof WindowTransformNode ||
         copy instanceof JoinAggregateTransformNode
@@ -47,7 +49,7 @@ function canMoveFacetBelow(facet: FacetNode, child: DataFlowNode): boolean {
   if (child instanceof OutputNode) {
     return false;
   }
-  if (child instanceof AggregateNode) {
+  if (child instanceof AggregateNode || child instanceof PivotTransformNode) {
     return facet.canMoveBelowAggregate;
   }
   return true;
@@ -65,14 +67,15 @@ export function moveFacetDown(node: DataFlowNode) {
 
       if (
         child instanceof AggregateNode ||
+        child instanceof PivotTransformNode ||
         child instanceof StackNode ||
         child instanceof WindowTransformNode ||
         child instanceof JoinAggregateTransformNode
       ) {
         child.addDimensions(node.fields);
 
-        if (child instanceof AggregateNode) {
-          // also group by the sort index fields so that the aggregate does not drop them
+        if (child instanceof AggregateNode || child instanceof PivotTransformNode) {
+          // also group by the sort index fields so that aggregation does not drop them
           child.addDimensions(node.sortIndexFields);
         }
       }
