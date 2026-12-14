@@ -27,6 +27,24 @@ describe('compile/data/formatparse', () => {
       });
     });
 
+    it.each([
+      {formatType: 'customFormatter', expected: {date: 'date', month: 'date'}},
+      {formatType: 'time', expected: {date: 'date', month: 'date', timestamp: 'date'}},
+      {formatType: 'number', expected: {}},
+    ])('should infer field parsing with guide formatType $formatType', ({formatType, expected}) => {
+      const model = parseUnitModel({
+        config: {customFormatTypes: true},
+        mark: 'point',
+        encoding: {
+          x: {field: 'date', type: 'temporal', axis: {formatType}},
+          y: {field: 'month', type: 'ordinal', timeUnit: 'month', axis: {formatType}},
+          color: {field: 'timestamp', type: 'quantitative', legend: {formatType}},
+        },
+      });
+
+      expect(getImplicitFromEncoding(model)).toEqual(expected);
+    });
+
     it('should return a correct customized parse.', () => {
       const model = parseUnitModel({
         data: {url: 'a.json', format: {parse: {c: 'number', d: 'date'}}},
