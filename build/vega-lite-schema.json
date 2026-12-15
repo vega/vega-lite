@@ -4695,7 +4695,7 @@
         },
         "type": {
           "$ref": "#/definitions/BoxPlot",
-          "description": "The mark type. This could a primitive mark type (one of `\"bar\"`, `\"circle\"`, `\"square\"`, `\"tick\"`, `\"line\"`, `\"area\"`, `\"point\"`, `\"geoshape\"`, `\"rule\"`, and `\"text\"`) or a composite mark type (`\"boxplot\"`, `\"errorband\"`, `\"errorbar\"`)."
+          "description": "The composite mark type."
         }
       },
       "required": [
@@ -8566,7 +8566,7 @@
         },
         "type": {
           "$ref": "#/definitions/ErrorBand",
-          "description": "The mark type. This could a primitive mark type (one of `\"bar\"`, `\"circle\"`, `\"square\"`, `\"tick\"`, `\"line\"`, `\"area\"`, `\"point\"`, `\"geoshape\"`, `\"rule\"`, and `\"text\"`) or a composite mark type (`\"boxplot\"`, `\"errorband\"`, `\"errorbar\"`)."
+          "description": "The composite mark type."
         }
       },
       "required": [
@@ -8681,7 +8681,7 @@
         },
         "type": {
           "$ref": "#/definitions/ErrorBar",
-          "description": "The mark type. This could a primitive mark type (one of `\"bar\"`, `\"circle\"`, `\"square\"`, `\"tick\"`, `\"line\"`, `\"area\"`, `\"point\"`, `\"geoshape\"`, `\"rule\"`, and `\"text\"`) or a composite mark type (`\"boxplot\"`, `\"errorband\"`, `\"errorbar\"`)."
+          "description": "The composite mark type."
         }
       },
       "required": [
@@ -17702,7 +17702,7 @@
         },
         "type": {
           "$ref": "#/definitions/Mark",
-          "description": "The mark type. This could a primitive mark type (one of `\"bar\"`, `\"circle\"`, `\"square\"`, `\"tick\"`, `\"line\"`, `\"area\"`, `\"point\"`, `\"geoshape\"`, `\"rule\"`, and `\"text\"`) or a composite mark type (`\"boxplot\"`, `\"errorband\"`, `\"errorbar\"`)."
+          "description": "The primitive mark type."
         },
         "url": {
           "anyOf": [
