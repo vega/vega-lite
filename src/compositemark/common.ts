@@ -16,7 +16,7 @@ import {
 import {Encoding, fieldDefs} from '../encoding.js';
 import {ExprRef} from '../expr.js';
 import * as log from '../log/index.js';
-import {ColorMixins, GenericMarkDef, isMarkDef, Mark, AnyMarkConfig, MarkDef} from '../mark.js';
+import {ColorMixins, isMarkDef, Mark, AnyMarkConfig, MarkDef} from '../mark.js';
 import {GenericUnitSpec, NormalizedUnitSpec} from '../spec/index.js';
 import {getFirstDefined, hash, unique} from '../util.js';
 import {isSignalRef} from '../vega.schema.js';
@@ -25,21 +25,23 @@ import {toStringFieldDef} from './../channeldef.js';
 // Parts mixins can be any mark type. We could make a more specific type for each part.
 export type PartsMixins<P extends string> = Partial<Record<P, boolean | AnyMarkConfig<ExprRef | SignalRef>>>;
 
-export type GenericCompositeMarkDef<T> = GenericMarkDef<T> &
-  ColorMixins<ExprRef | SignalRef> & {
-    /**
-     * The opacity (value between [0,1]) of the mark.
-     *
-     * @minimum 0
-     * @maximum 1
-     */
-    opacity?: number;
+export type GenericCompositeMarkDef<T> = ColorMixins<ExprRef | SignalRef> & {
+  /** The composite mark type. */
+  type: T;
 
-    /**
-     * Whether a composite mark be clipped to the enclosing group’s width and height.
-     */
-    clip?: boolean;
-  };
+  /**
+   * The opacity (value between [0,1]) of the mark.
+   *
+   * @minimum 0
+   * @maximum 1
+   */
+  opacity?: number;
+
+  /**
+   * Whether a composite mark be clipped to the enclosing group’s width and height.
+   */
+  clip?: boolean;
+};
 
 export interface CompositeMarkTooltipSummary {
   /**
