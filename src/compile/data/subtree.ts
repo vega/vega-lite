@@ -49,6 +49,9 @@ function canMoveFacetBelow(facet: FacetNode, child: DataFlowNode): boolean {
   if (child instanceof OutputNode) {
     return false;
   }
+  if (child instanceof PivotTransformNode && child.hasLimit) {
+    return false;
+  }
   if (child instanceof AggregateNode || child instanceof PivotTransformNode) {
     return facet.canMoveBelowAggregate;
   }
