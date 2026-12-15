@@ -159,7 +159,12 @@ function parseRoot(model: Model, sources: SourceNode[]): DataFlowNode {
 /**
  * Parses a transform array into a chain of connected dataflow nodes.
  */
-export function parseTransformArray(head: DataFlowNode, model: Model, ancestorParse: AncestorParse): DataFlowNode {
+export function parseTransformArray(
+  head: DataFlowNode,
+  model: Model,
+  ancestorParse: AncestorParse,
+  derivedFields?: Set<string>,
+): DataFlowNode {
   let lookupCounter = 0;
 
   for (const t of model.transforms) {
@@ -240,6 +245,7 @@ export function parseTransformArray(head: DataFlowNode, model: Model, ancestorPa
 
     if (transformNode && derivedType !== undefined) {
       for (const field of transformNode.producedFields() ?? []) {
+        derivedFields?.add(field);
         ancestorParse.set(field, derivedType, false);
       }
     }
@@ -353,14 +359,16 @@ export function parseData(model: Model): DataComponent {
   // HACK: This is equivalent for merging bin extent for union scale.
   // FIXME(https://github.com/vega/vega-lite/issues/2270): Correctly merge extent / bin node for shared bin scale
   const parentIsLayer = model.parent && isLayerModel(model.parent);
-  if (isUnitModel(model) || isFacetModel(model)) {
-    if (parentIsLayer) {
-      head = BinNode.makeFromEncoding(head, model) ?? head;
-    }
-  }
+  const layerBins =
+    parentIsLayer && (isUnitModel(model) || isFacetModel(model)) ? BinNode.makeFromEncoding(head, model) : null;
+  head = layerBins ?? head;
 
   if (model.transforms.length > 0) {
-    head = parseTransformArray(head, model, ancestorParse);
+    const derivedFields = layerBins && new Set<string>();
+    head = parseTransformArray(head, model, ancestorParse, derivedFields);
+    if (derivedFields?.size) {
+      head = layerBins.deferDependentBins(head, derivedFields);
+    }
   }
 
   // create parse nodes for fields that need to be parsed (or flattened) implicitly
