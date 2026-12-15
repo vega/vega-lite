@@ -5,7 +5,7 @@ import {ExtendedChannel} from '../../channel.js';
 import {binRequiresRange, FieldName, isTypedFieldDef, normalizeBin, TypedFieldDef, vgField} from '../../channeldef.js';
 import {Config} from '../../config.js';
 import {BinTransform} from '../../transform.js';
-import {Dict, duplicate, hash, isEmpty, keys, replacePathInField, unique, vals} from '../../util.js';
+import {Dict, duplicate, fieldIntersection, hash, isEmpty, keys, replacePathInField, unique, vals} from '../../util.js';
 import {binFormatExpression} from '../format.js';
 import {isUnitModel, Model, ModelWithField} from '../model.js';
 import {parseSelectionExtent} from '../selection/parse.js';
@@ -146,6 +146,22 @@ export class BinNode extends DataFlowNode {
     return new BinNode(parent, {
       [key]: binComponent,
     });
+  }
+
+  // Keep source bins shared across layer filters, but defer bins that depend on layer transforms.
+  public deferDependentBins(head: DataFlowNode, derivedFields: Set<string>): DataFlowNode {
+    const deferred: Dict<BinComponent> = {};
+    for (const key of keys(this.bins)) {
+      const bin = this.bins[key];
+      if (fieldIntersection(derivedFields, new Set([bin.field]))) {
+        deferred[key] = bin;
+        delete this.bins[key];
+      }
+    }
+    if (isEmpty(this.bins)) {
+      this.remove();
+    }
+    return isEmpty(deferred) ? head : new BinNode(head, deferred);
   }
 
   /**

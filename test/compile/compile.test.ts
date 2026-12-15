@@ -839,6 +839,33 @@ it('should not generate cursor for interval selection', () => {
   expect(spec.marks[0].encode.update.cursor).toBeUndefined();
 });
 
+it('should bin calculated fields after their formula and keep source bins before layer filters', () => {
+  const {spec} = compile({
+    data: {values: [{a: 1}, {a: 2}]},
+    layer: [
+      {
+        transform: [{filter: {field: 'a', gt: 1}}, {calculate: 'datum.a * 2', as: 'b'}],
+        mark: 'rect',
+        encoding: {
+          x: {field: 'a', type: 'quantitative', bin: true},
+          y: {field: 'b', type: 'quantitative', bin: true},
+        },
+      },
+    ],
+  });
+
+  const transforms = spec.data.flatMap((d) => d.transform ?? []);
+  expect(transforms.slice(0, 7)).toMatchObject([
+    {type: 'formula', as: 'a'},
+    {type: 'extent', field: 'a'},
+    {type: 'bin', field: 'a'},
+    {type: 'filter'},
+    {type: 'formula', as: 'b'},
+    {type: 'extent', field: 'b'},
+    {type: 'bin', field: 'b'},
+  ]);
+});
+
 describe('compile with binned position and offset channel', () => {
   it(
     'drops xOffset for binned x (bin: true) and compiles without an xOffset scale',
