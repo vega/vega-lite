@@ -264,11 +264,33 @@ function dateTimeParts(d: DateTime | DateTimeExpr, normalize: boolean) {
     // into the following months (e.g. 60 is February 29 in a leap year).
     parts.push(isNumber(dayofyear) ? dayofyear : `(${dayofyear})`);
   } else if (week !== undefined) {
-    // Weeks are Sunday-based and 0-based. January 1, 2012 is a Sunday, so
-    // week w starts on January 1 + 7w (with overflow), plus the day of the
-    // week for units such as yearweekday.
+    // Vega's week() follows %U: Sunday-based, with the days before the first
+    // Sunday of the year in week 0 and week 1 starting on that Sunday. Map
+    // (week, day) back to the actual day of the year so that week 52/53 at
+    // the end of December does not overflow into January of the next year
+    // and invert comparisons across New Year (e.g. 2012 week 53 vs 2013
+    // week 0). The cap keeps an out-of-range week (such as the end of the
+    // last week) from spilling past January 1 of the next year.
     const day = d.day === undefined ? 0 : normalize ? normalizeDay(d.day) : d.day;
-    parts.push(isNumber(week) && isNumber(day) ? 1 + 7 * week + day : `1+7*(${week})+(${day})`);
+    const year = parts[0];
+    if (isNumber(week) && isNumber(day) && isNumber(year)) {
+      const jan1Day = d.utc ? new Date(Date.UTC(year, 0, 1)).getUTCDay() : new Date(year, 0, 1).getDay();
+      const firstSunday = 1 + ((7 - jan1Day) % 7);
+      const daysInYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365;
+      const date = week === 0 ? 1 + Math.max(day - jan1Day, 0) : firstSunday + 7 * (week - 1) + day;
+      parts.push(Math.min(date, daysInYear + 1));
+    } else {
+      const jan1Day = isNumber(year)
+        ? `${d.utc ? new Date(Date.UTC(year, 0, 1)).getUTCDay() : new Date(year, 0, 1).getDay()}`
+        : `${d.utc ? 'utcday' : 'day'}(${d.utc ? 'utc' : 'datetime'}(${year}, 0, 1))`;
+      const firstSunday = isNumber(year) ? `${1 + ((7 - +jan1Day) % 7)}` : `(1+(7-${jan1Day})%7)`;
+      const cap = isNumber(year)
+        ? `${((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365) + 1}`
+        : `${d.utc ? 'utcdayofyear' : 'dayofyear'}(${d.utc ? 'utc' : 'datetime'}((${year})+1, 0, 0))+1`;
+      parts.push(
+        `min((${week})===0 ? 1+max((${day})-${jan1Day}, 0) : ${firstSunday}+7*((${week})-1)+(${day}), ${cap})`,
+      );
+    }
   } else if (d.day !== undefined) {
     // HACK: Day only works as a standalone unit
     // This is only correct because we always set year to 2006 for day

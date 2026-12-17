@@ -76,7 +76,18 @@ describe('timeUnit', () => {
     });
 
     it('should return correct field expression for week', () => {
-      expect(fieldExpr('week', 'x')).toBe('datetime(2012, 0, 1+7*(week(datum["x"]))+(0), 0, 0, 0, 0)');
+      expect(fieldExpr('week', 'x')).toBe(
+        'datetime(2012, 0, min((week(datum["x"]))===0 ? 1+max((0)-0, 0) : 1+7*((week(datum["x"]))-1)+(0), 367), 0, 0, 0, 0)',
+      );
+    });
+
+    it('should return correct field expression for yearweek', () => {
+      // Week 53 of 2012 ends on Dec 31 and week 0 of 2013 starts on Jan 1, so
+      // the expression anchors on the first Sunday of the datum's year rather
+      // than overflowing into the next January.
+      expect(fieldExpr('utcyearweek', 'x')).toBe(
+        'utc(utcyear(datum["x"]), 0, min((utcweek(datum["x"]))===0 ? 1+max((0)-utcday(utc(utcyear(datum["x"]), 0, 1)), 0) : (1+(7-utcday(utc(utcyear(datum["x"]), 0, 1)))%7)+7*((utcweek(datum["x"]))-1)+(0), utcdayofyear(utc((utcyear(datum["x"]))+1, 0, 0))+1), 0, 0, 0, 0)',
+      );
     });
 
     it('should return correct field expression for dayofyear', () => {
@@ -84,7 +95,9 @@ describe('timeUnit', () => {
     });
 
     it('should return correct field expression for utcweek and utcdayofyear', () => {
-      expect(fieldExpr('utcweek', 'x')).toBe('utc(2012, 0, 1+7*(utcweek(datum["x"]))+(0), 0, 0, 0, 0)');
+      expect(fieldExpr('utcweek', 'x')).toBe(
+        'utc(2012, 0, min((utcweek(datum["x"]))===0 ? 1+max((0)-0, 0) : 1+7*((utcweek(datum["x"]))-1)+(0), 367), 0, 0, 0, 0)',
+      );
       expect(fieldExpr('utcdayofyear', 'x')).toBe('utc(2012, 0, (utcdayofyear(datum["x"])), 0, 0, 0, 0)');
     });
   });
