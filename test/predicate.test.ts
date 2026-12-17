@@ -261,5 +261,68 @@ describe('filter', () => {
       const expr = fieldFilterExpression({field: 'x', range: [0, 5]}, false);
       expect(expr).toBe('datum["x"] >= 0 && datum["x"] <= 5');
     });
+
+    it('respects utc time units', () => {
+      const expr = fieldFilterExpression({
+        field: 'date',
+        timeUnit: 'utcyearmonth',
+        equal: {year: 2020, month: 2, utc: true},
+      });
+      expect(expr).toBe(
+        'time(utc(utcyear(datum["date"]), utcmonth(datum["date"]), 1, 0, 0, 0, 0))===time(utc(2020, 1, 1, 0, 0, 0, 0))',
+      );
+    });
+
+    it('respects utc for numeric predicate values', () => {
+      const expr = fieldFilterExpression({field: 'date', timeUnit: 'utcmonth', equal: 2});
+      expect(expr).toBe('time(utc(2012, utcmonth(datum["date"]), 1, 0, 0, 0, 0))===time(utc(2012, 1, 1, 0, 0, 0, 0))');
+    });
+
+    it('respects utc in the time unit params form', () => {
+      const expr = fieldFilterExpression({field: 'date', timeUnit: {unit: 'month', utc: true}, equal: 2});
+      expect(expr).toBe('time(utc(2012, utcmonth(datum["date"]), 1, 0, 0, 0, 0))===time(utc(2012, 1, 1, 0, 0, 0, 0))');
+    });
+
+    it('generates an expression for week predicates', () => {
+      const expr = fieldFilterExpression({field: 'date', timeUnit: 'week', equal: 4});
+      expect(expr).toBe(
+        'time(datetime(2012, 0, min((week(datum["date"]))===0 ? 1+max((0)-0, 0) : 1+7*((week(datum["date"]))-1)+(0), 367), 0, 0, 0, 0))===time(datetime(2012, 0, 22, 0, 0, 0, 0))',
+      );
+    });
+
+    it('generates an expression for dayofyear predicates', () => {
+      const expr = fieldFilterExpression({field: 'date', timeUnit: 'dayofyear', equal: 60});
+      expect(expr).toBe(
+        'time(datetime(2012, 0, (dayofyear(datum["date"])), 0, 0, 0, 0))===time(datetime(2012, 0, 60, 0, 0, 0, 0))',
+      );
+    });
+
+    it('treats numeric strings as values of a single time unit', () => {
+      const expr = fieldFilterExpression({field: 'date', timeUnit: 'dayofyear', equal: '60'});
+      expect(expr).toBe(
+        'time(datetime(2012, 0, (dayofyear(datum["date"])), 0, 0, 0, 0))===time(datetime(2012, 0, 60, 0, 0, 0, 0))',
+      );
+
+      const weekExpr = fieldFilterExpression({field: 'date', timeUnit: 'week', equal: '4'});
+      expect(weekExpr).toContain('===time(datetime(2012, 0, 22, 0, 0, 0, 0))');
+    });
+
+    it('reads timestamp strings without a timezone as UTC under utc time units', () => {
+      const expr = fieldFilterExpression({
+        field: 'date',
+        timeUnit: 'utcyearmonth',
+        equal: '2020-12-01T00:00:00',
+      });
+      expect(expr).toBe(
+        'time(utc(utcyear(datum["date"]), utcmonth(datum["date"]), 1, 0, 0, 0, 0))===time(datetime("2020-12-01T00:00:00Z"))',
+      );
+    });
+
+    it('generates an expression for week range predicates', () => {
+      const expr = fieldFilterExpression({field: 'date', timeUnit: 'week', range: [4, 8]});
+      expect(expr).toBe(
+        'inrange(time(datetime(2012, 0, min((week(datum["date"]))===0 ? 1+max((0)-0, 0) : 1+7*((week(datum["date"]))-1)+(0), 367), 0, 0, 0, 0)), [time(datetime(2012, 0, 22, 0, 0, 0, 0)), time(datetime(2012, 0, 50, 0, 0, 0, 0))])',
+      );
+    });
   });
 });
