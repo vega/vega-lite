@@ -108,3 +108,23 @@ for (const example of [...examples, ...normalizedExamples]) {
     }),
   );
 }
+
+it('allows scales, legends and conditions on shared datum encodings', () => {
+  const spec: TopLevelSpec = {
+    data: {values: [{group: 'A', score: 1}]},
+    layer: [{mark: 'text'}],
+    encoding: {
+      color: {datum: 'A', scale: {range: ['red']}, legend: null},
+      text: {datum: '-', condition: {test: 'datum.score > 0', field: 'group', type: 'nominal'}},
+      opacity: {field: 'score', type: 'quantitative', condition: {test: 'datum.score < 0', datum: 0}},
+    },
+  };
+  expect(validateVl(spec)).toBe(true);
+});
+
+it('requires a datum or value when the shared channel already has a field', () => {
+  const valid = (condition: object) =>
+    validateVl({data: {values: [{}]}, layer: [{mark: 'point'}], encoding: {color: {field: 'a', condition}}});
+  expect(valid({test: 'true', field: 'b'})).toBe(false);
+  expect(valid({test: 'true'})).toBe(false);
+});
