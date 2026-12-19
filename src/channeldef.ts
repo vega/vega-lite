@@ -126,17 +126,7 @@ export type NumericValueDef = ValueDef<number | ExprRef | SignalRef>;
 export type ValueDefWithCondition<F extends FieldDef<any> | DatumDef<any>, V extends Value = Value> = Partial<
   ValueDef<V | ExprRef | SignalRef>
 > &
-  ConditionMixins<F, V>;
-
-interface ConditionMixins<F extends FieldDef<any> | DatumDef<any>, V extends Value> {
-  /**
-   * One or more conditional values, or a single conditional datum or field, with
-   * [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html).
-   * Each encoding channel can have at most one field across both branches.
-   */
-  condition?:
-    Conditional<F> | Conditional<ValueDef<V | ExprRef | SignalRef>> | Conditional<ValueDef<V | ExprRef | SignalRef>>[];
-}
+  ConditionValueDefMixins<V | ExprRef | SignalRef, F>;
 
 export type StringValueDefWithCondition<F extends Field, T extends Type = StandardType> = ValueDefWithCondition<
   MarkPropFieldOrDatumDef<F, T>,
@@ -161,23 +151,23 @@ export function isConditionalParameter<T extends ConditionalTemplate>(c: Conditi
   return hasProperty(c, 'param');
 }
 
-export interface ConditionValueDefMixins<V extends Value = Value> {
+export interface ConditionValueDefMixins<V extends Value = Value, C extends ConditionalTemplate = ValueDef<V>> {
   /**
-   * One or more value definition(s) with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html).
+   * One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field.
+   * Each encoding channel can have at most one field across both branches.
    */
-  condition?: Conditional<ValueDef<V>> | Conditional<ValueDef<V>>[];
+  condition?: Conditional<C> | Conditional<ValueDef<V>> | Conditional<ValueDef<V>>[];
 }
 
 // A condition must supply its own result, even when the outer encoding is partial.
 export type DatumResult<D extends DatumDef<any>> = D & Required<Pick<D, 'datum'>>;
-export type FieldResult<D extends FieldDef<any>> =
-  (D & Required<Pick<D, 'field'>>) | (Omit<D, 'aggregate'> & {aggregate: 'count'});
+export type FieldResult<D extends FieldDef<any>> = (Required<Pick<D, 'field'>> | {aggregate: 'count'}) & D;
 
 export type FieldOrDatumDefWithCondition<
   F extends FieldDef<any, any> | DatumDef<any>,
   V extends Value = Value,
   C extends FieldDef<any> | DatumDef<any> = never,
-> = F & ConditionMixins<C, V>;
+> = F & ConditionValueDefMixins<V | ExprRef | SignalRef, C>;
 
 export type MarkPropDef<F extends Field, V extends Value, T extends Type = StandardType> =
   | FieldOrDatumDefWithCondition<MarkPropFieldDef<F, T>, V, DatumResult<MarkPropDatumDef<F>>>

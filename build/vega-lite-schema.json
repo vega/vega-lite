@@ -11849,7 +11849,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "datum": {
           "anyOf": [
@@ -11932,7 +11932,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "datum": {
           "anyOf": [
@@ -12015,7 +12015,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "datum": {
           "anyOf": [
@@ -12098,7 +12098,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "datum": {
           "anyOf": [
@@ -12199,7 +12199,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -12309,7 +12309,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -12419,7 +12419,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -12529,7 +12529,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -12621,7 +12621,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "datum": {
           "anyOf": [
@@ -12712,7 +12712,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -12808,7 +12808,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -20369,7 +20369,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more value definition(s) with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html)."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [
@@ -25861,7 +25861,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -25953,7 +25953,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -26030,7 +26030,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -26092,7 +26092,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -26184,7 +26184,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -26261,7 +26261,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -26333,7 +26333,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -26401,7 +26401,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -26480,7 +26480,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -26572,7 +26572,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -26649,7 +26649,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -26717,7 +26717,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -26809,7 +26809,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -26886,7 +26886,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -26952,7 +26952,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -27020,7 +27020,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -27620,7 +27620,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -27712,7 +27712,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -27789,7 +27789,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -28195,7 +28195,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28287,7 +28287,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -28364,7 +28364,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -28429,7 +28429,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28521,7 +28521,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -28598,7 +28598,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -28660,7 +28660,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28752,7 +28752,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -28829,7 +28829,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -28897,7 +28897,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28989,7 +28989,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -29066,7 +29066,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -29131,7 +29131,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -29223,7 +29223,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -29300,7 +29300,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -29362,7 +29362,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -29454,7 +29454,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -29531,7 +29531,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -29597,7 +29597,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -29671,7 +29671,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "datum": {
                   "anyOf": [
@@ -29734,7 +29734,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -30229,7 +30229,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -30297,7 +30297,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+                  "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
                 },
                 "value": {
                   "anyOf": [
@@ -35782,7 +35782,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [
@@ -35823,7 +35823,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [
@@ -35861,7 +35861,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [
@@ -35896,7 +35896,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [
@@ -35934,7 +35934,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [
@@ -35972,7 +35972,7 @@
               "type": "array"
             }
           ],
-          "description": "One or more conditional values, or a single conditional datum or field, with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html). Each encoding channel can have at most one field across both branches."
+          "description": "One or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html) or, where supported, a single conditional datum or field. Each encoding channel can have at most one field across both branches."
         },
         "value": {
           "anyOf": [

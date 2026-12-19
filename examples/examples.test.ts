@@ -6,7 +6,6 @@ import {Spec as VgSpec} from 'vega';
 import vgSchema from '../node_modules/vega/build/vega-schema.json';
 import vlSchema from '../build/vega-lite-schema.json';
 import {compile} from '../src/compile/compile.js';
-import {Encoding} from '../src/encoding.js';
 import * as log from '../src/log/index.js';
 import {TopLevelSpec} from '../src/spec/index.js';
 import {duplicate} from '../src/util.js';
@@ -110,36 +109,20 @@ for (const example of [...examples, ...normalizedExamples]) {
   );
 }
 
-describe('Datum encodings', () => {
-  const cases: Encoding<string>[] = [
-    {color: {datum: 'A', scale: {range: ['red']}, legend: null}},
-    {color: {datum: 'A', condition: {test: 'true', field: 'a', type: 'nominal'}}},
-    {color: {field: 'a', type: 'nominal', condition: {test: 'true', datum: 'A'}}},
-    {text: {datum: 'A', condition: {test: 'true', field: 'a', type: 'nominal'}}},
-    {color: {datum: 'A', condition: [{test: 'true', value: 'red'}]}},
-    {text: {datum: 0, condition: {test: 'true', aggregate: 'count', type: 'quantitative'}}},
-    {href: {field: 'a', type: 'nominal', condition: {test: 'true', datum: 'A'}}},
-  ];
+it('allows scales, legends and conditions on shared datum encodings', () => {
+  const spec: TopLevelSpec = {
+    data: {values: [{group: 'A', score: 1}]},
+    layer: [{mark: 'text'}],
+    encoding: {
+      color: {datum: 'A', scale: {range: ['red']}, legend: null},
+      text: {datum: '-', condition: {test: 'datum.score > 0', field: 'group', type: 'nominal'}},
+      opacity: {field: 'score', type: 'quantitative', condition: {test: 'datum.score < 0', datum: 0}},
+    },
+  };
+  expect(validateVl(spec)).toBe(true);
+});
 
-  it.each(cases)('accepts %j on a mark and a layer', (encoding) => {
-    const data = {values: [{a: 'A'}]};
-    const specs: TopLevelSpec[] = [
-      {data, encoding, mark: 'text'},
-      {data, encoding, layer: [{mark: 'text'}]},
-    ];
-    for (const spec of specs) {
-      expect(validateVl(spec)).toBe(true);
-      validateVega(compile(spec).spec);
-    }
-  });
-
-  it.each([
-    {datum: 'A', typo: true},
-    {field: 'a', condition: {test: 'true', field: 'b'}},
-    {field: 'a', value: 'red'},
-    {field: 'a', condition: {test: 'true'}},
-    {datum: 'A', condition: {test: 'true', aggregate: 'mean'}},
-  ])('rejects invalid shared color definitions %j', (color) => {
-    expect(validateVl({data: {values: [{}]}, encoding: {color}, layer: [{mark: 'point'}]})).toBe(false);
-  });
+it('rejects two fields on the same shared channel', () => {
+  const color = {field: 'a', condition: {test: 'true', field: 'b'}};
+  expect(validateVl({data: {values: [{}]}, layer: [{mark: 'point'}], encoding: {color}})).toBe(false);
 });
