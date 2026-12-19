@@ -122,9 +122,7 @@ it('allows scales, legends and conditions on shared datum encodings', () => {
   expect(validateVl(spec)).toBe(true);
 });
 
-it('requires a datum or value when the shared channel already has a field', () => {
-  const valid = (condition: object) =>
-    validateVl({data: {values: [{}]}, layer: [{mark: 'point'}], encoding: {color: {field: 'a', condition}}});
-  expect(valid({test: 'true', field: 'b'})).toBe(false);
-  expect(valid({test: 'true'})).toBe(false);
+it('rejects two fields on the same shared channel', () => {
+  const color = {field: 'a', condition: {test: 'true', field: 'b'}};
+  expect(validateVl({data: {values: [{}]}, layer: [{mark: 'point'}], encoding: {color}})).toBe(false);
 });

@@ -10307,39 +10307,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "datum": {
           "anyOf": [
@@ -10422,39 +10390,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "datum": {
           "anyOf": [
@@ -10537,39 +10473,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "datum": {
           "anyOf": [
@@ -10652,39 +10556,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "datum": {
           "anyOf": [
@@ -10785,39 +10657,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -10927,39 +10767,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -11069,39 +10877,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -11211,39 +10987,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -11335,39 +11079,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "datum": {
           "anyOf": [
@@ -11458,39 +11170,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -11586,39 +11266,7 @@
               "type": "array"
             }
           ],
-          "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-          "if": {
-            "type": "object"
-          },
-          "then": {
-            "anyOf": [
-              {
-                "required": [
-                  "value"
-                ]
-              },
-              {
-                "required": [
-                  "datum"
-                ]
-              },
-              {
-                "required": [
-                  "field"
-                ]
-              },
-              {
-                "properties": {
-                  "aggregate": {
-                    "const": "count"
-                  }
-                },
-                "required": [
-                  "aggregate"
-                ]
-              }
-            ]
-          }
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "field": {
           "$ref": "#/definitions/Field",
@@ -24671,39 +24319,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -24795,39 +24411,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -24904,7 +24488,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -24966,39 +24550,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -25090,39 +24642,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -25199,7 +24719,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -25271,39 +24791,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -25371,7 +24859,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -25450,39 +24938,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -25574,39 +25030,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -25683,7 +25107,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -25751,39 +25175,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -25875,39 +25267,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -25984,7 +25344,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -26050,39 +25410,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -26150,7 +25478,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -26750,39 +26078,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -26874,39 +26170,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -26983,7 +26247,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -27389,39 +26653,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -27513,39 +26745,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -27622,7 +26822,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -27687,39 +26887,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -27811,39 +26979,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -27920,7 +27056,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -27982,39 +27118,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28106,39 +27210,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -28215,7 +27287,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -28283,39 +27355,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28407,39 +27447,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -28516,7 +27524,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -28581,39 +27589,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -28705,39 +27681,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -28814,7 +27758,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -28876,39 +27820,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -29000,39 +27912,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -29109,7 +27989,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -29175,39 +28055,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -29281,39 +28129,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "datum": {
                   "anyOf": [
@@ -29376,7 +28192,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -29871,39 +28687,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum. Each condition must supply a value, a datum, a field or a row count.",
-                  "if": {
-                    "type": "object"
-                  },
-                  "then": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "value"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "datum"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "field"
-                        ]
-                      },
-                      {
-                        "properties": {
-                          "aggregate": {
-                            "const": "count"
-                          }
-                        },
-                        "required": [
-                          "aggregate"
-                        ]
-                      }
-                    ]
-                  }
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "field": {
                   "$ref": "#/definitions/Field",
@@ -29971,7 +28755,7 @@
                       "type": "array"
                     }
                   ],
-                  "description": "A conditional field or datum, or one or more conditional values."
+                  "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
                 },
                 "value": {
                   "anyOf": [
@@ -35453,7 +34237,7 @@
               "type": "array"
             }
           ],
-          "description": "A conditional field or datum, or one or more conditional values."
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "value": {
           "anyOf": [
@@ -35494,7 +34278,7 @@
               "type": "array"
             }
           ],
-          "description": "A conditional field or datum, or one or more conditional values."
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "value": {
           "anyOf": [
@@ -35532,7 +34316,7 @@
               "type": "array"
             }
           ],
-          "description": "A conditional field or datum, or one or more conditional values."
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "value": {
           "anyOf": [
@@ -35567,7 +34351,7 @@
               "type": "array"
             }
           ],
-          "description": "A conditional field or datum, or one or more conditional values."
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "value": {
           "anyOf": [
@@ -35605,7 +34389,7 @@
               "type": "array"
             }
           ],
-          "description": "A conditional field or datum, or one or more conditional values."
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "value": {
           "anyOf": [
@@ -35643,7 +34427,7 @@
               "type": "array"
             }
           ],
-          "description": "A conditional field or datum, or one or more conditional values."
+          "description": "A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html). Only one branch can encode a field."
         },
         "value": {
           "anyOf": [

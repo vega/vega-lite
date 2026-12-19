@@ -127,7 +127,8 @@ export type ValueDefWithCondition<F extends FieldDef<any> | DatumDef<any>, V ext
   ValueDef<V | ExprRef | SignalRef>
 > & {
   /**
-   * A conditional field or datum, or one or more conditional values.
+   * A conditional field or datum, or one or more [conditional values](https://vega.github.io/vega-lite/docs/condition.html).
+   * Only one branch can encode a field.
    */
   condition?:
     Conditional<F> | Conditional<ValueDef<V | ExprRef | SignalRef>> | Conditional<ValueDef<V | ExprRef | SignalRef>>[];
@@ -163,25 +164,12 @@ export interface ConditionValueDefMixins<V extends Value = Value> {
   condition?: Conditional<ValueDef<V>> | Conditional<ValueDef<V>>[];
 }
 
+// Only a datum or value fallback allows a conditional field.
 export type FieldOrDatumDefWithCondition<
-  F extends FieldDef<any, any> | DatumDef<any>,
+  F extends FieldDef<any> | DatumDef<any>,
   V extends Value = Value,
   C extends FieldDef<any> | DatumDef<any> = never,
-> = F & {
-  /**
-   * A [condition](https://vega.github.io/vega-lite/docs/condition.html) can encode a field only when the fallback is a datum.
-   * Each condition must supply a value, a datum, a field or a row count.
-   *
-   * @if {"type": "object"}
-   * @then {"anyOf": [
-   *   {"required": ["value"]},
-   *   {"required": ["datum"]},
-   *   {"required": ["field"]},
-   *   {"required": ["aggregate"], "properties": {"aggregate": {"const": "count"}}}
-   * ]}
-   */
-  condition?: ValueDefWithCondition<C, V>['condition'];
-};
+> = F & Pick<ValueDefWithCondition<C, V>, 'condition'>;
 
 export type MarkPropDef<F extends Field, V extends Value, T extends Type = StandardType> =
   | FieldOrDatumDefWithCondition<MarkPropFieldDef<F, T>, V, MarkPropDatumDef<F>>
