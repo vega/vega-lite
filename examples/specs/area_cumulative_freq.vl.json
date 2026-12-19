@@ -2,6 +2,8 @@
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "data": {"url": "data/movies.json"},
   "transform": [{
+    "filter": {"field": "IMDB Rating", "valid": true}
+  }, {
     "aggregate":[{"op": "count", "field": "*", "as": "count"}],
     "groupby": ["IMDB Rating"]
   },
