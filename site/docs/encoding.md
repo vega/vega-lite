@@ -295,7 +295,7 @@ Here are the list of mark property channels:
 
 Similarly, [datum definitions](#datum-def) for mark property channels also support these properties.
 
-{% include table.html props="scale,legend,condition" source="FieldOrDatumDefWithCondition<MarkPropFieldDef,number,DatumResult<MarkPropDatumDef>>" %}
+{% include table.html props="scale,legend,condition" source="FieldOrDatumDefWithCondition<MarkPropFieldDef,number,MarkPropDatumDef>" %}
 
 {:#mark-prop-value-def}
 
@@ -321,7 +321,7 @@ Text and tooltip channels directly encode text values of the data fields. By def
 
 In addition to the general [field definition properties](#field-def), field definitions for `text` and `tooltip` channels may also include these properties:
 
-{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,Text,DatumResult<StringDatumDef>>" %}
+{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,Text,StringDatumDef>" %}
 
 {:#text-value-def}
 
@@ -353,7 +353,7 @@ By setting the `href` channel, a mark becomes a hyperlink. The specified URL is 
 
 In addition to the general [field definition properties](#field-def), field definitions for the `href` channel can include the `condition` property to specify conditional logic.
 
-{% include table.html props="condition" source="FieldOrDatumDefWithCondition<StringFieldDef,string,DatumResult<StringDatumDef>>" %}
+{% include table.html props="condition" source="FieldOrDatumDefWithCondition<StringFieldDef,string,StringDatumDef>" %}
 
 The example below shows how the href channel can be used to provide links to external resources with more details.
 
@@ -383,7 +383,7 @@ By default, Vega-Lite generates a description based on the encoding similar to [
 
 In addition to the general [field definition properties](#field-def), field definitions for the `description` channel can include these properties:
 
-{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,string,DatumResult<StringDatumDef>>" %}
+{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,string,StringDatumDef>" %}
 
 {:#description-value-def}
 
