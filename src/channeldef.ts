@@ -121,25 +121,22 @@ export type PositionValueDef = ValueDef<number | 'width' | 'height' | ExprRef | 
 export type NumericValueDef = ValueDef<number | ExprRef | SignalRef>;
 
 /**
- * A ValueDef with Condition<ValueDef | FieldDef> where either the condition or the value are optional.
- * {
- *   condition: {field: ...} | {value: ...},
- *   value: ...,
- * }
- */
-
-/**
  * @minProperties 1
  */
 export type ValueDefWithCondition<F extends FieldDef<any> | DatumDef<any>, V extends Value = Value> = Partial<
   ValueDef<V | ExprRef | SignalRef>
-> & {
+> &
+  ConditionMixins<F, V>;
+
+interface ConditionMixins<F extends FieldDef<any> | DatumDef<any>, V extends Value> {
   /**
-   * A field definition or one or more value definition(s) with a parameter predicate.
+   * One or more conditional values, or a single conditional datum or field, with
+   * [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html).
+   * Each encoding channel can have at most one field across both branches.
    */
   condition?:
     Conditional<F> | Conditional<ValueDef<V | ExprRef | SignalRef>> | Conditional<ValueDef<V | ExprRef | SignalRef>>[];
-};
+}
 
 export type StringValueDefWithCondition<F extends Field, T extends Type = StandardType> = ValueDefWithCondition<
   MarkPropFieldOrDatumDef<F, T>,
@@ -167,28 +164,28 @@ export function isConditionalParameter<T extends ConditionalTemplate>(c: Conditi
 export interface ConditionValueDefMixins<V extends Value = Value> {
   /**
    * One or more value definition(s) with [a parameter or a test predicate](https://vega.github.io/vega-lite/docs/condition.html).
-   *
-   * __Note:__ A field definition's `condition` property can only contain [conditional value definitions](https://vega.github.io/vega-lite/docs/condition.html#value)
-   * since Vega-Lite only allows at most one encoded field per encoding channel.
    */
   condition?: Conditional<ValueDef<V>> | Conditional<ValueDef<V>>[];
 }
 
-/**
- * A FieldDef with Condition<ValueDef>
- * {
- *   condition: {value: ...},
- *   field: ...,
- *   ...
- * }
- */
+// A condition must supply its own result, even when the outer encoding is partial.
+export type DatumResult<D extends DatumDef<any>> = D & Required<Pick<D, 'datum'>>;
+export type FieldResult<D extends FieldDef<any>> =
+  (D & Required<Pick<D, 'field'>>) | (Omit<D, 'aggregate'> & {aggregate: 'count'});
 
-export type FieldOrDatumDefWithCondition<F extends FieldDef<any, any> | DatumDef<any>, V extends Value = Value> = F &
-  ConditionValueDefMixins<V | ExprRef | SignalRef>;
+export type FieldOrDatumDefWithCondition<
+  F extends FieldDef<any, any> | DatumDef<any>,
+  V extends Value = Value,
+  C extends FieldDef<any> | DatumDef<any> = never,
+> = F & ConditionMixins<C, V>;
 
 export type MarkPropDef<F extends Field, V extends Value, T extends Type = StandardType> =
-  | FieldOrDatumDefWithCondition<MarkPropFieldDef<F, T>, V>
-  | FieldOrDatumDefWithCondition<DatumDef<F>, V>
+  | FieldOrDatumDefWithCondition<MarkPropFieldDef<F, T>, V, DatumResult<MarkPropDatumDef<F>>>
+  | FieldOrDatumDefWithCondition<
+      MarkPropDatumDef<F>,
+      V,
+      FieldResult<MarkPropFieldDef<F, T>> | DatumResult<MarkPropDatumDef<F>>
+    >
   | ValueDefWithCondition<MarkPropFieldOrDatumDef<F, T>, V>;
 
 export type ColorDef<F extends Field> = MarkPropDef<F, Gradient | string | null>;
@@ -198,10 +195,14 @@ export type NumericArrayMarkPropDef<F extends Field> = MarkPropDef<F, number[]>;
 
 export type ShapeDef<F extends Field> = MarkPropDef<F, string | null, TypeForShape>;
 
-export type StringFieldDefWithCondition<F extends Field> = FieldOrDatumDefWithCondition<StringFieldDef<F>, string>;
+export type StringFieldDefWithCondition<F extends Field, V extends Value = string> = FieldOrDatumDefWithCondition<
+  StringFieldDef<F>,
+  V,
+  DatumResult<StringDatumDef<F>>
+>;
 export type TextDef<F extends Field> =
-  | FieldOrDatumDefWithCondition<StringFieldDef<F>, Text>
-  | FieldOrDatumDefWithCondition<StringDatumDef<F>, Text>
+  | StringFieldDefWithCondition<F, Text>
+  | FieldOrDatumDefWithCondition<StringDatumDef<F>, Text, FieldResult<StringFieldDef<F>>>
   | ValueDefWithCondition<StringFieldDef<F>, Text>;
 
 /**

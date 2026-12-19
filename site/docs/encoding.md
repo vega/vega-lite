@@ -295,7 +295,7 @@ Here are the list of mark property channels:
 
 Similarly, [datum definitions](#datum-def) for mark property channels also support these properties.
 
-{% include table.html props="scale,legend,condition" source="FieldOrDatumDefWithCondition<MarkPropFieldDef,number>" %}
+{% include table.html props="scale,legend,condition" source="FieldOrDatumDefWithCondition<MarkPropFieldDef,number,DatumResult<MarkPropDatumDef>>" %}
 
 {:#mark-prop-value-def}
 
@@ -321,7 +321,7 @@ Text and tooltip channels directly encode text values of the data fields. By def
 
 In addition to the general [field definition properties](#field-def), field definitions for `text` and `tooltip` channels may also include these properties:
 
-{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,Text>" %}
+{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,Text,DatumResult<StringDatumDef>>" %}
 
 {:#text-value-def}
 
@@ -353,7 +353,7 @@ By setting the `href` channel, a mark becomes a hyperlink. The specified URL is 
 
 In addition to the general [field definition properties](#field-def), field definitions for the `href` channel can include the `condition` property to specify conditional logic.
 
-{% include table.html props="condition" source="FieldDefWithCondition<StringFieldDef,string>" %}
+{% include table.html props="condition" source="FieldOrDatumDefWithCondition<StringFieldDef,string,DatumResult<StringDatumDef>>" %}
 
 The example below shows how the href channel can be used to provide links to external resources with more details.
 
@@ -365,7 +365,7 @@ The example below shows how the href channel can be used to provide links to ext
 
 In addition to the constant `value`, [value definitions](#value-def) of the `href` channel can include the `condition` property to specify conditional logic.
 
-{% include table.html props="condition" source="ValueDefWithCondition<StringFieldDef,Text>" %}
+{% include table.html props="condition" source="ValueDefWithCondition<MarkPropFieldOrDatumDef,(string|null)>" %}
 
 {:#description}
 
@@ -383,7 +383,7 @@ By default, Vega-Lite generates a description based on the encoding similar to [
 
 In addition to the general [field definition properties](#field-def), field definitions for the `description` channel can include these properties:
 
-{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,Text>" %}
+{% include table.html props="format,formatType,condition" source="FieldOrDatumDefWithCondition<StringFieldDef,string,DatumResult<StringDatumDef>>" %}
 
 {:#description-value-def}
 
@@ -391,7 +391,7 @@ In addition to the general [field definition properties](#field-def), field defi
 
 In addition to the constant `value`, [value definitions](#value-def) of the `description` channel can include the `condition` property to specify conditional logic.
 
-{% include table.html props="condition" source="ValueDefWithCondition<StringFieldDef,Text>" %}
+{% include table.html props="condition" source="ValueDefWithCondition<MarkPropFieldOrDatumDef,(string|null)>" %}
 
 {:#detail}
 
