@@ -1,4 +1,4 @@
-## PR Description
+*Replace with concise description of new or changed behavior.*
 
 <details>
   <summary><h2>Checklist</h2></summary>
