@@ -1,0 +1,44 @@
+name: PR Checklist
+
+# pull_request_target provides a token that can comment on pull requests from forks.
+# Never check out or run code from the pull request in this workflow.
+on:
+  pull_request_target:
+    types:
+      - opened
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-checklist-${{ github.event.pull_request.number }}
+
+jobs:
+  comment:
+    name: Post checklist
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - name: Post checklist unless already present
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+          MARKER: <!-- pr-checklist -->
+        run: |
+          existing=$(gh api --paginate "$COMMENTS" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .html_url')
+
+          if [[ -n "$existing" ]]; then
+            echo "Checklist already posted: $existing"
+            exit 0
+          fi
+
+          body=$(printf '%s\n\n%s' "$MARKER" "$(cat .github/pr-checklist.md)")
+          gh api "$COMMENTS" -f body="$body" --jq .html_url
