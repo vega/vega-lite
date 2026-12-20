@@ -45,6 +45,26 @@ describe('compile/data/formatparse', () => {
       expect(getImplicitFromEncoding(model)).toEqual(expected);
     });
 
+    it.each([
+      {mode: 'by default', format: undefined, expected: {date: 'date'}},
+      {mode: 'with parsing disabled', format: {parse: {date: null}}, expected: undefined},
+    ])('should handle a temporal field used only in a custom tooltip $mode', ({format, expected}) => {
+      const model = parseUnitModel({
+        config: {customFormatTypes: true},
+        data: {url: 'a.json', format},
+        mark: 'point',
+        encoding: {
+          x: {field: 'a', type: 'quantitative'},
+          tooltip: {field: 'date', type: 'temporal', formatType: 'customFormatter'},
+        },
+      });
+
+      const ancestorParse = new AncestorParse();
+      expect(ParseNode.makeExplicit(null, model, ancestorParse)).toBeNull();
+      const node = ParseNode.makeWithAncestors(null, {}, getImplicitFromEncoding(model), ancestorParse);
+      expect(node?.parse).toEqual(expected);
+    });
+
     it('should return a correct customized parse.', () => {
       const model = parseUnitModel({
         data: {url: 'a.json', format: {parse: {c: 'number', d: 'date'}}},
