@@ -15,7 +15,7 @@ If you find a bug in the code or a mistake in the [documentation](https://vega.g
 
 - Generally, we name a branch using this pattern `<your 2-3 letters initial>/<topic>`. For example, @kanitw's branch regarding scale type might be called `kw/scale-type`.
 
-- Keep pull request descriptions short and write them for humans. Say what changes and why, and leave out what reviewers can see in the diff. The description becomes the commit message when we squash and merge.
+- Keep pull request descriptions short and write them for humans. Summarize what changes and why. The description becomes the commit message when we squash and merge.
 
 See our [issue templates](.github/ISSUE_TEMPLATE) and the [pull request checklist](.github/pr-checklist.md) for more information.
 
