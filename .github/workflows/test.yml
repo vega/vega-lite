@@ -24,8 +24,8 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Tests
-        run: npx vitest run test/
+      - name: Typecheck
+        run: npx tsc
 
       - name: Example tests
         run: npx vitest run examples/
@@ -52,14 +52,8 @@ jobs:
       - name: Copy Data
         run: npm run data
 
-      - name: Set up playwright
-        run: npx playwright install chromium
-
-      - name: Build
-        run: npm run build:only
-
-      - name: Typechecks
-        run: npx tsc
+      - name: Install Chromium headless shell
+        run: npx playwright install --only-shell chromium
 
       - name: Lint
         run: npm run lint
@@ -67,7 +61,7 @@ jobs:
       - name: Runtime tests
         run: npm run test:runtime -- --browser.headless
 
-      - name: Test coverage
+      - name: Unit tests with coverage
         run: npm run test:cover
 
       - name: Upload coverage to Codecov
