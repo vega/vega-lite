@@ -75,14 +75,14 @@ describe('normalize()', () => {
             x: {field: {repeat: 'repeat'}, type: 'quantitative'},
             color: {datum: {repeat: 'repeat'}},
           },
-          layer: [{mark: 'line'}, {mark: 'point'}],
+          layer: [{mark: 'line'}, {mark: 'point', encoding: {size: {value: 80}}}],
         },
       };
       const normalized: any = normalize(spec);
       expect(normalized.concat.map((c: any) => c.layer.map((l: any) => l.encoding))).toEqual(
         ['a', 'b'].map((field) => [
           {x: {field, type: 'quantitative'}, color: {datum: field, type: 'nominal'}},
-          {x: {field, type: 'quantitative'}, color: {datum: field, type: 'nominal'}},
+          {x: {field, type: 'quantitative'}, color: {datum: field, type: 'nominal'}, size: {value: 80}},
         ]),
       );
     });
