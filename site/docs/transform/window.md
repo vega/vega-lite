@@ -105,7 +105,7 @@ Below are some common use cases for the window transform.
 
 ### Cumulative Frequency Distribution
 
-Here we use the window transform with `frame: [null, 0]` to accumulate count in a cumulative frequency distribution plot.
+We filter out movies with missing IMDB ratings before counting the movies at each rating. The window transform uses `frame: [null, 0]` to sum the counts up to and including the current rating.
 
 <div class="vl-example" data-name="area_cumulative_freq"></div>
 

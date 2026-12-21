@@ -12,6 +12,10 @@
       "format": {"type": "json", "parse": {"IMDB Rating": "number"}},
       "transform": [
         {
+          "type": "filter",
+          "expr": "isValid(datum[\"IMDB Rating\"]) && isFinite(+datum[\"IMDB Rating\"])"
+        },
+        {
           "type": "aggregate",
           "groupby": ["IMDB Rating"],
           "ops": ["count"],
