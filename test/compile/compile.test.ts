@@ -1,4 +1,4 @@
-import {AggregateTransform} from 'vega';
+import {AggregateTransform, GroupMark} from 'vega';
 import {compile} from '../../src/compile/compile.js';
 import * as log from '../../src/log/index.js';
 
@@ -668,6 +668,25 @@ describe('compile/compile', () => {
       config: {title: {offset: 5}},
     });
     expect(spec.title).toBeUndefined();
+  });
+
+  it('should use unescaped field names in default axis, legend, and header titles', () => {
+    const {spec} = compile({
+      data: {values: [{'r.s': 'r', 'a.b': 1, foo: {bar: 2}, 'c[0]': 'c'}]},
+      mark: 'point',
+      encoding: {
+        row: {field: 'r\\.s', type: 'nominal'},
+        x: {field: 'a\\.b', type: 'quantitative', aggregate: 'sum'},
+        y: {field: 'foo["bar"]', type: 'quantitative'},
+        color: {field: 'c\\[0\\]', type: 'nominal'},
+      },
+    });
+
+    const marks = spec.marks as GroupMark[];
+    expect(marks.find((m) => m.name === 'row-title').title).toMatchObject({text: 'r.s'});
+    const axisTitles = marks.flatMap((m) => m.axes ?? []).flatMap((a) => (a.title === undefined ? [] : [a.title]));
+    expect(axisTitles).toEqual(['foo["bar"]', 'Sum of a.b']);
+    expect(spec.legends.map((l) => l.title)).toEqual(['c[0]']);
   });
 
   it('should use provided config.', () => {

@@ -45,7 +45,7 @@
           "fill": {"value": "#4c78a8"},
           "ariaRoleDescription": {"value": "bar"},
           "description": {
-            "signal": "\"monthly(date_trunc(\\'day\\', date)): \" + (utcFormat(datum[\"monthly(date_trunc('day', date))\"], timeUnitSpecifier([\"year\",\"month\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"})))"
+            "signal": "\"monthly(date_trunc('day', date)): \" + (utcFormat(datum[\"monthly(date_trunc('day', date))\"], timeUnitSpecifier([\"year\",\"month\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"})))"
           },
           "x": {"field": {"group": "width"}},
           "x2": {"value": 0},
@@ -102,7 +102,7 @@
       "scale": "y",
       "orient": "left",
       "grid": false,
-      "title": "monthly(date_trunc(\\'day\\', date))",
+      "title": "monthly(date_trunc('day', date))",
       "format": {
         "signal": "timeUnitSpecifier([\"year\",\"month\"], {\"year-month\":\"%b %Y \",\"year-month-date\":\"%b %d, %Y \"})"
       },

@@ -316,6 +316,46 @@ describe('compile/mark/encode/tooltip', () => {
           '{"\\"baz\\"": isValid(datum["Foobar"]) ? isArray(datum["Foobar"]) ? join(datum["Foobar"], \'\\n\') : datum["Foobar"] : ""+datum["Foobar"]}',
       });
     });
+
+    it('generates unescaped keys for escaped fields', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: {type: 'point', tooltip: true},
+        encoding: {
+          x: {field: 'a\\.b', type: 'quantitative'},
+        },
+      });
+      const props = tooltip(model);
+      expect(props.tooltip).toEqual({
+        signal: '{"a.b": format(datum["a.b"], "")}',
+      });
+    });
+
+    it('keeps nested paths with escapes as written in keys, like the axis title', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: {type: 'point', tooltip: true},
+        encoding: {
+          x: {field: 'a.b\\.c', type: 'quantitative'},
+        },
+      });
+      const props = tooltip(model);
+      expect(props.tooltip).toEqual({
+        signal: '{"a.b\\\\.c": format(datum["a.b.c"], "")}',
+      });
+    });
+
+    it('escapes backslashes in keys', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: {type: 'point', tooltip: true},
+        encoding: {
+          x: {field: 'a\\\\b', type: 'quantitative'},
+          y: {field: 'c', type: 'quantitative', title: 'C:\\temp'},
+        },
+      });
+      const props = tooltip(model);
+      expect(props.tooltip).toEqual({
+        signal: '{"a\\\\b": format(datum["a\\\\b"], ""), "C:\\\\temp": format(datum["c"], "")}',
+      });
+    });
   });
 
   describe('tooltipForEncoding', () => {
