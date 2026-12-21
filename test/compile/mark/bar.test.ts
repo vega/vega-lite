@@ -5,6 +5,61 @@ import {defaultBarConfig} from '../../../src/mark.js';
 import {parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
 
 describe('Mark: Bar', () => {
+  describe('pixel alignment', () => {
+    const binned = {field: 'rating', type: 'quantitative' as const, bin: true};
+    const count = {aggregate: 'count' as const, type: 'quantitative' as const};
+    const histogram = {
+      data: {values: [{rating: 1}, {rating: 9}]},
+      mark: {type: 'bar' as const, binSpacing: 0},
+      encoding: {x: binned, y: count},
+    };
+
+    it('aligns the x axis of vertical histograms with no bin spacing', () => {
+      const {pixelAlign, x, x2} = bar.encodeEntry(parseUnitModelWithScaleAndLayoutSize(histogram));
+      expect(pixelAlign).toEqual({
+        signal:
+          "abs(scale('x', datum['bin_maxbins_10_rating_end']) - scale('x', datum['bin_maxbins_10_rating'])) >= (0.25) ? 'x' : false",
+      });
+      expect(x).toMatchObject({offset: {signal: expect.stringMatching(/^0\.5 \+/)}});
+      expect(x2).toMatchObject({offset: {signal: expect.stringMatching(/^0\.5 \+/)}});
+    });
+
+    it('aligns the y axis of horizontal histograms', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        ...histogram,
+        encoding: {x: count, y: binned},
+        config: {bar: {minBandSize: 0}},
+      });
+      expect(bar.encodeEntry(model).pixelAlign).toEqual({value: 'y'});
+    });
+
+    it('does not align histograms with positive bin spacing', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        ...histogram,
+        mark: {type: 'bar', binSpacing: 0.2},
+      });
+      expect(bar.encodeEntry(model).pixelAlign).toBeUndefined();
+    });
+
+    it('does not infer adjacency for pre-binned intervals or partial-width bars', () => {
+      const preBinned = parseUnitModelWithScaleAndLayoutSize({
+        ...histogram,
+        encoding: {x: {...binned, bin: 'binned'}, x2: {field: 'end'}, y: count},
+      });
+      const partial = parseUnitModelWithScaleAndLayoutSize({
+        ...histogram,
+        mark: {...histogram.mark, width: {band: 0.9}},
+      });
+      expect(bar.encodeEntry(preBinned).pixelAlign).toBeUndefined();
+      expect(bar.encodeEntry(partial).pixelAlign).toBeUndefined();
+    });
+
+    it('allows disabling alignment', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({...histogram, mark: {...histogram.mark, pixelAlign: false}});
+      expect(bar.encodeEntry(model).pixelAlign).toEqual({value: false});
+    });
+  });
+
   describe('simple vertical', () => {
     const model = parseUnitModelWithScaleAndLayoutSize({
       data: {url: 'data/cars.json'},

@@ -117,6 +117,14 @@ export interface VLOnlyMarkConfig<ES extends ExprRef | SignalRef> extends ColorM
   order?: null | boolean;
 
   /**
+   * Whether to align rectangle edges to pixels to avoid seams between tiles.
+   * By default this is enabled for `rect` marks that fill both unpadded bands,
+   * and along the bin axis of `bar` marks with automatic linear bins and `binSpacing: 0`.
+   * Set to `false` to keep antialiased edges.
+   */
+  pixelAlign?: boolean | ES;
+
+  /**
    * Default relative band position for a time unit. If set to `0`, the marks will be positioned at the beginning of the time unit band step.
    * If set to `0.5`, the marks will be positioned in the middle of the time unit band step.
    */
@@ -344,6 +352,7 @@ const VL_ONLY_MARK_CONFIG_INDEX: Flag<keyof VLOnlyMarkConfig<any>> = {
   filled: 1,
   invalid: 1,
   order: 1,
+  pixelAlign: 1,
   radius2: 1,
   theta2: 1,
   timeUnitBandSize: 1,

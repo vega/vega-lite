@@ -72,7 +72,10 @@
             }
           },
           "y": {"scale": "y", "field": "__count"},
-          "y2": {"scale": "y", "value": 0}
+          "y2": {"scale": "y", "value": 0},
+          "pixelAlign": {
+            "signal": "abs(scale('x', datum['bin_maxbins_10_IMDB Rating_end']) - scale('x', datum['bin_maxbins_10_IMDB Rating'])) >= (0.25) ? 'x' : false"
+          }
         }
       }
     }

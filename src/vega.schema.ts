@@ -272,6 +272,7 @@ export type VgEncodeChannel =
   | 'cornerRadiusTopRight'
   | 'cornerRadiusBottomRight'
   | 'cornerRadiusBottomLeft'
+  | 'pixelAlign'
   | 'scaleX'
   | 'scaleY';
 

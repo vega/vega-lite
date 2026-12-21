@@ -307,6 +307,17 @@ export function flatAccessWithDatum(path: string, datum: string = 'datum') {
   return `${datum}[${stringValue(splitAccessPath(path).join('.'))}]`;
 }
 
+/** Quote a string literal in a Vega expression without escaping double quotes in JSON. */
+export function singleQuotedString(value: string) {
+  const contents = stringValue(value)
+    .slice(1, -1)
+    .replace(/\\(.)|'/g, (token, escaped: string | undefined) => {
+      if (escaped === '"') return '"';
+      return token === "'" ? "\\'" : token;
+    });
+  return `'${contents}'`;
+}
+
 /**
  * Return access with datum to **an unescaped path**.
  *

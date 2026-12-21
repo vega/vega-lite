@@ -14,8 +14,7 @@ export const rect: MarkCompiler = {
         size: 'ignore',
         theta: 'ignore',
       }),
-      ...encode.rectPosition(model, 'x'),
-      ...encode.rectPosition(model, 'y'),
+      ...encode.rectPositionWithPixelAlign(model),
     };
   },
 };

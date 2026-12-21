@@ -151,10 +151,19 @@ export function interpolatedSignalRef({
   return ref;
 }
 
-export function binSizeExpr({scaleName, fieldDef}: {scaleName: string; fieldDef: TypedFieldDef<string>}) {
-  const start = vgField(fieldDef, {expr: 'datum'});
-  const end = vgField(fieldDef, {expr: 'datum', suffix: 'end'});
-  return `abs(scale("${scaleName}", ${end}) - scale("${scaleName}", ${start}))`;
+export function binSizeExpr({
+  scaleName,
+  fieldDef,
+  quote,
+}: {
+  scaleName: string;
+  fieldDef: TypedFieldDef<string>;
+  quote?: (value: string) => string;
+}) {
+  const scale = quote ? quote(scaleName) : `"${scaleName}"`;
+  const field = (suffix?: 'end') =>
+    quote ? `datum[${quote(vgField(fieldDef, {forAs: true, suffix}))}]` : vgField(fieldDef, {expr: 'datum', suffix});
+  return `abs(scale(${scale}, ${field('end')}) - scale(${scale}, ${field()}))`;
 }
 
 export interface MidPointParams {
