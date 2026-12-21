@@ -27,6 +27,44 @@ describe('compile/data/formatparse', () => {
       });
     });
 
+    it.each([
+      {formatType: 'customFormatter', expected: {date: 'date', month: 'date'}},
+      {formatType: 'time', expected: {date: 'date', month: 'date', timestamp: 'date'}},
+      {formatType: 'number', expected: {}},
+    ])('should infer field parsing with guide formatType $formatType', ({formatType, expected}) => {
+      const model = parseUnitModel({
+        config: {customFormatTypes: true},
+        mark: 'point',
+        encoding: {
+          x: {field: 'date', type: 'temporal', axis: {formatType}},
+          y: {field: 'month', type: 'ordinal', timeUnit: 'month', axis: {formatType}},
+          color: {field: 'timestamp', type: 'quantitative', legend: {formatType}},
+        },
+      });
+
+      expect(getImplicitFromEncoding(model)).toEqual(expected);
+    });
+
+    it.each([
+      {mode: 'by default', format: undefined, expected: {date: 'date'}},
+      {mode: 'with parsing disabled', format: {parse: {date: null}}, expected: undefined},
+    ])('should handle a temporal field used only in a custom tooltip $mode', ({format, expected}) => {
+      const model = parseUnitModel({
+        config: {customFormatTypes: true},
+        data: {url: 'a.json', format},
+        mark: 'point',
+        encoding: {
+          x: {field: 'a', type: 'quantitative'},
+          tooltip: {field: 'date', type: 'temporal', formatType: 'customFormatter'},
+        },
+      });
+
+      const ancestorParse = new AncestorParse();
+      expect(ParseNode.makeExplicit(null, model, ancestorParse)).toBeNull();
+      const node = ParseNode.makeWithAncestors(null, {}, getImplicitFromEncoding(model), ancestorParse);
+      expect(node?.parse).toEqual(expected);
+    });
+
     it('should return a correct customized parse.', () => {
       const model = parseUnitModel({
         data: {url: 'a.json', format: {parse: {c: 'number', d: 'date'}}},
