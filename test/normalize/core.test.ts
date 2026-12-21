@@ -65,6 +65,43 @@ describe('normalize()', () => {
       const normalized = normalize(spec);
       expect((normalized as any).layer).toHaveLength(2);
     });
+
+    it('replaces repeated values in the shared encoding of a layer', () => {
+      const spec: TopLevelSpec = {
+        data: {values: [{a: 1, b: 2}]},
+        repeat: ['a', 'b'],
+        spec: {
+          encoding: {
+            x: {field: {repeat: 'repeat'}, type: 'quantitative'},
+            color: {datum: {repeat: 'repeat'}},
+          },
+          layer: [{mark: 'line'}, {mark: 'point', encoding: {size: {value: 80}}}],
+        },
+      };
+      const normalized: any = normalize(spec);
+      expect(normalized.concat.map((c: any) => c.layer.map((l: any) => l.encoding))).toEqual(
+        ['a', 'b'].map((field) => [
+          {x: {field, type: 'quantitative'}, color: {datum: field, type: 'nominal'}},
+          {x: {field, type: 'quantitative'}, color: {datum: field, type: 'nominal'}, size: {value: 80}},
+        ]),
+      );
+    });
+
+    it('replaces repeated values in the shared encoding of a repeated layer', () => {
+      const spec: TopLevelSpec = {
+        data: {values: [{a: 1, b: 2}]},
+        repeat: {layer: ['a', 'b']},
+        spec: {
+          encoding: {y: {field: {repeat: 'layer'}, type: 'quantitative'}},
+          layer: [{mark: 'line'}, {mark: 'point'}],
+        },
+      };
+      const normalized: any = normalize(spec);
+      expect(normalized.layer.map((l: any) => l.layer.map((u: any) => u.encoding.y.field))).toEqual([
+        ['a', 'a'],
+        ['b', 'b'],
+      ]);
+    });
   });
 
   describe('normalizeFacetedUnit', () => {

@@ -322,7 +322,12 @@ export class CoreNormalizer extends SpecMapper<NormalizerParams, FacetedUnitSpec
     const {encoding, projection, ...rest} = spec;
     const params: NormalizerParams = {
       ...otherParams,
-      parentEncoding: mergeEncoding({parentEncoding, encoding, layer: true}),
+      // The children only receive the parent encoding without the repeater, so resolve the repeated values here.
+      parentEncoding: mergeEncoding({
+        parentEncoding,
+        encoding: replaceRepeaterInEncoding(encoding as Encoding<Field>, otherParams.repeater),
+        layer: true,
+      }),
       parentProjection: mergeProjection({parentProjection, projection}),
     };
     return super.mapLayer(
