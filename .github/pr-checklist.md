@@ -1,5 +1,3 @@
-## PR Description
-
 <details>
   <summary><h2>Checklist</h2></summary>
 
