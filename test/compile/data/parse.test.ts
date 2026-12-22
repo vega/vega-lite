@@ -12,6 +12,7 @@ import {PivotTransformNode} from '../../../src/compile/data/pivot.js';
 import {SampleTransformNode} from '../../../src/compile/data/sample.js';
 import {TimeUnitNode} from '../../../src/compile/data/timeunit.js';
 import {WindowTransformNode} from '../../../src/compile/data/window.js';
+import {FieldPredicate} from '../../../src/predicate.js';
 import {Transform} from '../../../src/transform.js';
 import {parseUnitModel} from '../../util.js';
 import {SourceNode} from '../../../src/compile/data/source.js';
@@ -79,6 +80,27 @@ describe('compile/data/parse', () => {
       });
       expect(parse.combine()).toEqual({date: 'date'});
     });
+
+    it.each([{equal: 0}, {oneOf: [0, 1]}])(
+      'should add a number parse node for a filter transform with %j',
+      (predicate) => {
+        const model = parseUnitModel({
+          data: {url: 'a.csv'},
+          transform: [{filter: {field: 'a', ...predicate} as FieldPredicate}],
+          mark: 'point',
+          encoding: {},
+        });
+
+        const root = new PlaceholderDataFlowNode(null);
+        const parse = new AncestorParse();
+        const result = parseTransformArray(root, model, parse);
+
+        expect(root.children[0]).toBeInstanceOf(ParseNode);
+        expect(result).toBeInstanceOf(FilterNode);
+        expect((root.children[0] as ParseNode).parse).toEqual({a: 'number'});
+        expect(parse.combine()).toEqual({a: 'number'});
+      },
+    );
 
     it('should return a BinNode node and a TimeUnitNode', () => {
       const model = parseUnitModel({
