@@ -17,13 +17,14 @@ export class JoinAggregateTransformNode extends DataFlowNode {
 
   constructor(
     parent: DataFlowNode,
-    private readonly transform: JoinAggregateTransform,
+    private transform: JoinAggregateTransform,
   ) {
     super(parent);
   }
 
   public addDimensions(fields: string[]) {
-    this.transform.groupby = unique(this.transform.groupby.concat(fields), (d) => d);
+    // create a new object since the transform belongs to the input spec
+    this.transform = {...this.transform, groupby: unique((this.transform.groupby ?? []).concat(fields), (d) => d)};
   }
 
   public dependentFields() {
