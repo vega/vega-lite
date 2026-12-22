@@ -652,6 +652,59 @@ describe('FacetModel', () => {
       ]);
     });
 
+    it.each([{sort: {field: 'info.rank', op: 'max' as const}}, {sort: ['b', 'c', 'a']}])(
+      'should sort headers and cells the same way for nested fields with %j',
+      async ({sort}) => {
+        const {spec} = compile({
+          data: {
+            values: [{info: {name: 'a', rank: 3}}, {info: {name: 'b', rank: 1}}, {info: {name: 'c', rank: 2}}],
+          },
+          facet: {row: {field: 'info.name', type: 'ordinal', sort}},
+          spec: {mark: 'point', encoding: {}},
+        });
+
+        const view = new View(parse(spec), {renderer: 'none'});
+        await view.runAsync();
+
+        const {cells, rowHeaders} = getFacetLayoutItems(view);
+
+        expect(rowHeaders.map((item) => item.datum['info.name'])).toEqual(['b', 'c', 'a']);
+        expect(cells.map((item) => item.datum['info.name'])).toEqual(['b', 'c', 'a']);
+      },
+    );
+
+    it('should sort headers and cells the same way for crossed nested fields with sort arrays', async () => {
+      const {spec} = compile({
+        data: {
+          values: [
+            {info: {row: 'a', column: 'A'}},
+            {info: {row: 'a', column: 'B'}},
+            {info: {row: 'b', column: 'A'}},
+            {info: {row: 'b', column: 'B'}},
+          ],
+        },
+        facet: {
+          row: {field: 'info.row', type: 'ordinal', sort: ['b', 'a']},
+          column: {field: 'info.column', type: 'ordinal', sort: ['B', 'A']},
+        },
+        spec: {mark: 'point', encoding: {}},
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'});
+      await view.runAsync();
+
+      const {cells, rowHeaders, columnHeaders} = getFacetLayoutItems(view);
+
+      expect(rowHeaders.map((item) => item.datum['info.row'])).toEqual(['b', 'a']);
+      expect(columnHeaders.map((item) => item.datum['info.column'])).toEqual(['B', 'A']);
+      expect(cells.map((item) => [item.datum['info.row'], item.datum['info.column']])).toEqual([
+        ['b', 'B'],
+        ['b', 'A'],
+        ['a', 'B'],
+        ['a', 'A'],
+      ]);
+    });
+
     it('should add calculate cardinality for independent scales', () => {
       const model: FacetModel = parseFacetModelWithScale({
         facet: {
