@@ -312,18 +312,17 @@ export class FacetModel extends ModelWithField<EncodingFacetMapping<string, Sign
 
         if (isSortField(sort)) {
           const {field, op = DEFAULT_SORT_OP} = sort;
-          const outputName = facetSortFieldName(fieldDef, sort);
+          const outputName = facetSortFieldName(fieldDef, sort, {forAs: true});
           if (!cross) {
             fields.push(field);
             ops.push(op);
             as.push(outputName);
           }
         } else if (isArray(sort)) {
-          const outputName = sortArrayIndexField(fieldDef, channel);
           if (!cross) {
-            fields.push(outputName);
+            fields.push(sortArrayIndexField(fieldDef, channel));
             ops.push('max');
-            as.push(outputName);
+            as.push(sortArrayIndexField(fieldDef, channel, {forAs: true}));
           }
         }
       }
@@ -359,7 +358,7 @@ export class FacetModel extends ModelWithField<EncodingFacetMapping<string, Sign
     )})`;
     const sortValueField = isSortField(fieldDef.sort)
       ? vgField(fieldDef.sort, {forAs: true})
-      : sortArrayIndexField(fieldDef, channel);
+      : sortArrayIndexField(fieldDef, channel, {forAs: true});
 
     return `${lookupIndexExpr} >= 0 ? ${lookupDataExpr}[${lookupIndexExpr}][${stringValue(sortValueField)}] : null`;
   }
