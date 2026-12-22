@@ -135,6 +135,25 @@ describe('datetime', () => {
       expect(expr).toBe('utc(2007, 0, 1, 0, 0, 0, 0)');
     });
 
+    it('should map yearweek values to actual dates across New Year', () => {
+      // 2012-12-31 is utcweek 53, day 1; it must not overflow into 2013.
+      expect(dateTimeToExpr({year: 2012, week: 53, day: 1, utc: true} as any)).toBe('utc(2012, 0, 366, 0, 0, 0, 0)');
+      // Week 0 of 2013 starts on Jan 1 (a Tuesday), not the Sunday before it.
+      expect(dateTimeToExpr({year: 2013, week: 0, utc: true} as any)).toBe('utc(2013, 0, 1, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({year: 2013, week: 0, day: 'Tuesday', utc: true} as any)).toBe(
+        'utc(2013, 0, 1, 0, 0, 0, 0)',
+      );
+    });
+
+    it('should keep week values without a year distinct', () => {
+      // 2012 starts on a Sunday, so anchoring on its first Sunday would send
+      // both week 0 and week 1 to January 1.
+      expect(dateTimeToExpr({week: 0, utc: true} as any)).toBe('utc(2012, 0, 1, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({week: 1, utc: true} as any)).toBe('utc(2012, 0, 8, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({week: 1, day: 'Tuesday', utc: true} as any)).toBe('utc(2012, 0, 10, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({week: 0, day: 'Tuesday', utc: true} as any)).toBe('utc(2012, 0, 3, 0, 0, 0, 0)');
+    });
+
     // Note: Other part of coverage handled by timeUnit.fieldExpr's test
   });
 

@@ -1,6 +1,6 @@
 import {Gradient, ScaleType, SignalRef, Text, TimeFormatSpecifier} from 'vega';
 import {isArray, isBoolean, isNumber, isString} from 'vega-util';
-import {isPrimitive} from './util.js';
+import {isNumeric, isPrimitive} from './util.js';
 import {
   Aggregate,
   getAggregateOp,
@@ -1376,6 +1376,17 @@ export function isTemporalFieldDef(def: FieldDef<any> | DatumDef): boolean {
 }
 
 /**
+ * Vega expression for an ISO date-time string under a utc time unit. A
+ * string without a timezone designator (e.g. "2020-12-01T00:00:00") would
+ * be parsed as local time by datetime(), so mark it as UTC explicitly.
+ * Strings that already carry a timezone are unambiguous and left as-is.
+ */
+function utcDateTimeStringExpr(v: string): string {
+  const isoWithoutTimezone = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(v);
+  return `datetime(${stringify(isoWithoutTimezone ? `${v}Z` : v)})`;
+}
+
+/**
  * Getting a value associated with a fielddef.
  * Convert the value to Vega expression if applicable (for datetime object, or string if the field def is temporal or has timeUnit)
  */
@@ -1393,7 +1404,9 @@ export function valueExpr(
     undefinedIfExprNotRequired?: boolean;
   },
 ): string {
-  const unit = timeUnit && normalizeTimeUnit(timeUnit)?.unit;
+  const normalizedTimeUnit = timeUnit && normalizeTimeUnit(timeUnit);
+  const unit = normalizedTimeUnit?.unit;
+  const utc = normalizedTimeUnit?.utc;
   let isTime = unit || type === 'temporal';
 
   let expr;
@@ -1403,16 +1416,23 @@ export function valueExpr(
     expr = v.signal;
   } else if (isDateTime(v)) {
     isTime = true;
-    expr = dateTimeToExpr(v);
+    expr = dateTimeToExpr(utc && v.utc === undefined ? {...v, utc: true} : v);
   } else if (isString(v) || isNumber(v)) {
     if (isTime) {
       expr = `datetime(${stringify(v)})`;
 
       if (isLocalSingleTimeUnit(unit)) {
         // for single timeUnit, we will use dateTimeToExpr to convert number/string to match the timeUnit
-        if ((isNumber(v) && v < 10000) || (isString(v) && isNaN(Date.parse(v)))) {
-          expr = dateTimeToExpr({[unit]: v});
+        // Numeric strings (e.g. "60" for dayofyear) are values of the unit, even
+        // though Date.parse("60") succeeds in V8 and would read them as years.
+        if ((isNumber(v) && v < 10000) || (isString(v) && (isNumeric(v) || isNaN(Date.parse(v))))) {
+          const unitValue = isString(v) && isNumeric(v) ? +v : v;
+          expr = dateTimeToExpr(utc ? {[unit]: unitValue, utc: true} : {[unit]: unitValue});
+        } else if (utc && isString(v)) {
+          expr = utcDateTimeStringExpr(v);
         }
+      } else if (utc && isString(v)) {
+        expr = utcDateTimeStringExpr(v);
       }
     }
   }
