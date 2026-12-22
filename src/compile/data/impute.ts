@@ -4,10 +4,11 @@ import {
   SignalRef,
   WindowTransform as VgWindowTransform,
 } from 'vega';
+import {stringValue} from 'vega-util';
 import {isFieldDef} from '../../channeldef.js';
 import {pathGroupingFields} from '../../encoding.js';
 import {ImputeSequence, ImputeTransform, isImputeSequence} from '../../transform.js';
-import {duplicate, hash} from '../../util.js';
+import {accessPathWithDatum, duplicate, hash, removePathFromField} from '../../util.js';
 import {UnitModel} from '../unit.js';
 import {DataFlowNode} from './dataflow.js';
 
@@ -87,9 +88,12 @@ export class ImputeNode extends DataFlowNode {
     };
 
     if (method && method !== 'value') {
+      const field = removePathFromField(impute);
+      const fieldAccess = accessPathWithDatum(impute);
+      const imputedField = `imputed_${field}_value`;
       const deriveNewField: VgWindowTransform = {
         type: 'window',
-        as: [`imputed_${impute}_value`],
+        as: [imputedField],
         ops: [method],
         fields: [impute],
         frame,
@@ -98,8 +102,8 @@ export class ImputeNode extends DataFlowNode {
       };
       const replaceOriginal: VgFormulaTransform = {
         type: 'formula',
-        expr: `datum.${impute} === null ? datum.imputed_${impute}_value : datum.${impute}`,
-        as: impute,
+        expr: `${fieldAccess} === null ? datum[${stringValue(imputedField)}] : ${fieldAccess}`,
+        as: field,
       };
       return [imputeTransform, deriveNewField, replaceOriginal];
     } else {
