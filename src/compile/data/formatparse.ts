@@ -98,7 +98,10 @@ export function getImplicitFromFilterTransform(transform: FilterTransform) {
         val = (filter.oneOf ?? (filter as any).in)[0];
       } // else -- for filter expression, we can't infer anything
 
-      if (val) {
+      // `equal` and `oneOf` use strict equality, so zero only matches the string "0" if we parse the field.
+      const isStrictZero = val === 0 && (isFieldEqualPredicate(filter) || isFieldOneOfPredicate(filter));
+
+      if (val || isStrictZero) {
         if (isDateTime(val)) {
           implicit[filter.field] = 'date';
         } else if (isNumber(val)) {
