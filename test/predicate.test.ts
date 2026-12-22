@@ -286,7 +286,7 @@ describe('filter', () => {
     it('generates an expression for week predicates', () => {
       const expr = fieldFilterExpression({field: 'date', timeUnit: 'week', equal: 4});
       expect(expr).toBe(
-        'time(datetime(2012, 0, min((week(datum["date"]))===0 ? 1+max((0)-0, 0) : 1+7*((week(datum["date"]))-1)+(0), 367), 0, 0, 0, 0))===time(datetime(2012, 0, 22, 0, 0, 0, 0))',
+        'time(datetime(2012, 0, 1+7*(week(datum["date"]))+(0), 0, 0, 0, 0))===time(datetime(2012, 0, 29, 0, 0, 0, 0))',
       );
     });
 
@@ -304,7 +304,7 @@ describe('filter', () => {
       );
 
       const weekExpr = fieldFilterExpression({field: 'date', timeUnit: 'week', equal: '4'});
-      expect(weekExpr).toContain('===time(datetime(2012, 0, 22, 0, 0, 0, 0))');
+      expect(weekExpr).toContain('===time(datetime(2012, 0, 29, 0, 0, 0, 0))');
     });
 
     it('reads timestamp strings without a timezone as UTC under utc time units', () => {
@@ -321,7 +321,7 @@ describe('filter', () => {
     it('generates an expression for week range predicates', () => {
       const expr = fieldFilterExpression({field: 'date', timeUnit: 'week', range: [4, 8]});
       expect(expr).toBe(
-        'inrange(time(datetime(2012, 0, min((week(datum["date"]))===0 ? 1+max((0)-0, 0) : 1+7*((week(datum["date"]))-1)+(0), 367), 0, 0, 0, 0)), [time(datetime(2012, 0, 22, 0, 0, 0, 0)), time(datetime(2012, 0, 50, 0, 0, 0, 0))])',
+        'inrange(time(datetime(2012, 0, 1+7*(week(datum["date"]))+(0), 0, 0, 0, 0)), [time(datetime(2012, 0, 29, 0, 0, 0, 0)), time(datetime(2012, 0, 57, 0, 0, 0, 0))])',
       );
     });
   });

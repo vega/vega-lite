@@ -273,7 +273,13 @@ function dateTimeParts(d: DateTime | DateTimeExpr, normalize: boolean) {
     // last week) from spilling past January 1 of the next year.
     const day = d.day === undefined ? 0 : normalize ? normalizeDay(d.day) : d.day;
     const year = parts[0];
-    if (isNumber(week) && isNumber(day) && isNumber(year)) {
+    if (d.year === undefined) {
+      // Without a year there is no first Sunday to anchor on: the default
+      // year 2012 starts on a Sunday, so the mapping below would send both
+      // week 0 and week 1 to January 1 and collapse them. Keep the plain
+      // week offset instead so every week stays distinct and ordered.
+      parts.push(isNumber(week) && isNumber(day) ? 1 + 7 * week + day : `1+7*(${week})+(${day})`);
+    } else if (isNumber(week) && isNumber(day) && isNumber(year)) {
       const jan1Day = d.utc ? new Date(Date.UTC(year, 0, 1)).getUTCDay() : new Date(year, 0, 1).getDay();
       const firstSunday = 1 + ((7 - jan1Day) % 7);
       const daysInYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365;

@@ -77,7 +77,7 @@ describe('timeUnit', () => {
 
     it('should return correct field expression for week', () => {
       expect(fieldExpr('week', 'x')).toBe(
-        'datetime(2012, 0, min((week(datum["x"]))===0 ? 1+max((0)-0, 0) : 1+7*((week(datum["x"]))-1)+(0), 367), 0, 0, 0, 0)',
+        'datetime(2012, 0, 1+7*(week(datum["x"]))+(0), 0, 0, 0, 0)',
       );
     });
 
@@ -96,7 +96,7 @@ describe('timeUnit', () => {
 
     it('should return correct field expression for utcweek and utcdayofyear', () => {
       expect(fieldExpr('utcweek', 'x')).toBe(
-        'utc(2012, 0, min((utcweek(datum["x"]))===0 ? 1+max((0)-0, 0) : 1+7*((utcweek(datum["x"]))-1)+(0), 367), 0, 0, 0, 0)',
+        'utc(2012, 0, 1+7*(utcweek(datum["x"]))+(0), 0, 0, 0, 0)',
       );
       expect(fieldExpr('utcdayofyear', 'x')).toBe('utc(2012, 0, (utcdayofyear(datum["x"])), 0, 0, 0, 0)');
     });

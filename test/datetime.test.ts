@@ -145,6 +145,15 @@ describe('datetime', () => {
       );
     });
 
+    it('should keep week values without a year distinct', () => {
+      // 2012 starts on a Sunday, so anchoring on its first Sunday would send
+      // both week 0 and week 1 to January 1.
+      expect(dateTimeToExpr({week: 0, utc: true} as any)).toBe('utc(2012, 0, 1, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({week: 1, utc: true} as any)).toBe('utc(2012, 0, 8, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({week: 1, day: 'Tuesday', utc: true} as any)).toBe('utc(2012, 0, 10, 0, 0, 0, 0)');
+      expect(dateTimeToExpr({week: 0, day: 'Tuesday', utc: true} as any)).toBe('utc(2012, 0, 3, 0, 0, 0, 0)');
+    });
+
     // Note: Other part of coverage handled by timeUnit.fieldExpr's test
   });
 
