@@ -235,7 +235,7 @@ export class FacetNode extends DataFlowNode {
     } else if (sortIndexField) {
       fields.push(sortIndexField);
       ops.push('max');
-      as.push(sortIndexField);
+      as.push(sortArrayIndexField(this.model.facet[channel], channel, {forAs: true}));
     }
 
     return {
