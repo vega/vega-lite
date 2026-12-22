@@ -82,6 +82,11 @@ function mergeChildAxis(model: FacetModel, channel: 'x' | 'y') {
 
       const layoutHeader = layoutHeaders[headerChannel];
       for (const axisComponent of child.component.axes[channel]) {
+        if (axisComponent.get('scale') !== model.scaleName(channel)) {
+          // Independent scales of a layer are only defined inside the facet cells, so their axes have to stay there.
+          continue;
+        }
+
         const headerType = getHeaderType(axisComponent.get('orient'));
         layoutHeader[headerType] ??= [makeHeaderComponent(model, headerChannel, false)];
 
