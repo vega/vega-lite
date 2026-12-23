@@ -1,3 +1,5 @@
+import {parse as parseVega, View} from 'vega';
+import {compile} from '../../../src/compile/compile.js';
 import {StackNode} from '../../../src/compile/data/stack.js';
 import {UnitModel} from '../../../src/compile/unit.js';
 import {Transform} from '../../../src/transform.js';
@@ -13,7 +15,61 @@ function assemble(model: UnitModel) {
 }
 
 describe('compile/data/stack', () => {
+  it('keeps colored arcs in one theta stack when radii repeat (#9680)', async () => {
+    const {spec} = compile({
+      data: {
+        values: [
+          // Put B first to distinguish color ordering from input order.
+          {category: 'B', value: 20, radius_value: 500},
+          {category: 'A', value: 40, radius_value: 400},
+          {category: 'C', value: 30, radius_value: 400},
+          {category: 'D', value: 10, radius_value: 400},
+        ],
+      },
+      mark: 'arc',
+      encoding: {
+        theta: {field: 'value', type: 'quantitative', stack: true},
+        radius: {field: 'radius_value', type: 'quantitative', scale: {zero: true}},
+        color: {field: 'category', type: 'nominal'},
+      },
+    });
+
+    const view = new View(parseVega(spec), {renderer: 'none'});
+    try {
+      await view.runAsync();
+      const rows = view.data(spec.marks[0].from.data);
+      const intervals = Object.fromEntries(rows.map((row) => [row.category, [row.value_start, row.value_end]]));
+      expect(intervals).toEqual({A: [0, 40], B: [40, 60], C: [60, 90], D: [90, 100]});
+    } finally {
+      view.finalize();
+    }
+  });
+
   describe('StackNode.makeFromEncoding', () => {
+    it('stacks theta across different quantitative radii (#7957)', () => {
+      const model = parseUnitModelWithScale({
+        mark: 'arc',
+        encoding: {
+          theta: {field: 'segment', type: 'quantitative', stack: true},
+          radius: {field: 'value', scale: {type: 'sqrt', zero: true, rangeMin: 20}},
+        },
+      });
+
+      expect(assemble(model)).toMatchObject([{type: 'stack', field: 'segment', groupby: []}]);
+    });
+
+    it('groups stacked radii by the time unit of the same source field', () => {
+      const model = parseUnitModelWithScale({
+        mark: 'arc',
+        encoding: {
+          radius: {field: 'timestamp', type: 'quantitative', stack: true},
+          theta: {field: 'timestamp', type: 'temporal', timeUnit: 'month'},
+        },
+      });
+
+      expect(assemble(model)).toMatchObject([{type: 'stack', field: 'timestamp', groupby: ['month_timestamp']}]);
+    });
+
     it('should produce correct stack component for bar with color', () => {
       const model = parseUnitModelWithScale({
         mark: 'bar',
