@@ -163,7 +163,7 @@ export function parseTransformArray(
   head: DataFlowNode,
   model: Model,
   ancestorParse: AncestorParse,
-  derivedFields?: Set<string>,
+  producers?: DataFlowNode[],
 ): DataFlowNode {
   let lookupCounter = 0;
 
@@ -244,8 +244,8 @@ export function parseTransformArray(
     }
 
     if (transformNode && derivedType !== undefined) {
+      producers?.push(transformNode);
       for (const field of transformNode.producedFields() ?? []) {
-        derivedFields?.add(field);
         ancestorParse.set(field, derivedType, false);
       }
     }
@@ -364,11 +364,9 @@ export function parseData(model: Model): DataComponent {
   head = layerBins ?? head;
 
   if (model.transforms.length > 0) {
-    const derivedFields = layerBins && new Set<string>();
-    head = parseTransformArray(head, model, ancestorParse, derivedFields);
-    if (derivedFields?.size) {
-      head = layerBins.deferDependentBins(head, derivedFields);
-    }
+    const producers: DataFlowNode[] = [];
+    head = parseTransformArray(head, model, ancestorParse, producers);
+    head = layerBins?.deferDependentBins(head, producers) ?? head;
   }
 
   // create parse nodes for fields that need to be parsed (or flattened) implicitly

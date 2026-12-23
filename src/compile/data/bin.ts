@@ -148,20 +148,42 @@ export class BinNode extends DataFlowNode {
     });
   }
 
-  // Keep source bins shared across layer filters, but defer bins that depend on layer transforms.
-  public deferDependentBins(head: DataFlowNode, derivedFields: Set<string>): DataFlowNode {
-    const deferred: Dict<BinComponent> = {};
-    for (const key of keys(this.bins)) {
-      const bin = this.bins[key];
-      if (fieldIntersection(derivedFields, new Set([bin.field]))) {
-        deferred[key] = bin;
-        delete this.bins[key];
+  /**
+   * Move each bin that depends on a layer transform to right after the last transform that produces its field.
+   * Other bins stay in place, so that layers can share them regardless of their filters.
+   *
+   * @returns The new end of the chain that ended in `head`.
+   */
+  public deferDependentBins(head: DataFlowNode, transformNodes: readonly DataFlowNode[]): DataFlowNode {
+    for (const node of [...transformNodes].reverse()) {
+      const deferred: Dict<BinComponent> = {};
+      for (const key of keys(this.bins)) {
+        const bin = this.bins[key];
+        if (fieldIntersection(node.producedFields(), new Set([bin.field]))) {
+          deferred[key] = bin;
+          delete this.bins[key];
+        }
+      }
+      if (isEmpty(deferred)) {
+        continue;
+      }
+
+      // The transforms form a chain, so a node has at most one child here.
+      const [next] = node.children;
+      if (next) {
+        node.removeChild(next);
+      }
+      const binNode = new BinNode(node, deferred);
+      if (next) {
+        next.parent = binNode;
+      } else {
+        head = binNode;
       }
     }
     if (isEmpty(this.bins)) {
       this.remove();
     }
-    return isEmpty(deferred) ? head : new BinNode(head, deferred);
+    return head;
   }
 
   /**

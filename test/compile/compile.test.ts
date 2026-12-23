@@ -866,6 +866,74 @@ it('should bin calculated fields after their formula and keep source bins before
   ]);
 });
 
+it('should bin fields in a layer after a pivot transform', () => {
+  const {spec} = compile({
+    data: {values: [{id: 1, k: 'b', v: 1}]},
+    layer: [
+      {
+        transform: [{pivot: 'k', value: 'v', groupby: ['id']}],
+        mark: 'bar',
+        encoding: {x: {field: 'b', type: 'quantitative', bin: true}, y: {aggregate: 'count'}},
+      },
+    ],
+  });
+
+  const transforms = spec.data.flatMap((d) => d.transform ?? []);
+  expect(transforms.slice(0, 3)).toMatchObject([
+    {type: 'pivot', field: 'k'},
+    {type: 'extent', field: 'b'},
+    {type: 'bin', field: 'b'},
+  ]);
+});
+
+it('should share bins of a calculated field between layers with different filters', () => {
+  const calculate = {calculate: 'datum.a * 2', as: 'b'};
+  const encoding = {x: {field: 'b', type: 'quantitative', bin: true}, y: {aggregate: 'count'}} as const;
+  const {spec} = compile({
+    data: {values: [{a: 1}, {a: 2}, {a: 3}]},
+    layer: [
+      {transform: [calculate], mark: 'bar', encoding},
+      {transform: [calculate, {filter: {field: 'a', gt: 1}}], mark: 'bar', encoding},
+    ],
+  });
+
+  const transforms = spec.data.flatMap((d) => d.transform ?? []);
+  expect(transforms.filter((t) => t.type === 'bin')).toHaveLength(1);
+  expect(transforms.slice(0, 5)).toMatchObject([
+    {type: 'formula', as: 'a'},
+    {type: 'formula', as: 'b'},
+    {type: 'extent', field: 'b'},
+    {type: 'bin', field: 'b'},
+    {type: 'filter'},
+  ]);
+});
+
+it('should bin a field after the last transform that produces it', () => {
+  const {spec} = compile({
+    data: {values: [{a: 1}, {a: 2}]},
+    layer: [
+      {
+        transform: [
+          {calculate: 'datum.a * 2', as: 'b'},
+          {calculate: 'datum.b + 1', as: 'b'},
+          {calculate: 'datum.a', as: 'c'},
+        ],
+        mark: 'bar',
+        encoding: {x: {field: 'b', type: 'quantitative', bin: true}, y: {aggregate: 'count'}},
+      },
+    ],
+  });
+
+  const transforms = spec.data.flatMap((d) => d.transform ?? []);
+  expect(transforms.filter((t) => ['formula', 'extent', 'bin'].includes(t.type))).toMatchObject([
+    {type: 'formula', expr: 'datum.a * 2', as: 'b'},
+    {type: 'formula', expr: 'datum.b + 1', as: 'b'},
+    {type: 'extent', field: 'b'},
+    {type: 'bin', field: 'b'},
+    {type: 'formula', as: 'c'},
+  ]);
+});
+
 describe('compile with binned position and offset channel', () => {
   it(
     'drops xOffset for binned x (bin: true) and compiles without an xOffset scale',
