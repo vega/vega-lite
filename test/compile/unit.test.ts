@@ -156,5 +156,29 @@ describe('UnitModel', () => {
       });
       expect(model.encoding.order).toEqual({field: '_a_sort_index', type: 'quantitative', sort: 'descending'});
     });
+
+    it.each([
+      ['nested with brackets', "a['b']", 'a.b', 'a\\.b'],
+      ['escaped dot', 'a\\.b', 'a.b', 'a\\.b'],
+      ['escaped brackets', 'a\\[b\\]', 'a[b]', 'a\\[b\\]'],
+    ])('should sort stacked bars by the calculated index if the color field is %s', (_, field, column, path) => {
+      const model = parseUnitModel({
+        mark: 'bar',
+        encoding: {
+          y: {field: 'b', type: 'quantitative'},
+          color: {field, scale: {domain: ['y', 'x', 'z']}},
+        },
+      });
+
+      expect(model.transforms[0]).toEqual({
+        as: `_${column}_sort_index`,
+        calculate: `indexof(["y","x","z"], datum['${column}'])`,
+      });
+      expect(model.encoding.order).toEqual({
+        field: `_${path}_sort_index`,
+        type: 'quantitative',
+        sort: 'descending',
+      });
+    });
   });
 });
