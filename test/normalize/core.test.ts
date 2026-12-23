@@ -113,6 +113,19 @@ describe('normalize()', () => {
       });
     }
 
+    it.each([{spacing: 0}, {center: false}])('should keep %j of a facet encoding', (layoutMixins) => {
+      const normalized = normalize({
+        data: {url: 'data/movies.json'},
+        mark: 'point',
+        encoding: {
+          facet: {field: 'MPAA_Rating', type: 'ordinal', ...layoutMixins},
+          x: {field: 'Worldwide_Gross', type: 'quantitative'},
+        },
+      });
+
+      expect(normalized).toMatchObject({facet: {field: 'MPAA_Rating', type: 'ordinal'}, ...layoutMixins});
+    });
+
     for (const channel of [ROW, COLUMN]) {
       it(
         `should drop facet if ${channel} is also specified`,

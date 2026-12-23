@@ -304,10 +304,10 @@ export class CoreNormalizer extends SpecMapper<NormalizerParams, FacetedUnitSpec
       return {
         facetMapping: replaceRepeaterInFacet(facetMapping, params.repeater),
         layout: {
-          ...(align ? {align} : {}),
-          ...(center ? {center} : {}),
-          ...(spacing ? {spacing} : {}),
-          ...(columns ? {columns} : {}),
+          ...(align !== undefined ? {align} : {}),
+          ...(center !== undefined ? {center} : {}),
+          ...(spacing !== undefined ? {spacing} : {}),
+          ...(columns !== undefined ? {columns} : {}),
         },
       };
     }
