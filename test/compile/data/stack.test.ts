@@ -14,6 +14,18 @@ function assemble(model: UnitModel) {
 
 describe('compile/data/stack', () => {
   describe('StackNode.makeFromEncoding', () => {
+    it('stacks theta across different quantitative radii (#7957)', () => {
+      const model = parseUnitModelWithScale({
+        mark: 'arc',
+        encoding: {
+          theta: {field: 'segment', type: 'quantitative', stack: true},
+          radius: {field: 'value', scale: {type: 'sqrt', zero: true, rangeMin: 20}},
+        },
+      });
+
+      expect(assemble(model)).toMatchObject([{type: 'stack', field: 'segment', groupby: []}]);
+    });
+
     it('should produce correct stack component for bar with color', () => {
       const model = parseUnitModelWithScale({
         mark: 'bar',

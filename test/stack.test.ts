@@ -477,6 +477,37 @@ describe('stack', () => {
       expect(_stack.stackBy[0].channel).toBe('color');
     });
 
+    it('stacks radius across quantitative angles without grouping by Cartesian offsets', () => {
+      const result = stack('arc', {
+        radius: {field: 'value', type: 'quantitative', stack: true},
+        theta: {field: 'angle', type: 'quantitative'},
+        yOffset: {field: 'row', type: 'nominal'},
+      });
+
+      expect(result.fieldChannel).toBe('radius');
+      expect(result.groupbyChannels).toEqual([]);
+      expect(result.groupbyFields.size).toBe(0);
+    });
+
+    it('groups stacked radii by discrete angles', () => {
+      const result = stack('arc', {
+        radius: {field: 'value', type: 'quantitative', stack: true},
+        theta: {field: 'category', type: 'nominal'},
+      });
+
+      expect(result.groupbyChannels).toEqual(['theta']);
+      expect(result.groupbyFields).toEqual(new Set(['category']));
+    });
+
+    it('groups by a binned radius even when theta uses the same source field', () => {
+      const result = stack('arc', {
+        theta: {field: 'value', type: 'quantitative', stack: true},
+        radius: {field: 'value', type: 'quantitative', bin: true},
+      });
+
+      expect(result.groupbyChannels).toEqual(['radius']);
+    });
+
     it('should be correct for radial chart', () => {
       const spec: TopLevel<NormalizedUnitSpec> = {
         data: {url: 'data/barley.json'},
