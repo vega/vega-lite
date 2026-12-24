@@ -1,3 +1,4 @@
+import {parse, type SignalRef, View} from 'vega';
 import {
   assembleHeaderGroups,
   assembleHeaderProperties,
@@ -298,7 +299,25 @@ describe('compile/header/index', () => {
         {headerColumn: {format: 'd'}, header: {format: 'd'}},
       );
 
-      expect(title.text).toEqual({signal: 'format(parent["foo"], "d")[0]'});
+      expect(title.text).toEqual({signal: '(format(parent["foo"], "d"))[0]'});
+    });
+
+    it.each([
+      ["'Group ' + datum.label", {}, 'Group pear'],
+      ['datum.label[0]', {}, 'p'],
+      ["datum.label == 'pear' ? 'P' : datum.label", {}, 'P'],
+      ["'Age ' + datum.label", {bin: {maxbins: 10}}, 'Age 10 – 20'],
+    ] as const)('evaluates labelExpr = %s for a field with %j', (labelExpr, fieldProps, label) => {
+      const {text} = assembleLabelTitle({field: 'foo', type: 'nominal', ...fieldProps, header: {labelExpr}}, 'facet', {
+        header: {},
+        headerFacet: {},
+      });
+      const signals = [
+        {name: 'parent', value: {foo: 'pear', bin_maxbins_10_foo: 10, bin_maxbins_10_foo_end: 20}},
+        {name: 'text', update: (text as SignalRef).signal},
+      ];
+
+      expect(new View(parse({signals})).run().signal('text')).toBe(label);
     });
 
     it('correctly applies custom format type', () => {
