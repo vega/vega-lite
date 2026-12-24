@@ -29,6 +29,17 @@ export function getHeaderProperty<P extends keyof Header<SignalRef>>(
   return getFirstDefined((header || {})[prop], headerSpecificConfig[prop], config.header[prop]);
 }
 
+/**
+ * Whether a header shows labels. `header: null` removes the labels too.
+ */
+export function hasHeaderLabels(
+  header: Header<SignalRef> | null,
+  config: Config<SignalRef>,
+  channel: FacetChannel,
+): boolean {
+  return header !== null && (getHeaderProperty('labels', header, config, channel) ?? true);
+}
+
 export function getHeaderProperties(
   properties: (keyof Header<SignalRef>)[],
   header: Header<SignalRef>,

@@ -183,6 +183,22 @@ describe('FacetModel', () => {
 
       expect(columnHeader.title.text.signal).toBeTruthy();
     });
+
+    it.each([
+      ['row', {}, {headerRow: {labels: false}}, false],
+      ['column', {}, {headerColumn: {labels: false}}, false],
+      ['row', {}, {headerColumn: {labels: false}}, true],
+      ['row', {labels: true}, {headerRow: {labels: false}}, true],
+    ] as const)('for %s with header = %j and config = %j, labels should be %s', (channel, header, config, labels) => {
+      const model = parseFacetModelWithScale({
+        facet: {[channel]: {field: 'a', type: 'ordinal', header}},
+        spec: {mark: 'point', encoding: {}},
+        config,
+      });
+      model.parseAxesAndHeaders();
+
+      expect(model.component.layoutHeaders[channel].header[0].labels).toBe(labels);
+    });
   });
 
   describe('parseScale', () => {
@@ -475,6 +491,24 @@ describe('FacetModel', () => {
       const marks = model.assembleMarks();
 
       expect(marks[0].title).toEqual(assembleLabelTitle(facet.row, 'row', model.config));
+    });
+
+    it.each([
+      ['facet', {labels: false}, {}],
+      ['facet', null, {}],
+      ['facet', {}, {header: {labels: false}}],
+      ['facet', {}, {headerFacet: {labels: false}}],
+      ['row', {labels: false, labelOrient: 'top'}, {}],
+    ] as const)('should not add label title for %s with header = %j and config = %j', (channel, header, config) => {
+      const fieldDef: FacetFieldDef<string, SignalRef> = {field: 'a', type: 'ordinal', header};
+      const model = parseFacetModelWithScale({
+        facet: channel === 'facet' ? fieldDef : {[channel]: fieldDef},
+        spec: {mark: 'point', encoding: {}},
+        config,
+      });
+      model.parse();
+
+      expect(model.assembleMarks()[0].title).toBeUndefined();
     });
 
     it('should add cross and sort if we facet by multiple dimensions', () => {
