@@ -1,6 +1,7 @@
+import {compile} from '../../../src/compile/compile.js';
 import {StackNode} from '../../../src/compile/data/stack.js';
 import {UnitModel} from '../../../src/compile/unit.js';
-import {Transform} from '../../../src/transform.js';
+import {DensityTransform, Transform} from '../../../src/transform.js';
 import {parseUnitModelWithScale} from '../../util.js';
 import {PlaceholderDataFlowNode} from './util.js';
 
@@ -13,6 +14,41 @@ function assemble(model: UnitModel) {
 }
 
 describe('compile/data/stack', () => {
+  describe('stacked faceted densities', () => {
+    function compileDensity(options: Partial<DensityTransform>) {
+      return compile({
+        data: {values: [{v: 1, series: 'a', facet: 'top'}]},
+        transform: [{density: 'v', groupby: ['facet', 'series'], as: ['x', 'y'], ...options}],
+        facet: {row: {field: 'facet', type: 'nominal'}},
+        spec: {
+          mark: 'area',
+          encoding: {
+            x: {field: 'x', type: 'quantitative'},
+            y: {field: 'y', type: 'quantitative', stack: 'zero'},
+            color: {field: 'series', type: 'nominal'},
+          },
+        },
+      }).spec;
+    }
+
+    it.each<Partial<DensityTransform>>([{}, {clip: true, extent: [0, 10]}])(
+      'stacks shared clipped samples without restoring the tails (%j)',
+      (options) => {
+        const output = JSON.stringify(compileDensity(options));
+        expect(output).toContain('"clip":true');
+        expect(output).toContain('"type":"stack"');
+        expect(output).not.toContain('"type":"impute"');
+      },
+    );
+
+    it('keeps stack imputation for independent or unclipped density samples', () => {
+      expect(JSON.stringify(compileDensity({clip: true, resolve: 'independent'}))).toContain('"type":"impute"');
+      expect(JSON.stringify(compileDensity({clip: false}))).toContain('"type":"impute"');
+      expect(JSON.stringify(compileDensity({extent: [0, 10]}))).toContain('"type":"impute"');
+      expect(JSON.stringify(compileDensity({cumulative: true}))).toContain('"type":"impute"');
+    });
+  });
+
   describe('StackNode.makeFromEncoding', () => {
     it('should produce correct stack component for bar with color', () => {
       const model = parseUnitModelWithScale({
