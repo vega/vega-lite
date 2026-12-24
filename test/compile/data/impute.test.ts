@@ -1,5 +1,6 @@
+import {parse, View} from 'vega';
 import {ImputeNode} from '../../../src/compile/data/impute.js';
-import {Transform} from '../../../src/transform.js';
+import {ImputeTransform, Transform} from '../../../src/transform.js';
 import {parseUnitModelWithScale} from '../../util.js';
 import {PlaceholderDataFlowNode} from './util.js';
 
@@ -191,7 +192,8 @@ describe('compile/data/impute', () => {
           ops: ['max'],
           fields: ['y'],
           frame: [-2, 2],
-          ignorePeers: false,
+          sort: {field: 'x'},
+          ignorePeers: true,
           groupby: ['a', 'b'],
         },
         {
@@ -200,6 +202,27 @@ describe('compile/data/impute', () => {
           as: 'y',
         },
       ]);
+    });
+
+    it.each<{frame: ImputeTransform['frame']; expected: number}>([
+      {frame: [-1, 1], expected: 2},
+      {frame: [null, 0], expected: 1},
+      {frame: [0, null], expected: 3},
+    ])('should use neighboring keys for frame $frame', async ({frame, expected}) => {
+      const impute = new ImputeNode(null, {impute: 'v', key: 't', keyvals: [1], method: 'mean', frame: frame});
+      const data = {
+        name: 'table',
+        values: [
+          {t: 2, v: 3},
+          {t: 0, v: 1},
+        ],
+        transform: impute.assemble(),
+      };
+
+      const view = new View(parse({data: [data]}), {renderer: 'none'});
+      await view.runAsync();
+      expect(view.data('table')).toContainEqual(expect.objectContaining({t: 1, v: expected}));
+      view.finalize();
     });
 
     it('should generate the correct hash', () => {
@@ -357,7 +380,8 @@ describe('compile/data/impute', () => {
           ops: ['mean'],
           fields: ['variety'],
           frame: [-2, 2],
-          ignorePeers: false,
+          sort: {field: 'yield'},
+          ignorePeers: true,
           groupby: ['site'],
         },
         {
