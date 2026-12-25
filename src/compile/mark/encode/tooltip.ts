@@ -9,6 +9,7 @@ import {
   hasConditionalFieldDef,
   isCount,
   isFieldDef,
+  isScaleFieldDef,
   isTypedFieldDef,
   SecondaryFieldDef,
   TypedFieldDef,
@@ -19,17 +20,19 @@ import {Encoding, forEach} from '../../../encoding.js';
 import * as log from '../../../log/index.js';
 import {
   fieldFilterExpression,
+  fieldValidPredicate,
   isFieldPredicate,
   isFieldValidPredicate,
   TooltipFieldFilter,
   TooltipFieldPredicate,
 } from '../../../predicate.js';
+import {ScaleType} from '../../../scale.js';
 import {StackProperties} from '../../../stack.js';
-import {normalizeTimeUnit} from '../../../timeunit.js';
+import {formatExpression, getSmallestTimeUnitPart, normalizeTimeUnit} from '../../../timeunit.js';
 import {isDiscrete} from '../../../type.js';
 import {hasProperty, logicalExpr} from '../../../util.js';
 import {isSignalRef, VgValueRef} from '../../../vega.schema.js';
-import {getMarkPropOrConfig} from '../../common.js';
+import {BIN_RANGE_DELIMITER, getMarkPropOrConfig} from '../../common.js';
 import {binFormatExpression, formatSignalRef} from '../../format.js';
 import {UnitModel} from '../../unit.js';
 import {wrapCondition} from './conditional.js';
@@ -45,7 +48,7 @@ export function tooltip(model: UnitModel, opt: {reactiveGeom?: boolean} = {}) {
     const datum = opt.reactiveGeom ? 'datum.datum' : 'datum';
     const mainRefFn = (cDef: Encoding<string>['tooltip']) => {
       // use valueRef based on channelDef first
-      const tooltipRefFromChannelDef = addLineBreaksToTooltip(cDef, config, datum);
+      const tooltipRefFromChannelDef = tooltipValueRef(cDef, config, datum);
       if (tooltipRefFromChannelDef) {
         return tooltipRefFromChannelDef;
       }
@@ -155,7 +158,7 @@ export function tooltipDataTuples(
       }).signal;
     }
 
-    value ??= addLineBreaksToTooltip(fieldDef, formatConfig, expr).signal;
+    value ??= tooltipValueRef(fieldDef, formatConfig, expr).signal;
 
     tuples.push({channel, key, value, test});
   }
@@ -259,14 +262,26 @@ export function tooltipRefForEncoding(
   return {signal: `{${keyValues.join(', ')}}`};
 }
 
-/**
- * Transforms a tooltip value that is an array to a string with line breaks
- */
-function addLineBreaksToTooltip(
+function tooltipValueRef(
   channelDef: Encoding<string>['text' | 'tooltip'],
   config: Config,
   expr: 'datum' | 'datum.datum' = 'datum',
 ): VgValueRef {
+  if (isFieldDef(channelDef) && channelDef.timeUnit) {
+    const {unit, step, utc, binned} = normalizeTimeUnit(channelDef.timeUnit);
+    const {format, formatType} = getFormatMixins(channelDef);
+    if (unit && step > 1 && !binned && !format && !formatType) {
+      // Aggregation can drop the exclusive end field. Offset from the start to the last included unit.
+      const start = vgField(channelDef, {expr});
+      const last = `${utc ? 'utc' : 'time'}Offset('${getSmallestTimeUnitPart(unit)}', ${start}, ${step - 1})`;
+      const useUTC = utc || (isScaleFieldDef(channelDef) && channelDef.scale?.type === ScaleType.UTC);
+      const label = (field: string) => formatExpression(unit, field, useUTC);
+      return {
+        signal: `${fieldValidPredicate(start, false)} ? "null" : ${label(start)} + "${BIN_RANGE_DELIMITER}" + ${label(last)}`,
+      };
+    }
+  }
+
   if (
     isFieldDef(channelDef) &&
     isDiscrete(channelDef.type) &&
