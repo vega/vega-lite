@@ -41,6 +41,19 @@ describe('Mark: Text', () => {
     expect(props.theta).toEqual({signal: 'scale("theta", 0.5 * datum["value_start"] + 0.5 * datum["value_end"])'});
   });
 
+  it('should center text in separate angular bands for ordinal theta', () => {
+    const model = parseUnitModelWithScaleAndLayoutSize({
+      data: {values: ['N', 'E', 'S', 'W'].map((quadrant) => ({quadrant}))},
+      mark: {type: 'text', radius: 50},
+      encoding: {
+        theta: {field: 'quadrant', type: 'ordinal', sort: null},
+        text: {field: 'quadrant', type: 'ordinal'},
+      },
+    });
+
+    expect(text.encodeEntry(model).theta).toEqual({scale: 'theta', field: 'quadrant', band: 0.5});
+  });
+
   describe('with stacked y', () => {
     // This is a simplified example for stacked text.
     // In reality this will be used as stacked's overlayed marker
