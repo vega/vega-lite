@@ -58,7 +58,7 @@ In addition to the `header` property of a row- or column-field definition, users
 }
 ```
 
-To customize header, a `header` definiton in row- or column-[field definitions](facet.html#mapping) can contain the following groups of properties:
+To customize a header, a `header` definition in row- or column-[field definitions](facet.html#mapping) can contain the following groups of properties:
 
 {:#general}
 
