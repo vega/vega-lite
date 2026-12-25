@@ -93,6 +93,9 @@ function defaultType(
         }
       } else if (mark.type === 'arc' && channel in POLAR_POSITION_SCALE_CHANNEL_INDEX) {
         return 'band';
+      } else if (mark.type === 'text' && channel === 'theta') {
+        // A point scale places the first and last labels at the same angle on a full circle.
+        return 'band';
       }
 
       const dimensionSize = mark[getSizeChannel(channel)];
