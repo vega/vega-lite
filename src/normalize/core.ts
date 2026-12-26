@@ -1,7 +1,14 @@
 import type {SignalRef} from 'vega';
 import {isArray} from 'vega-util';
-import {COLUMN, FACET, ROW} from '../channel.js';
-import {Field, FieldName, hasConditionalFieldOrDatumDef, isFieldOrDatumDef, isValueDef} from '../channeldef.js';
+import {COLUMN, FACET, ORDER, ROW} from '../channel.js';
+import {
+  Field,
+  FieldName,
+  hasConditionalFieldOrDatumDef,
+  isFieldOrDatumDef,
+  isOrderOnlyDef,
+  isValueDef,
+} from '../channeldef.js';
 import {SharedCompositeEncoding} from '../compositemark/index.js';
 import {boxPlotNormalizer} from '../compositemark/boxplot.js';
 import {errorBandNormalizer} from '../compositemark/errorband.js';
@@ -374,7 +381,8 @@ function mergeEncoding({
         isValueDef(parentChannelDef) ||
         isSignalRef(parentChannelDef) ||
         isFieldOrDatumDef(parentChannelDef) ||
-        isArray(parentChannelDef)
+        isArray(parentChannelDef) ||
+        (channel === ORDER && isOrderOnlyDef(parentEncoding.order))
       ) {
         merged[channel] = parentChannelDef;
       }
