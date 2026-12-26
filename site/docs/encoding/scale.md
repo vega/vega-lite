@@ -185,6 +185,18 @@ The `scheme` property can also be a **scheme parameter object**, which contain t
 
 {% include table.html props="name,extent,count" source="SchemeParams" %}
 
+For example, to divide the values of `b` into three equally sized intervals and assign each a shade of purple, set `encoding.color` to the following:
+
+```json
+{
+  "field": "b",
+  "type": "quantitative",
+  "scale": {"type": "quantize", "scheme": {"name": "purples", "count": 3}}
+}
+```
+
+Use `"quantile"` instead of `"quantize"` to group values by quantile.
+
 #### 2. Setting the `range` property to an array of valid CSS color strings.
 
 <div class="vl-example" data-name="point_color_custom"></div>
@@ -387,7 +399,7 @@ The bin specification object for the scale `bins` properties support the followi
 
 Quantile scales (`"quantile"`) map a sample of input domain values to a discrete range based on computed [quantile](https://en.wikipedia.org/wiki/Quantile) boundaries. The domain is considered continuous and thus the scale will accept any reasonable input value; however, the domain is specified as a discrete set of sample values. The number of values in (i.e., the cardinality of) the output range determines the number of quantiles that will be computed from the domain. To compute the quantiles, the domain is sorted, and treated as a population of discrete values. The resulting quantile boundaries segment the domain into groups with roughly equals numbers of sample points per group. If the `range` is not specified, the domain will be segmented into 4 quantiles (quartiles) by default.
 
-Quantile scales are particularly useful for creating color or size encodings with a fixed number of output values. Using a discrete set of encoding levels (typically between 5-9 colors or sizes) sometimes supports more accurate perceptual comparison than a continuous range. For related functionality see [quantize scales](scale.html#quantize), which partition the domain into uniform domain extents, rather than groups with equal element counts. Quantile scales have the benefit of evenly distributing data points to encoded values. In contrast, quantize scales uniformly segment the input domain and provide no guarantee on how data points will be distributed among the output visual values.
+Quantile scales are particularly useful for creating color or size encodings with a fixed number of output values. For color encodings, set the [scheme parameter object](#scheme-params)'s `count` to control the number of discrete colors. Using a discrete set of encoding levels (typically between 5-9 colors or sizes) sometimes supports more accurate perceptual comparison than a continuous range. For related functionality see [quantize scales](scale.html#quantize), which partition the domain into uniform domain extents, rather than groups with equal element counts. Quantile scales have the benefit of evenly distributing data points to encoded values. In contrast, quantize scales uniformly segment the input domain and provide no guarantee on how data points will be distributed among the output visual values.
 
 <span class="vl-example" data-name="circle_scale_quantile"></span>
 
@@ -397,7 +409,7 @@ Quantile scales are particularly useful for creating color or size encodings wit
 
 Quantize scales (`"quantize"`) are similar to [linear scales](scale.html#linear), except they use a discrete rather than continuous range. The `quantize` scale maps continuous value to a discrete range by dividing the domain into uniform segments based on the number of values in (i.e., the cardinality of) the output range. Each range value _y_ can be expressed as a quantized linear function of the domain value _x_: _y = m round(x) + b_. If the `range` property is not specified, the domain will be divided into 4 uniform segments by default.
 
-Quantize scales are particularly useful for creating color or size encodings with a fixed number of output values. Using a discrete set of encoding levels (typically between 5-9 colors or sizes) sometimes supports more accurate perceptual comparison than a continuous range. For related functionality see [quantile scales](scale.html#quantile), which partition the domain into groups with equal element counts, rather than uniform domain extents.
+Quantize scales are particularly useful for creating color or size encodings with a fixed number of output values. For color encodings, set the [scheme parameter object](#scheme-params)'s `count` to control the number of discrete colors. Using a discrete set of encoding levels (typically between 5-9 colors or sizes) sometimes supports more accurate perceptual comparison than a continuous range. For related functionality see [quantile scales](scale.html#quantile), which partition the domain into groups with equal element counts, rather than uniform domain extents.
 
 {% include table.html props="nice,zero" source="Scale" %}
 
