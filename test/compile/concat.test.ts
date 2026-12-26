@@ -4,6 +4,32 @@ import {parseConcatModel} from '../util.js';
 
 describe('ConcatModel', () => {
   describe('concat', () => {
+    it('initializes a shared interval selection from a later view', () => {
+      const model = parseConcatModel({
+        hconcat: [
+          {
+            mark: 'point',
+            encoding: {x: {field: 'a', type: 'quantitative'}},
+            params: [{name: 'brush', select: {type: 'interval', encodings: ['x']}}],
+          },
+          {
+            mark: 'point',
+            encoding: {x: {field: 'b', type: 'quantitative'}},
+            params: [{name: 'brush', select: {type: 'interval', encodings: ['x']}, value: {x: [10, 20]}}],
+          },
+        ],
+      });
+      model.parseScale();
+      model.parseSelections();
+
+      expect(model.assembleSelectionData([])).toEqual([
+        {
+          name: 'brush_store',
+          values: [{unit: 'concat_1', fields: [{field: 'b', channel: 'x', type: 'R'}], values: [[10, 20]]}],
+        },
+      ]);
+    });
+
     it('should correctly apply columns config', () => {
       const model = parseConcatModel({
         concat: [
