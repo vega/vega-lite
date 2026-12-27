@@ -4,9 +4,11 @@ import {
   TimeUnitNode,
 } from '../../../src/compile/data/timeunit.js';
 import {ModelWithField} from '../../../src/compile/model.js';
+import * as timeUnits from '../../../src/timeunit.js';
 import {TimeUnitTransform} from '../../../src/transform.js';
 import {parseUnitModel} from '../../util.js';
 import {PlaceholderDataFlowNode} from './util.js';
+import {vi} from 'vitest';
 
 function assembleFromEncoding(model: ModelWithField) {
   return TimeUnitNode.makeFromEncoding(null, model)?.assemble();
@@ -329,6 +331,63 @@ describe('compile/data/timeunit', () => {
         'TimeUnit {"{\\"as\\":\\"utcmonth_step_10_a\\",\\"field\\":\\"a\\",\\"timeUnit\\":{\\"step\\":10,\\"unit\\":\\"month\\",\\"utc\\":true}}":{"as":"utcmonth_step_10_a","field":"a","timeUnit":{"step":10,"unit":"month","utc":true}}}',
       );
     });
+  });
+
+  describe('normalized time units', () => {
+    function barModel(timeUnit: timeUnits.TimeUnit | timeUnits.BinnedTimeUnit) {
+      return parseUnitModel({
+        data: {values: []},
+        mark: 'bar',
+        encoding: {x: {field: 'a', type: 'temporal', timeUnit}},
+      });
+    }
+
+    it('should reuse normalized parameters when creating and assembling nodes', () => {
+      const encoded = TimeUnitNode.makeFromEncoding(null, barModel('month'));
+      const model = barModel('binnedyearmonth');
+      const normalize = vi.spyOn(timeUnits, 'normalizeTimeUnit');
+      try {
+        const transform = TimeUnitNode.makeFromTransform(null, {field: 'a', as: 'month_a', timeUnit: 'month'});
+        expect(normalize).toHaveBeenCalledTimes(1);
+        normalize.mockClear();
+
+        const binned = TimeUnitNode.makeFromEncoding(null, model);
+        for (const node of [transform, encoded, binned]) {
+          const expected = node.assemble();
+          expect(node.assemble()).toEqual(expected);
+          expect(node.clone().assemble()).toEqual(expected);
+        }
+        expect(normalize).not.toHaveBeenCalled();
+      } finally {
+        normalize.mockRestore();
+      }
+    });
+
+    it.each(['binnedyearmonth', 'binnedutcyearmonth'] as const)('should snapshot %s parameters', (unit) => {
+      const model = barModel(unit);
+      const node = TimeUnitNode.makeFromEncoding(null, model);
+      const expected = node.assemble();
+      const hash = node.hash();
+
+      const params = model.fieldDef('x').timeUnit as timeUnits.TimeUnitParams;
+      params.step = 2;
+
+      expect(node.assemble()).toEqual(expected);
+      expect(node.clone().assemble()).toEqual(expected);
+      expect(node.hash()).toBe(hash);
+    });
+  });
+
+  it('should preserve raw UTC units on directly constructed nodes', () => {
+    const timeUnit = {unit: 'utcyear', step: 2} as const;
+    const node = new TimeUnitNode(null, {year: {field: 'date', as: 'year', timeUnit}});
+    const expected = [
+      {type: 'timeunit', field: 'date', units: ['year'], timezone: 'utc', step: 2, as: ['year', 'year_end']},
+    ];
+
+    expect(node.assemble()).toEqual(expected);
+    expect(node.clone().assemble()).toEqual(expected);
+    expect(timeUnit).toEqual({unit: 'utcyear', step: 2});
   });
 
   describe('clone', () => {

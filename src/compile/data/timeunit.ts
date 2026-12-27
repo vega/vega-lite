@@ -2,11 +2,14 @@ import {TimeUnitTransform as VgTimeUnitTransform} from 'vega';
 import {FormulaTransform as VgFormulaTransform} from 'vega';
 import {FieldName, getBandPosition, vgField} from '../../channeldef.js';
 import {
+  BinnedTimeUnit,
+  TimeUnit,
   TimeUnitParams,
   getDateTimePartAndStep,
   getSmallestTimeUnitPart,
   getTimeUnitParts,
   isBinnedTimeUnit,
+  isUTCTimeUnit,
   normalizeTimeUnit,
 } from '../../timeunit.js';
 import {TimeUnitTransform} from '../../transform.js';
@@ -37,6 +40,15 @@ export interface BinnedTimeUnitOffset {
 
 function isTimeUnitTransformComponent(timeUnitComponent: TimeUnitComponent): timeUnitComponent is TimeUnitTransform {
   return (timeUnitComponent as TimeUnitTransform).as !== undefined;
+}
+
+// Field definitions are normalized during parsing, but nodes can also be constructed
+// directly with a string or a UTC-prefixed unit. Reuse parsed parameters as-is.
+function timeUnitParams(timeUnit: TimeUnit | BinnedTimeUnit | TimeUnitParams): TimeUnitParams {
+  if (typeof timeUnit === 'string' || (timeUnit.unit && isUTCTimeUnit(timeUnit.unit))) {
+    return normalizeTimeUnit(timeUnit);
+  }
+  return timeUnit;
 }
 
 function offsetAs(field: FieldName) {
@@ -70,7 +82,7 @@ export class TimeUnitNode extends DataFlowNode {
             const bandPosition = getBandPosition({fieldDef, markDef, config});
             if (isRectBasedMark(mark) || !!bandPosition) {
               component = {
-                timeUnit: normalizeTimeUnit(timeUnit),
+                timeUnit: {...timeUnitParams(timeUnit)},
                 field,
               };
             }
@@ -182,7 +194,7 @@ export class TimeUnitNode extends DataFlowNode {
 
     for (const f of vals(this.timeUnits)) {
       const {rectBandPosition} = f;
-      const normalizedTimeUnit = normalizeTimeUnit(f.timeUnit);
+      const normalizedTimeUnit = timeUnitParams(f.timeUnit);
 
       if (isTimeUnitTransformComponent(f)) {
         const {field, as} = f;
