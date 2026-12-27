@@ -76,6 +76,18 @@ describe('compile/data/filter', () => {
   });
 
   describe('assemble()', () => {
+    it('matches every row for an empty conjunction', () => {
+      expect(new FilterNode(null, null, {and: []}).assemble().expr).toBe('true');
+    });
+
+    it('matches no rows for an empty disjunction', () => {
+      expect(new FilterNode(null, null, {or: []}).assemble().expr).toBe('false');
+    });
+
+    it('can negate an empty disjunction', () => {
+      expect(new FilterNode(null, null, {not: {or: []}}).assemble().expr).toBe('!(false)');
+    });
+
     it('converts expr in predicates correctly', () => {
       const node = new FilterNode(null, null, {field: 'foo', equal: {expr: 'bar'}});
       expect(node.assemble().expr).toBe('datum["foo"]===bar');
