@@ -35,3 +35,42 @@ describe('Responsive container sizing at runtime', () => {
     view.finalize();
   });
 });
+
+describe('Shared step sizes in concatenated charts', () => {
+  it('keeps the bars and axes inside the SVG when fitting a step-based width', async () => {
+    const child = {
+      mark: 'bar',
+      encoding: {
+        x: {field: 'a', type: 'ordinal', axis: {labelAngle: 0}},
+        y: {field: 'b', type: 'quantitative'},
+      },
+    } as const;
+    const spec: TopLevelSpec = {
+      data: {
+        values: [
+          {a: 'A', b: 28},
+          {a: 'B', b: 55},
+          {a: 'C', b: 43},
+        ],
+      },
+      vconcat: [child, child],
+      resolve: {scale: {x: 'shared'}},
+      autosize: {type: 'fit-x', contains: 'padding'},
+    };
+    const div = document.createElement('div');
+    document.body.appendChild(div);
+    const view = new View(parse(compile(spec).spec), {container: div, renderer: 'svg'});
+    try {
+      await view.runAsync();
+      const svg = div.querySelector('svg');
+      const viewport = svg.getBoundingClientRect();
+      const content = svg.firstElementChild.getBoundingClientRect();
+      expect(content.width).toBeGreaterThan(0);
+      expect(content.left).toBeGreaterThanOrEqual(viewport.left);
+      expect(content.right).toBeLessThanOrEqual(viewport.right);
+    } finally {
+      view.finalize();
+      div.remove();
+    }
+  });
+});

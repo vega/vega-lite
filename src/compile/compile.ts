@@ -1,6 +1,5 @@
 import type {AutoSizeType, LoggerInterface, Spec as VgSpec} from 'vega';
 import {isString} from 'vega-util';
-import {getPositionScaleChannel} from '../channel.js';
 import * as vlFieldDef from '../channeldef.js';
 import {Config, initConfig, stripAndRedirectConfig} from '../config.js';
 import * as log from '../log/index.js';
@@ -158,21 +157,19 @@ function getTopLevelProperties(
   } else if (isString(autosize)) {
     autosize = {type: autosize};
   }
-  if (width && height && isFitType(autosize.type)) {
-    if (width === 'step' && height === 'step') {
+  if (isFitType(autosize.type)) {
+    // A concat can share a step-based width or height without having a
+    // top-level size on the other axis. Check each requested axis separately.
+    const dropX = width === 'step' && autosize.type !== 'fit-y';
+    const dropY = height === 'step' && autosize.type !== 'fit-x';
+    if (dropX && dropY) {
       log.warn(log.message.droppingFit());
       autosize.type = 'pad';
-    } else if (width === 'step' || height === 'step') {
-      // effectively XOR, because else if
-
-      // get step dimension
-      const sizeType = width === 'step' ? 'width' : 'height';
-      // log that we're dropping fit for respective channel
-      log.warn(log.message.droppingFit(getPositionScaleChannel(sizeType)));
-
-      // setting type to inverse fit (so if we dropped fit-x, type is now fit-y)
-      const inverseSizeType = sizeType === 'width' ? 'height' : 'width';
-      autosize.type = getFitType(inverseSizeType);
+    } else if (dropX || dropY) {
+      log.warn(log.message.droppingFit(dropX ? 'x' : 'y'));
+      const otherSize = dropX ? 'height' : 'width';
+      autosize.type =
+        autosize.type === 'fit' && model.component.layoutSize.get(otherSize) != null ? getFitType(otherSize) : 'pad';
     }
   }
 
