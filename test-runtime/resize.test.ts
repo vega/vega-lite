@@ -34,4 +34,40 @@ describe('Responsive container sizing at runtime', () => {
 
     view.finalize();
   });
+
+  it('renders a container-width bar chart when its hidden container becomes visible', async () => {
+    const container = document.createElement('div');
+    container.style.width = '500px';
+    container.style.display = 'none';
+    document.body.appendChild(container);
+
+    const spec: TopLevelSpec = {
+      width: 'container',
+      data: {
+        values: [
+          {category: 'A', amount: 28},
+          {category: 'B', amount: 55},
+        ],
+      },
+      mark: 'bar',
+      encoding: {
+        x: {field: 'category', type: 'nominal'},
+        y: {field: 'amount', type: 'quantitative'},
+      },
+    };
+
+    const view = new View(parse(compile(spec).spec), {container, renderer: 'svg'});
+    try {
+      await view.runAsync();
+      const chart = container.querySelector('svg')!;
+      expect(chart.getAttribute('width')).toBe('0');
+
+      container.style.display = 'block';
+
+      await expect.poll(() => chart.getBoundingClientRect().width).toBe(500);
+    } finally {
+      view.finalize();
+      container.remove();
+    }
+  });
 });
