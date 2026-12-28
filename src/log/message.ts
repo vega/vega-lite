@@ -231,6 +231,9 @@ export function relativeBandSizeNotSupported(sizeChannel: 'width' | 'height') {
   return `Position range does not support relative band size for ${sizeChannel}.`;
 }
 
+export const DATUM_ONLY_LAYER_INHERITS_DATA =
+  'A layer with only datum or value encodings inherits data from its parent, so the same mark may be rendered once per input datum. Set "data": {"values": [{}]} on the layer to render it only once.';
+
 export function emptyFieldDef(fieldDef: unknown, channel: ExtendedChannel) {
   return `Dropping ${stringify(
     fieldDef,

@@ -23,15 +23,12 @@
         {"a": "I", "b": 52}
       ]
     },
+    {"name": "source_1", "values": [{}], "format": {}},
     {
       "name": "data_0",
       "source": "source_0",
-      "transform": [{"type": "extent", "field": "b", "signal": "b_extent"}]
-    },
-    {
-      "name": "data_1",
-      "source": "data_0",
       "transform": [
+        {"type": "extent", "field": "b", "signal": "b_extent"},
         {
           "type": "stack",
           "groupby": ["a"],
@@ -59,7 +56,7 @@
       "name": "layer_0_marks",
       "type": "rect",
       "style": ["bar"],
-      "from": {"data": "data_1"},
+      "from": {"data": "data_0"},
       "encode": {
         "update": {
           "fill": {"value": "#4c78a8"},
@@ -78,7 +75,7 @@
       "name": "layer_1_marks",
       "type": "rule",
       "style": ["rule"],
-      "from": {"data": "data_0"},
+      "from": {"data": "source_1"},
       "encode": {
         "update": {
           "stroke": {"value": "firebrick"},
@@ -92,7 +89,7 @@
       "name": "layer_2_marks",
       "type": "rule",
       "style": ["rule"],
-      "from": {"data": "data_0"},
+      "from": {"data": "source_1"},
       "encode": {
         "update": {
           "stroke": {"value": "#ca8861"},
@@ -107,7 +104,7 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "data_1", "fields": ["b_start", "b_end"]},
+      "domain": {"data": "data_0", "fields": ["b_start", "b_end"]},
       "range": [0, {"signal": "width"}],
       "nice": true,
       "zero": true
@@ -115,7 +112,7 @@
     {
       "name": "y",
       "type": "band",
-      "domain": {"data": "data_1", "field": "a", "sort": true},
+      "domain": {"data": "data_0", "field": "a", "sort": true},
       "range": {"step": {"signal": "y_step"}},
       "paddingInner": 0.1,
       "paddingOuter": 0.05

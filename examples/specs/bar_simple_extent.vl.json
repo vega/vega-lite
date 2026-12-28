@@ -18,12 +18,14 @@
       }
     },
     {
+      "data": {"values": [{}]},
       "mark": {"type": "rule", "stroke": "firebrick"},
       "encoding": {
         "x": {"value": {"expr": "scale('x', b_extent[0])"}}
       }
     },
     {
+      "data": {"values": [{}]},
       "mark": {"type": "rule", "stroke": "#ca8861"},
       "encoding": {
         "x": {"value": {"expr": "scale('x', b_extent[1])"}}
