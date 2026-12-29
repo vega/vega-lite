@@ -1,5 +1,5 @@
 import type {AggregateOp, SignalRef} from 'vega';
-import {isArray} from 'vega-util';
+import {isArray, stringValue} from 'vega-util';
 import {isBinning} from '../../bin.js';
 import {COLUMN, FacetChannel, FACET_CHANNELS, POSITION_SCALE_CHANNELS, ROW} from '../../channel.js';
 import {vgField} from '../../channeldef.js';
@@ -204,48 +204,54 @@ export class FacetNode extends DataFlowNode {
     channel: 'row' | 'column' | 'facet',
     crossedDataName: string,
     childIndependentFieldsWithStep: ChildIndependentFieldsWithStep,
-  ): VgData {
+  ): VgData[] {
     const childChannel = ({row: 'y', column: 'x', facet: undefined} as const)[channel];
+    const distinctField = childChannel && childIndependentFieldsWithStep?.[childChannel];
 
     const fields: string[] = [];
     const ops: AggregateOp[] = [];
     const as: string[] = [];
 
-    if (childChannel && childIndependentFieldsWithStep && childIndependentFieldsWithStep[childChannel]) {
+    if (distinctField) {
       if (crossedDataName) {
         // If there is a crossed data, calculate max
-        fields.push(`distinct_${childIndependentFieldsWithStep[childChannel]}`);
+        fields.push(`distinct_${distinctField}`);
 
         ops.push('max');
       } else {
         // If there is no crossed data, just calculate distinct
-        fields.push(childIndependentFieldsWithStep[childChannel]);
+        fields.push(distinctField);
         ops.push('distinct');
       }
       // Although it is technically a max, just name it distinct so it's easier to refer to it
-      as.push(`distinct_${childIndependentFieldsWithStep[childChannel]}`);
+      as.push(`distinct_${distinctField}`);
     }
 
-    const {sortField, sortIndexField} = this[channel];
-    if (sortField) {
-      const {op = DEFAULT_SORT_OP, field} = sortField;
-      fields.push(field);
-      ops.push(op);
-      as.push(vgField(sortField, {forAs: true}));
-    } else if (sortIndexField) {
-      fields.push(sortIndexField);
-      ops.push('max');
-      as.push(sortIndexField);
+    const {name, fields: groupby, sortField, sortIndexField} = this[channel];
+    const sort: {field: string; op: AggregateOp; as: string} = sortField
+      ? {field: sortField.field, op: sortField.op ?? DEFAULT_SORT_OP, as: vgField(sortField, {forAs: true})}
+      : sortIndexField
+        ? {field: sortIndexField, op: 'max', as: sortIndexField}
+        : null;
+
+    // The crossed data has the cardinality but not the sort field. Aggregating the sort field per cell and then
+    // again per row / column would be wrong for ops like median, so look it up in an aggregate of the original data.
+    const lookupSort = sort && distinctField && crossedDataName;
+
+    if (sort && !lookupSort) {
+      fields.push(sort.field);
+      ops.push(sort.op);
+      as.push(sort.as);
     }
 
-    return {
-      name: this[channel].name,
-      // Use data from the crossed one if it exist
-      source: crossedDataName ?? this.data,
+    const headerData = {
+      name,
+      // Use data from the crossed one if it exist, unless only the original data has what we need
+      source: crossedDataName && (distinctField || !sort) ? crossedDataName : this.data,
       transform: [
         {
-          type: 'aggregate',
-          groupby: this[channel].fields,
+          type: 'aggregate' as const,
+          groupby,
           ...(fields.length
             ? {
                 fields,
@@ -256,6 +262,37 @@ export class FacetNode extends DataFlowNode {
         },
       ],
     };
+
+    if (!lookupSort) {
+      return [headerData];
+    }
+
+    const sortDataName = this.model.getName(`${channel}_domain_sort`);
+    const sortData = `data(${stringValue(sortDataName)})`;
+    const keyField = facetLookupKeyFieldName(this.model, channel);
+    const keyExpr = facetLookupKeyExpr(this.model.facet[channel], 'datum');
+
+    return [
+      {
+        name: sortDataName,
+        source: this.data,
+        transform: [
+          {type: 'aggregate', groupby, fields: [sort.field], ops: [sort.op], as: [sort.as]},
+          {type: 'formula', expr: keyExpr, as: keyField},
+        ],
+      },
+      {
+        ...headerData,
+        transform: [
+          ...headerData.transform,
+          {
+            type: 'formula',
+            expr: `${sortData}[indexof(pluck(${sortData}, ${stringValue(keyField)}), ${keyExpr})][${stringValue(sort.as)}]`,
+            as: sort.as,
+          },
+        ],
+      },
+    ];
   }
 
   private assembleFacetHeaderData(childIndependentFieldsWithStep: ChildIndependentFieldsWithStep) {
@@ -303,7 +340,7 @@ export class FacetNode extends DataFlowNode {
     const {row, column} = hasSharedAxis;
 
     if (row || column) {
-      data.unshift(this.assembleRowColumnHeaderData('facet', null, childIndependentFieldsWithStep));
+      data.unshift(...this.assembleRowColumnHeaderData('facet', null, childIndependentFieldsWithStep));
     }
 
     return data;
@@ -368,7 +405,7 @@ export class FacetNode extends DataFlowNode {
 
     for (const channel of [COLUMN, ROW]) {
       if (this[channel]) {
-        data.push(this.assembleRowColumnHeaderData(channel, crossedDataName, childIndependentFieldsWithStep));
+        data.push(...this.assembleRowColumnHeaderData(channel, crossedDataName, childIndependentFieldsWithStep));
       }
     }
 
