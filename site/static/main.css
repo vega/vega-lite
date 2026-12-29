@@ -696,6 +696,10 @@ footer .edit-page {
 }
 
 /* Code Examples */
+.example-view {
+  overflow-x: auto;
+}
+
 .example {
   display: flex;
   align-items: stretch;
