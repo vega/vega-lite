@@ -13,6 +13,26 @@ import {
 describe('Mark', () => {
   describe('parseMarkGroup', () => {
     // PATH
+    it('uses both x stack endpoints for an area with a quantitative y dimension', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: 'area',
+        encoding: {
+          x: {field: 'share', type: 'quantitative', aggregate: 'sum'},
+          y: {field: 'depth', type: 'quantitative'},
+          color: {field: 'type', type: 'nominal'},
+        },
+      });
+      const area = parseMarkGroups(model)[0].marks[0];
+      expect(area.encode.update).toMatchObject({
+        orient: {value: 'horizontal'},
+        x: {field: 'sum_share_end'},
+        x2: {field: 'sum_share_start'},
+        y: {field: 'depth'},
+      });
+      expect(area.encode.update.y2).toBeUndefined();
+      expect(area.sort).toEqual({field: 'y'});
+    });
+
     describe('Multi-series Line', () => {
       const model = parseUnitModelWithScaleAndLayoutSize({
         mark: {type: 'line', style: 'trend'},
@@ -431,6 +451,18 @@ describe('Mark', () => {
   });
 
   describe('getSort', () => {
+    it('sorts a line stacked on x by its quantitative y dimension', () => {
+      const model = parseUnitModelWithScale({
+        mark: 'line',
+        encoding: {
+          x: {field: 'share', type: 'quantitative', stack: 'zero'},
+          y: {field: 'depth', type: 'quantitative'},
+          color: {field: 'type', type: 'nominal'},
+        },
+      });
+      expect(getSort(model)).toEqual({field: 'y'});
+    });
+
     it('should order by order field', () => {
       const model = parseUnitModel({
         data: {url: 'data/driving.json'},

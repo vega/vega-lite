@@ -24,6 +24,7 @@ import {
   isFieldDef,
   isFieldOrDatumDef,
   isTypedFieldDef,
+  isUnbinnedQuantitativeFieldOrDatumDef,
   MarkPropFieldOrDatumDef,
   PositionFieldDef,
 } from '../channeldef.js';
@@ -33,7 +34,7 @@ import * as vlEncoding from '../encoding.js';
 import {Encoding, initEncoding} from '../encoding.js';
 import {ExprRef, replaceExprRef} from '../expr.js';
 import {LegendInternal} from '../legend.js';
-import {GEOSHAPE, isBarOrArea, isMarkDef, Mark, MarkDef} from '../mark.js';
+import {GEOSHAPE, isBarOrArea, isMarkDef, isPathMark, Mark, MarkDef} from '../mark.js';
 import {Projection} from '../projection.js';
 import {Domain, hasDiscreteDomain, Scale} from '../scale.js';
 import {isSelectionParameter, SelectionParameter} from '../selection.js';
@@ -45,7 +46,7 @@ import {VgData, VgLayout, VgMarkGroup} from '../vega.schema.js';
 import {assembleAxisSignals} from './axis/assemble.js';
 import {AxisInternalIndex} from './axis/component.js';
 import {parseUnitAxes} from './axis/parse.js';
-import {signalOrValueRefWithCondition, signalRefOrValue} from './common.js';
+import {getMarkPropOrConfig, signalOrValueRefWithCondition, signalRefOrValue} from './common.js';
 import {parseData} from './data/parse.js';
 import {assembleLayoutSignals} from './layoutsize/assemble.js';
 import {initLayoutSize} from './layoutsize/init.js';
@@ -119,6 +120,17 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
 
     // calculate stack properties
     this.stack = stack(this.markDef, encoding);
+    // Two quantitative positions default to vertical, but an x stack needs
+    // the area to span x and the path to follow y.
+    if (
+      this.stack?.fieldChannel === X &&
+      isPathMark(mark) &&
+      isUnbinnedQuantitativeFieldOrDatumDef(encoding.y) &&
+      !encoding.y2 &&
+      !getMarkPropOrConfig('orient', markDef, config)
+    ) {
+      this.markDef.orient = 'horizontal';
+    }
     this.specifiedScales = this.initScales(mark, encoding);
 
     this.specifiedAxes = this.initAxes(encoding);
