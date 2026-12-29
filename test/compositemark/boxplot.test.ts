@@ -159,6 +159,32 @@ describe('normalizeBoxMinMax', () => {
     ]);
   });
 
+  it('should produce unescaped default titles for escaped field names', () => {
+    const output = normalize(
+      {
+        data: {values: [{'foo.bar': 10}]},
+        mark: 'boxplot',
+        encoding: {
+          y: {field: 'foo\\.bar', type: 'quantitative'},
+        },
+      },
+      defaultConfig,
+    );
+
+    const outlierLayer = (output as any).layer[0].layer[0];
+    expect(outlierLayer.encoding.y.title).toBe('foo.bar');
+
+    const whiskerLayer = (output as any).layer[0].layer[1];
+    for (const whisker of whiskerLayer.layer) {
+      expect(whisker.encoding.y.title).toBe('foo.bar');
+    }
+
+    const boxLayer = (output as any).layer[1];
+    for (const box of boxLayer.layer) {
+      expect(box.encoding.y.title).toBe('foo.bar');
+    }
+  });
+
   it('should produce an error if neither the x axis or y axis is specified', () => {
     expect(() => {
       normalize(
