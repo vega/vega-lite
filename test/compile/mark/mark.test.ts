@@ -558,6 +558,18 @@ describe('Mark', () => {
       expect(getSort(model)).toEqual({field: 'datum["rank"]'});
     });
 
+    it('should order imputed horizontal steps by the bin midpoint present on every tuple', () => {
+      const model = parseUnitModelWithScale({
+        mark: {type: 'area', orient: 'horizontal', interpolate: 'step-after'},
+        encoding: {
+          x: {aggregate: 'sum', field: 'value', type: 'quantitative', stack: 'zero'},
+          y: {field: 'rank', type: 'quantitative', bin: {step: 1}},
+          color: {field: 'series', type: 'nominal'},
+        },
+      });
+      expect(getSort(model)).toEqual({field: 'datum["bin_step_1_rank_mid"]'});
+    });
+
     it('should preserve a custom category order for horizontal steps', () => {
       const model = parseUnitModelWithScale({
         mark: {type: 'line', orient: 'horizontal', interpolate: 'step-after'},

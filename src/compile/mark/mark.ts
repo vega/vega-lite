@@ -279,7 +279,8 @@ export function getSort(model: UnitModel): VgCompare {
         const interpolate = getMarkPropOrConfig('interpolate', markDef, config);
         if (interpolate === 'step-before' || interpolate === 'step-after') {
           // Screen y increases downwards, reversing the meaning of before and after on a normal y scale.
-          return {field: vgField(dimensionChannelDef, {expr: 'datum'})};
+          // Imputed stack tuples carry the bin midpoint rather than the original bounds.
+          return {field: vgField(dimensionChannelDef, {expr: 'datum', binSuffix: stack?.impute ? 'mid' : undefined})};
         }
       }
       return {field: dimensionChannel};
