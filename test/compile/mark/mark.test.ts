@@ -546,6 +546,29 @@ describe('Mark', () => {
       });
     });
 
+    it('should use the continuous y field for horizontal steps even when the scale is reversed', () => {
+      const model = parseUnitModelWithScale({
+        mark: {type: 'line', orient: 'horizontal'},
+        config: {line: {interpolate: 'step-after'}},
+        encoding: {
+          x: {field: 'value', type: 'quantitative'},
+          y: {field: 'rank', type: 'quantitative', scale: {reverse: true}},
+        },
+      });
+      expect(getSort(model)).toEqual({field: 'datum["rank"]'});
+    });
+
+    it('should preserve a custom category order for horizontal steps', () => {
+      const model = parseUnitModelWithScale({
+        mark: {type: 'line', orient: 'horizontal', interpolate: 'step-after'},
+        encoding: {
+          x: {field: 'value', type: 'quantitative'},
+          y: {field: 'name', type: 'ordinal', sort: ['b', 'a', 'c']},
+        },
+      });
+      expect(getSort(model)).toEqual({field: 'y'});
+    });
+
     it('should not order by a missing dimension', () => {
       const model = parseUnitModelWithScale({
         data: {url: 'data/movies.json'},
