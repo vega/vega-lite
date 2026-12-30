@@ -325,6 +325,10 @@ export function binFormatExpression(
   }
   const start = binNumberFormatExpr(startField, format, formatType, config);
   const end = binNumberFormatExpr(endField, format, formatType, config);
+  return binRangeExpression(startField, start, end);
+}
+
+export function binRangeExpression(startField: string, start: string, end: string): string {
   return `${fieldValidPredicate(startField, false)} ? "null" : ${start} + "${BIN_RANGE_DELIMITER}" + ${end}`;
 }
 

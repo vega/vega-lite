@@ -9,6 +9,7 @@ import {
   hasConditionalFieldDef,
   isCount,
   isFieldDef,
+  isFieldOrDatumDefForTimeFormat,
   isTypedFieldDef,
   SecondaryFieldDef,
   TypedFieldDef,
@@ -30,7 +31,7 @@ import {isDiscrete} from '../../../type.js';
 import {hasProperty, logicalExpr} from '../../../util.js';
 import {isSignalRef, VgValueRef} from '../../../vega.schema.js';
 import {getMarkPropOrConfig} from '../../common.js';
-import {binFormatExpression, formatSignalRef} from '../../format.js';
+import {binFormatExpression, binRangeExpression, formatSignalRef} from '../../format.js';
 import {UnitModel} from '../../unit.js';
 import {wrapCondition} from './conditional.js';
 import {textRef} from './text.js';
@@ -125,9 +126,16 @@ export function tooltipDataTuples(
 
       if (isBinned(fieldDef.bin) && fieldDef2) {
         const startField = vgField(fieldDef, {expr});
-        const endField = vgField(fieldDef2, {expr});
         const {format, formatType} = getFormatMixins(fieldDef);
-        value = binFormatExpression(startField, endField, format, formatType, formatConfig);
+        if (isString(format) && format.length > 0 && isFieldOrDatumDefForTimeFormat(fieldDef)) {
+          const options = {format, formatType, expr, config: formatConfig} as const;
+          const start = formatSignalRef({...options, fieldOrDatumDef: fieldDef});
+          const end = formatSignalRef({...options, fieldOrDatumDef: {...fieldDef, field: fieldDef2.field}});
+          value = binRangeExpression(startField, start.signal, end.signal);
+        } else {
+          const endField = vgField(fieldDef2, {expr});
+          value = binFormatExpression(startField, endField, format, formatType, formatConfig);
+        }
         toSkip.add(channel2);
       }
     }

@@ -505,6 +505,30 @@ describe('compile/mark/encode/tooltip', () => {
       });
     });
 
+    it.each([
+      ['utc', 'utcFormat'],
+      ['time', 'timeFormat'],
+    ] as const)('formats both endpoints of a pre-binned %s range with the primary axis format', (type, formatter) => {
+      expect(
+        tooltipRefForEncoding(
+          {
+            y: {
+              field: 'start',
+              type: 'temporal',
+              bin: 'binned',
+              scale: {type},
+              axis: {format: '%Y-%m-%d %H:%M'},
+            },
+            y2: {field: 'end'},
+          },
+          null,
+          defaultConfig,
+        ),
+      ).toEqual({
+        signal: `{"start": !isValid(datum["start"]) || !isFinite(+datum["start"]) ? "null" : ${formatter}(datum["start"], "%Y-%m-%d %H:%M") + "${BIN_RANGE_DELIMITER}" + ${formatter}(datum["end"], "%Y-%m-%d %H:%M")}`,
+      });
+    });
+
     it('does not include the secondary binned field when the primary binned field hides its tooltip', () => {
       expect(
         tooltipRefForEncoding(
