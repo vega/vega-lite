@@ -71,6 +71,7 @@
         {
           "mark": {
             "type": "line",
+            "orient": "vertical",
             "aria": false,
             "style": "errorband-borders",
             "opacity": 0.5,
@@ -112,6 +113,7 @@
         {
           "mark": {
             "type": "line",
+            "orient": "vertical",
             "aria": false,
             "style": "errorband-borders",
             "opacity": 0.5,

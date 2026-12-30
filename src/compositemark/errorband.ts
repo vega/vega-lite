@@ -136,6 +136,7 @@ export function normalizeErrorBand(
     };
     bordersMark = {
       ...bordersMark,
+      orient: continuousAxis === 'x' ? 'horizontal' : 'vertical',
       ...interpolate,
       aria: false,
     };
