@@ -53,7 +53,7 @@ export class SelectionProjectionComponent {
   constructor(...items: SelectionProjection[]) {
     this.items = items;
     this.hasChannel = {};
-    this.hasField = {};
+    this.hasField = Object.create(null);
     this.hasSelectionId = false;
   }
 }
@@ -66,7 +66,7 @@ const project: SelectionCompiler = {
   parse: (model, selCmpt, selDef) => {
     const name = selCmpt.name;
     const proj = (selCmpt.project ??= new SelectionProjectionComponent());
-    const parsed: Dict<SelectionProjection> = {};
+    const parsed: Dict<SelectionProjection> = Object.create(null);
     const timeUnits: Dict<TimeUnitComponent> = {};
 
     const signals = new Set<string>();

@@ -1,4 +1,6 @@
+import {parse, View} from 'vega';
 import {parseSelector} from 'vega-event-selector';
+import {compile} from '../../../src/compile/compile.js';
 import {parseUnitSelection} from '../../../src/compile/selection/parse.js';
 import {keys} from '../../../src/util.js';
 import {parseUnitModel, parseModelWithScale, parseUnitModelWithScale} from '../../util.js';
@@ -308,6 +310,47 @@ describe('Selection', () => {
         },
       ]);
     });
+
+    it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])('projects field %s once', (field) => {
+      const m = parseUnitModelWithScale({
+        mark: 'point',
+        encoding: {x: {field, type: 'nominal'}},
+      });
+      const component = parseUnitSelection(m, [
+        {name: 'one', select: {type: 'point', fields: [field, field]}},
+        {name: 'two', select: {type: 'point', encodings: ['x'], fields: [field]}},
+      ]);
+      expect(component.one.project.items.map((p) => p.field)).toEqual([field]);
+      expect(component.two.project.items.map((p) => p.field)).toEqual([field]);
+      expect(component.two.project.items[0].channel).toBe('x');
+    });
+
+    it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+      'filters on field %s at runtime',
+      async (field) => {
+        const {spec} = compile({
+          data: {
+            values: [
+              {[field]: 'A', x: 1},
+              {[field]: 'B', x: 2},
+            ],
+          },
+          params: [{name: 'pick', select: {type: 'point', fields: [field]}, value: {[field]: 'A'}}],
+          transform: [{filter: {param: 'pick'}}],
+          mark: 'point',
+          encoding: {x: {field: 'x', type: 'quantitative'}},
+        });
+        const view = new View(parse(spec), {renderer: 'none'});
+        try {
+          await view.runAsync();
+          const filtered = spec.data.find((d) => d.transform?.some((t) => t.type === 'filter'));
+          expect(view.data(filtered.name).map((d) => d.x)).toEqual([1]);
+          expect(view.data('pick_store')[0].fields).toMatchObject([{field, type: 'E'}]);
+        } finally {
+          view.finalize();
+        }
+      },
+    );
 
     it('does not add duplicate projections', () => {
       const component = parseUnitSelection(model, [
