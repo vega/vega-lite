@@ -43,6 +43,10 @@
           "as": ["lat2", "lon2"]
         },
         {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"longitude\"]) || (isString(datum[\"longitude\"]) && trim(datum[\"longitude\"]) !== '')) && abs(datum[\"longitude\"]) <= 180 && (isNumber(datum[\"lon2\"]) || (isString(datum[\"lon2\"]) && trim(datum[\"lon2\"]) !== '')) && abs(datum[\"lon2\"]) <= 180 && (isNumber(datum[\"latitude\"]) || (isString(datum[\"latitude\"]) && trim(datum[\"latitude\"]) !== '')) && abs(datum[\"latitude\"]) <= 90 && (isNumber(datum[\"lat2\"]) || (isString(datum[\"lat2\"]) && trim(datum[\"lat2\"]) !== '')) && abs(datum[\"lat2\"]) <= 90"
+        },
+        {
           "type": "geojson",
           "fields": ["longitude", "latitude"],
           "signal": "layer_1_geojson_0"
@@ -87,6 +91,10 @@
         {
           "type": "filter",
           "expr": "datum.state !== 'PR' && datum.state !== 'VI'"
+        },
+        {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"longitude\"]) || (isString(datum[\"longitude\"]) && trim(datum[\"longitude\"]) !== '')) && abs(datum[\"longitude\"]) <= 180 && (isNumber(datum[\"latitude\"]) || (isString(datum[\"latitude\"]) && trim(datum[\"latitude\"]) !== '')) && abs(datum[\"latitude\"]) <= 90"
         },
         {
           "type": "geojson",

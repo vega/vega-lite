@@ -14,7 +14,13 @@
     {
       "name": "source_1",
       "url": "data/us-state-capitals.json",
-      "format": {"type": "json"}
+      "format": {"type": "json"},
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"lon\"]) || (isString(datum[\"lon\"]) && trim(datum[\"lon\"]) !== '')) && abs(datum[\"lon\"]) <= 180 && (isNumber(datum[\"lat\"]) || (isString(datum[\"lat\"]) && trim(datum[\"lat\"]) !== '')) && abs(datum[\"lat\"]) <= 90"
+        }
+      ]
     },
     {
       "name": "data_0",

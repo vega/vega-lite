@@ -1,9 +1,11 @@
 import {isCountingAggregateOp} from '../../../aggregate.js';
-import {isScaleChannel} from '../../../channel.js';
+import {getPositionChannelFromLatLong, isGeoPositionChannel, isScaleChannel} from '../../../channel.js';
 import {Value} from '../../../channeldef.js';
 import {fieldValidPredicate} from '../../../predicate.js';
+import {flatAccessWithDatum} from '../../../util.js';
 import {VgEncodeEntry} from '../../../vega.schema.js';
-import {signalOrValueRef} from '../../common.js';
+import {getMarkPropOrConfig, signalOrValueRef} from '../../common.js';
+import {normalizeInvalidDataMode} from '../../invalid/normalizeInvalidDataMode.js';
 import {getScaleInvalidDataMode, shouldBreakPath} from '../../invalid/ScaleInvalidDataMode.js';
 import {UnitModel} from '../../unit.js';
 
@@ -17,6 +19,15 @@ export function defined(model: UnitModel): VgEncodeEntry {
   const fieldsToBreakPath = new Set<string>();
 
   model.forEachFieldDef((fieldDef, channel) => {
+    if (isGeoPositionChannel(channel)) {
+      const mode = normalizeInvalidDataMode(getMarkPropOrConfig('invalid', markDef, config), {isPath: true});
+      if (shouldBreakPath(mode)) {
+        // Aggregation groups by the projected positions, not the source fields.
+        fieldsToBreakPath.add(flatAccessWithDatum(model.getName(getPositionChannelFromLatLong(channel))));
+      }
+      return;
+    }
+
     let scaleType;
     if (!isScaleChannel(channel) || !(scaleType = model.getScaleType(channel))) {
       // Skip if the channel is not a scale channel or does not have a scale

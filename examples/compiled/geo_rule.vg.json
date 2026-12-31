@@ -17,6 +17,10 @@
       "source": "source_1",
       "transform": [
         {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"longitude\"]) || (isString(datum[\"longitude\"]) && trim(datum[\"longitude\"]) !== '')) && abs(datum[\"longitude\"]) <= 180 && (isNumber(datum[\"latitude\"]) || (isString(datum[\"latitude\"]) && trim(datum[\"latitude\"]) !== '')) && abs(datum[\"latitude\"]) <= 90"
+        },
+        {
           "type": "geojson",
           "fields": ["longitude", "latitude"],
           "signal": "layer_1_geojson_0"
@@ -50,6 +54,10 @@
           "fields": ["destination"],
           "values": ["latitude", "longitude"],
           "as": ["dest_latitude", "dest_longitude"]
+        },
+        {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"origin_longitude\"]) || (isString(datum[\"origin_longitude\"]) && trim(datum[\"origin_longitude\"]) !== '')) && abs(datum[\"origin_longitude\"]) <= 180 && (isNumber(datum[\"dest_longitude\"]) || (isString(datum[\"dest_longitude\"]) && trim(datum[\"dest_longitude\"]) !== '')) && abs(datum[\"dest_longitude\"]) <= 180 && (isNumber(datum[\"origin_latitude\"]) || (isString(datum[\"origin_latitude\"]) && trim(datum[\"origin_latitude\"]) !== '')) && abs(datum[\"origin_latitude\"]) <= 90 && (isNumber(datum[\"dest_latitude\"]) || (isString(datum[\"dest_latitude\"]) && trim(datum[\"dest_latitude\"]) !== '')) && abs(datum[\"dest_latitude\"]) <= 90"
         },
         {
           "type": "geojson",

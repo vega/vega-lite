@@ -31,6 +31,12 @@ You can use `mark.invalid` (or `config.mark.invalid`) to configure how marks and
 
 {% include table.html props="invalid" source="MarkDef" %}
 
+### Geographic coordinates
+
+For maps, Vega-Lite checks `longitude` and `latitude` fields before fitting the projection. The same check applies to `longitude2` and `latitude2`. Coordinates must be numbers or numeric strings, with longitudes from −180 to 180 and latitudes from −90 to 90, inclusive. A missing coordinate is different from zero.
+
+By default, an invalid coordinate removes a point or breaks a line at that row. Use `"invalid": "filter"` to connect the remaining points across a gap. Use `"invalid": "show"` to pass the original values to the projection, for example if your data uses longitudes from 0 to 360.
+
 ### Examples
 
 To understand how these modes affect common marks, see these examples below, which visualize this dataset:

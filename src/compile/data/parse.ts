@@ -58,6 +58,7 @@ import {
 } from './formatparse.js';
 import {GeoJSONNode} from './geojson.js';
 import {GeoPointNode} from './geopoint.js';
+import {parseGeoPositions} from './geoposition.js';
 import {GraticuleNode} from './graticule.js';
 import {IdentifierNode} from './identifier.js';
 import {ImputeNode} from './impute.js';
@@ -369,8 +370,9 @@ export function parseData(model: Model): DataComponent {
   head = ParseNode.makeWithAncestors(head, {}, {...implicitSelection, ...implicitEncoding}, ancestorParse) ?? head;
 
   if (isUnitModel(model)) {
-    head = GeoJSONNode.parseAll(head, model);
-    head = GeoPointNode.parseAll(head, model);
+    const geo = parseGeoPositions(head, model);
+    head = GeoJSONNode.parseAll(geo.head, model, geo.fields);
+    head = GeoPointNode.parseAll(head, model, geo.fields);
   }
 
   if (isUnitModel(model) || isFacetModel(model)) {
