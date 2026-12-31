@@ -17,7 +17,7 @@ import {TimeUnit} from '../../timeunit.js';
 import {contains, getFirstDefined} from '../../util.js';
 import {isSignalRef} from '../../vega.schema.js';
 import {guideFormat, guideFormatType} from '../format.js';
-import {Model} from '../model.js';
+import {isLayerModel, Model} from '../model.js';
 import {UnitModel} from '../unit.js';
 import {NonPositionScaleChannel} from './../../channel.js';
 import {LegendComponentProps} from './component.js';
@@ -238,6 +238,14 @@ export function defaultGradientLength({
 }
 
 function gradientLengthSignal(model: Model, sizeType: 'width' | 'height', min: number, max: number) {
+  let cellModel = model;
+  while (cellModel.parent && isLayerModel(cellModel.parent)) {
+    cellModel = cellModel.parent;
+  }
+  // A size that differs per facet cell reads `datum`, which legends cannot access
+  if (cellModel.getSizeSignalRef(sizeType).signal.includes('datum[')) {
+    return max;
+  }
   const sizeSignal = model.getSizeSignalRef(sizeType).signal;
   return {signal: `clamp(${sizeSignal}, ${min}, ${max})`};
 }
