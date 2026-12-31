@@ -1,3 +1,5 @@
+import {parse, View} from 'vega';
+import {compile} from '../../../src/compile/compile.js';
 import {AncestorParse} from '../../../src/compile/data/index.js';
 import {LookupNode} from '../../../src/compile/data/lookup.js';
 import {parseTransformArray} from '../../../src/compile/data/parse.js';
@@ -6,6 +8,33 @@ import {parseUnitModel} from '../../util.js';
 import {PlaceholderDataFlowNode} from './util.js';
 
 describe('compile/data/lookup', () => {
+  it('can look up data shared with a later chart that bins the same field', () => {
+    const {spec} = compile({
+      datasets: {cities: [{id: 1, population: 42}]},
+      hconcat: [
+        {
+          data: {values: [{id: 1}]},
+          transform: [{lookup: 'id', from: {data: {name: 'cities'}, key: 'id', fields: ['population']}}],
+          mark: 'text',
+          encoding: {text: {field: 'population'}},
+        },
+        {
+          data: {name: 'cities'},
+          mark: 'bar',
+          encoding: {
+            x: {field: 'population', type: 'quantitative', bin: true},
+            y: {aggregate: 'count', type: 'quantitative'},
+          },
+        },
+      ],
+    });
+
+    const view = new View(parse(spec), {renderer: 'none'}).run();
+    const lookup = spec.data.find((d) => d.transform?.some((t) => t.type === 'lookup'));
+    expect(view.data(lookup.name)).toMatchObject([{id: 1, population: 42}]);
+    view.finalize();
+  });
+
   it('should parse lookup from array', () => {
     const model = parseUnitModel({
       data: {url: 'data/lookup_groups.csv'},

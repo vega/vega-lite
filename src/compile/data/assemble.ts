@@ -237,36 +237,45 @@ export function assembleRootData(dataComponent: DataComponent, datasets: Dict<In
     walkTree(root, newData);
   }
 
-  // remove empty transform arrays for cleaner output
-  for (const d of data) {
-    if (d.transform.length === 0) {
-      delete d.transform;
-    }
-  }
+  const byName = new Map(data.map((d) => [d.name, d]));
+  const visited = new Set<VgData>();
+  const ordered: VgData[] = [];
 
-  // move sources without transforms (the ones that are potentially used in lookups) to the beginning
-  let whereTo = 0;
-  for (const [i, d] of data.entries()) {
-    if ((d.transform ?? []).length === 0 && !d.source) {
-      data.splice(whereTo++, 0, data.splice(i, 1)[0]);
+  // Vega resolves references in declaration order. A lookup can refer to
+  // transformed data shared with another view, not just a raw source.
+  function addWithDependencies(d: VgData) {
+    if (!d || visited.has(d)) {
+      return;
     }
-  }
+    visited.add(d);
 
-  // now fix the from references in lookup transforms
-  for (const d of data) {
+    if (d.source) {
+      addWithDependencies(byName.get(d.source));
+    }
     for (const t of d.transform ?? []) {
       if (t.type === 'lookup') {
         t.from = dataComponent.outputNodes[t.from].getSource();
+        addWithDependencies(byName.get(t.from));
       }
     }
+    ordered.push(d);
   }
 
-  // inline values for datasets that are in the datastore
+  // Keep raw sources first and preserve the order of independent datasets.
   for (const d of data) {
+    if (d.transform.length === 0) {
+      delete d.transform;
+      if (!d.source) {
+        addWithDependencies(d);
+      }
+    }
     if (d.name in datasets) {
       d.values = datasets[d.name];
     }
   }
 
-  return data;
+  for (const d of data) {
+    addWithDependencies(d);
+  }
+  return ordered;
 }
