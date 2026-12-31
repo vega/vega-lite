@@ -11,6 +11,7 @@ import {
   FILL,
   FILLOPACITY,
   getMainChannelFromOffsetChannel,
+  getMainRangeChannel,
   getOffsetScaleChannel,
   HREF,
   isChannel,
@@ -27,6 +28,7 @@ import {
   ORDER,
   RADIUS,
   RADIUS2,
+  SECONDARY_RANGE_CHANNEL,
   SHAPE,
   SIZE,
   STROKE,
@@ -56,6 +58,7 @@ import {
   FieldDef,
   FieldDefWithoutScale,
   getFieldDef,
+  getFieldOrDatumDef,
   getGuide,
   hasConditionalFieldDef,
   hasConditionalFieldOrDatumDef,
@@ -645,6 +648,15 @@ export function initEncoding(
       }
 
       (normalizedEncoding as any)[channel as any] = initChannelDef(channelDef as ChannelDef, channel, config);
+    }
+  }
+
+  // Checked after the loop since angle can be replaced with theta after theta2 is processed.
+  for (const channel of SECONDARY_RANGE_CHANNEL) {
+    const mainChannel = getMainRangeChannel(channel);
+    if (getFieldDef<string>(normalizedEncoding[channel]) && !getFieldOrDatumDef(normalizedEncoding[mainChannel])) {
+      log.warn(log.message.secondaryChannelWithoutMainChannel(channel, mainChannel));
+      delete normalizedEncoding[channel];
     }
   }
   return normalizedEncoding;

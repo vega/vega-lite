@@ -2,8 +2,9 @@ import {FormulaTransform as VgFormulaTransform, SignalRef} from 'vega';
 import {isNumber, isString} from 'vega-util';
 import {AncestorParse} from './index.js';
 import {isMinMaxOp} from '../../aggregate.js';
-import {getMainRangeChannel, SingleDefChannel} from '../../channel.js';
+import {getMainRangeChannel, SingleDefUnitChannel} from '../../channel.js';
 import {
+  getFieldOrDatumDef,
   isFieldDef,
   isFieldOrDatumDefForTimeFormat,
   isScaleFieldDef,
@@ -30,6 +31,7 @@ import {FilterTransform} from '../../transform.js';
 import {accessPathDepth, accessPathWithDatum, Dict, duplicate, hash, keys, removePathFromField} from '../../util.js';
 import {signalRefOrValue} from '../common.js';
 import {isFacetModel, isUnitModel, Model} from '../model.js';
+import {UnitModel} from '../unit.js';
 import {Split} from '../split.js';
 import {DataFlowNode} from './dataflow.js';
 
@@ -152,10 +154,10 @@ export function getImplicitFromEncoding(model: Model) {
         add(fieldDef);
       } else {
         const mainChannel = getMainRangeChannel(channel);
-        const mainFieldDef = model.fieldDef(mainChannel as SingleDefChannel) as TypedFieldDef<string>;
+        const mainDef = getFieldOrDatumDef((model as UnitModel).encoding[mainChannel as SingleDefUnitChannel]);
         add({
           ...fieldDef,
-          type: mainFieldDef.type,
+          type: (mainDef as TypedFieldDef<string>).type,
         });
       }
     });
