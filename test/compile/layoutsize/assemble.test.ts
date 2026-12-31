@@ -1,5 +1,6 @@
-import {sizeSignals} from '../../../src/compile/layoutsize/assemble.js';
-import {parseFacetModel, parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
+import {assembleLayoutSignals, sizeSignals} from '../../../src/compile/layoutsize/assemble.js';
+import {NormalizedUnitSpec} from '../../../src/spec/index.js';
+import {parseConcatModel, parseFacetModel, parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
 
 describe('compile/layout', () => {
   describe('sizeExpr', () => {
@@ -168,6 +169,27 @@ describe('compile/layout', () => {
 
       const height = sizeSignals(model, 'height');
       expect(height).toEqual([{name: 'height', value: 18}]);
+    });
+
+    it('should use the shared x-scale for the width of the views in hconcat', () => {
+      const unit: NormalizedUnitSpec = {
+        mark: 'point',
+        encoding: {x: {field: 'a', type: 'nominal'}, y: {field: 'b', type: 'nominal'}},
+      };
+      const model = parseConcatModel({
+        data: {values: []},
+        hconcat: [unit, unit],
+        resolve: {scale: {x: 'shared', y: 'shared'}},
+      });
+      model.parseScale();
+      model.parseLayoutSize();
+
+      expect(assembleLayoutSignals(model)).toEqual([
+        {name: 'y_step', value: 20},
+        {name: 'height', update: "bandspace(domain('y').length, 1, 0.5) * y_step"},
+        {name: 'x_step', value: 20},
+        {name: 'childWidth', update: "bandspace(domain('x').length, 1, 0.5) * x_step"},
+      ]);
     });
 
     it('should update container size on window and container resize', () => {

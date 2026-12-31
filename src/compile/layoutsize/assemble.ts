@@ -1,4 +1,5 @@
 import {InitSignal, NewSignal} from 'vega';
+import {getPositionScaleChannel} from '../../channel.js';
 import {getViewConfigContinuousSize} from '../../config.js';
 import {hasDiscreteDomain} from '../../scale.js';
 import {getFirstDefined} from '../../util.js';
@@ -6,7 +7,7 @@ import {isSignalRef, isVgRangeStep, VgRangeStep} from '../../vega.schema.js';
 import {signalOrStringValue} from '../common.js';
 import {isFacetModel, Model} from '../model.js';
 import {ScaleComponent} from '../scale/component.js';
-import {LayoutSizeType} from './component.js';
+import {getSizeTypeFromLayoutSizeType, LayoutSizeType} from './component.js';
 
 export function assembleLayoutSignals(model: Model): NewSignal[] {
   return [
@@ -18,7 +19,7 @@ export function assembleLayoutSignals(model: Model): NewSignal[] {
 }
 
 export function sizeSignals(model: Model, sizeType: LayoutSizeType): (NewSignal | InitSignal)[] {
-  const channel = sizeType === 'width' ? 'x' : 'y';
+  const channel = getPositionScaleChannel(getSizeTypeFromLayoutSizeType(sizeType));
   const size = model.component.layoutSize.get(sizeType);
   if (size == null || size === 'merged') {
     return [];
