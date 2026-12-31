@@ -1,5 +1,7 @@
 import {COLOR, X, Y} from '../../../src/channel.js';
+import {NumericMarkPropDef} from '../../../src/channeldef.js';
 import {line} from '../../../src/compile/mark/line.js';
+import {Config} from '../../../src/config.js';
 import * as log from '../../../src/log/index.js';
 import {parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
 
@@ -38,6 +40,43 @@ describe('Mark: Line', () => {
 
     it('should have scale for color', () => {
       expect(props.stroke).toEqual({scale: COLOR, field: 'Acceleration'});
+    });
+  });
+
+  describe('with x, y, strokeWidth', () => {
+    function encodeLine(strokeWidth: NumericMarkPropDef<string>, size?: NumericMarkPropDef<string>, config?: Config) {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        data: {url: 'data/barley.json'},
+        mark: 'line',
+        encoding: {
+          x: {field: 'year', type: 'ordinal'},
+          y: {field: 'yield', type: 'quantitative'},
+          strokeWidth,
+          ...(size ? {size} : {}),
+        },
+        config,
+      });
+      return line.encodeEntry(model);
+    }
+
+    it('should prefer a strokeWidth value over size', () => {
+      expect(encodeLine({value: 2}, {value: 44}).strokeWidth).toEqual({value: 2});
+    });
+
+    it('should prefer a strokeWidth field over size', () => {
+      const props = encodeLine({field: 'variety', type: 'ordinal'}, {value: 44});
+
+      expect(props.strokeWidth).toEqual({scale: 'strokeWidth', field: 'variety'});
+    });
+
+    it('should prefer a conditional strokeWidth over size', () => {
+      const props = encodeLine({condition: {test: 'datum.year > 1931', value: 8}, value: 2}, {value: 44});
+
+      expect(props.strokeWidth).toEqual([{test: 'datum.year > 1931', value: 8}, {value: 2}]);
+    });
+
+    it('should not override a strokeWidth encoding with the strokeWidth config', () => {
+      expect(encodeLine({value: 2}, undefined, {line: {strokeWidth: 6}}).strokeWidth).toEqual({value: 2});
     });
   });
 
