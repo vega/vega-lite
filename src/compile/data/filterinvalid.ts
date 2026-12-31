@@ -1,5 +1,5 @@
 import type {FilterTransform as VgFilterTransform} from 'vega';
-import {isScaleChannel} from '../../channel.js';
+import {getPositionChannelFromLatLong, isGeoPositionChannel, isScaleChannel} from '../../channel.js';
 import {TypedFieldDef, vgField as fieldRef} from '../../channeldef.js';
 import {Dict, hash, keys} from '../../util.js';
 import {getScaleInvalidDataMode} from '../invalid/ScaleInvalidDataMode.js';
@@ -35,6 +35,16 @@ export class FilterInvalidNode extends DataFlowNode {
 
     const filter = model.reduceFieldDef(
       (aggregator: Dict<TypedFieldDef<string>>, fieldDef, channel) => {
+        if (marks !== scales && isGeoPositionChannel(channel)) {
+          // The projection kept these rows for the unfiltered branch.
+          const position = getPositionChannelFromLatLong(channel);
+          if (!model.encoding[position]) {
+            const field = model.getName(position);
+            aggregator[field] = {field, type: 'quantitative'};
+          }
+          return aggregator;
+        }
+
         const scaleComponent = isScaleChannel(channel) && model.getScaleComponent(channel);
 
         if (scaleComponent) {

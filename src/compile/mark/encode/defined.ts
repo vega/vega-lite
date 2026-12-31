@@ -20,10 +20,11 @@ export function defined(model: UnitModel): VgEncodeEntry {
 
   model.forEachFieldDef((fieldDef, channel) => {
     if (isGeoPositionChannel(channel)) {
+      const position = getPositionChannelFromLatLong(channel);
       const mode = normalizeInvalidDataMode(getMarkPropOrConfig('invalid', markDef, config), {isPath: true});
-      if (shouldBreakPath(mode)) {
+      if (!model.encoding[position] && shouldBreakPath(mode)) {
         // Aggregation groups by the projected positions, not the source fields.
-        fieldsToBreakPath.add(flatAccessWithDatum(model.getName(getPositionChannelFromLatLong(channel))));
+        fieldsToBreakPath.add(flatAccessWithDatum(model.getName(position)));
       }
       return;
     }

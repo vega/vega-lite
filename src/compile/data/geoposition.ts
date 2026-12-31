@@ -1,7 +1,13 @@
-import {GEOPOSITION_CHANNELS, GeoPositionChannel, LATITUDE, LATITUDE2} from '../../channel.js';
+import {
+  GEOPOSITION_CHANNELS,
+  GeoPositionChannel,
+  getPositionChannelFromLatLong,
+  LATITUDE,
+  LATITUDE2,
+} from '../../channel.js';
 import {getFieldOrDatumDef, isDatumDef, isFieldDef} from '../../channeldef.js';
 import {isPathMark} from '../../mark.js';
-import {flatAccessWithDatum, internalField} from '../../util.js';
+import {accessPathWithDatum, internalField} from '../../util.js';
 import {VgExprRef} from '../../vega.schema.js';
 import {getMarkPropOrConfig} from '../common.js';
 import {normalizeInvalidDataMode} from '../invalid/normalizeInvalidDataMode.js';
@@ -41,16 +47,16 @@ export function parseGeoPositions(head: DataFlowNode, model: UnitModel) {
 
   for (const channel of GEOPOSITION_CHANNELS) {
     const field = fields[channel];
-    if (typeof field !== 'string') {
+    if (typeof field !== 'string' || model.encoding[getPositionChannelFromLatLong(channel)]) {
       continue;
     }
 
-    const ref = flatAccessWithDatum(field);
+    const ref = accessPathWithDatum(field);
     const limit = channel === LATITUDE || channel === LATITUDE2 ? 90 : 180;
     const valid = `(isNumber(${ref}) || (isString(${ref}) && trim(${ref}) !== '')) && abs(${ref}) <= ${limit}`;
-    if (isPath && mode !== 'filter') {
-      // Keep the row to break the path. Both geojson and geopoint read this
-      // coordinate, leaving the source field intact for other encodings.
+    if (mode === 'break-paths-show-domains' || (isPath && mode === 'break-paths-filter-domains')) {
+      // Keep the original row for path breaks or unfiltered scale domains.
+      // Only the projection and its bounds use the sanitized coordinate.
       const as = internalField(model.getName(channel));
       head = new CalculateNode(head, {calculate: `${valid} ? ${ref} : NaN`, as});
       fields[channel] = as;

@@ -7,13 +7,19 @@ const coordinates = {
   latitude: {field: 'lat', type: 'quantitative'},
 } as const;
 
-async function render(input: TopLevelSpec) {
+async function render(input: TopLevelSpec, checkView?: (view: View) => void) {
   const {spec} = compile(input);
   const view = new View(parse(spec), {renderer: 'none'});
   try {
     await view.runAsync();
+    checkView?.(view);
     const scene = view.scenegraph() as any;
-    return scene.root.items[0].items[0].items as {x: number; y: number; defined?: boolean; datum: {lon: number}}[];
+    return scene.root.items[0].items.find((mark: {role: string}) => mark.role === 'mark').items as {
+      x: number;
+      y: number;
+      defined?: boolean;
+      datum: {lon: number};
+    }[];
   } finally {
     view.finalize();
   }
@@ -62,15 +68,59 @@ describe('invalid geographic coordinates', () => {
     expect(items.map((item) => item.defined)).toEqual([true, true, false, true, true]);
   });
 
-  it('accepts numeric strings and zero in nested coordinate fields', async () => {
+  it.each([undefined, null])('accepts nested coordinates with format.parse set to %s', async (formatParse) => {
     const items = await render({
       mark: 'point',
-      data: {values: [{place: {lon: '0', lat: '0'}}, {place: {lon: 42, lat: ' 20 '}}, {place: {lon: 'x', lat: 30}}]},
+      data: {
+        format: {parse: formatParse},
+        values: [{place: {lon: '0', lat: '0'}}, {place: {lon: 42, lat: ' 20 '}}, {place: {lon: 'x', lat: 30}}],
+      },
       encoding: {longitude: {field: 'place.lon'}, latitude: {field: 'place.lat'}},
     });
     expect(items).toHaveLength(2);
     expect(items.every(({x, y}) => Number.isFinite(x) && Number.isFinite(y))).toBe(true);
   });
+
+  it('preserves the full legend domain when only the points are filtered', async () => {
+    const items = await render(
+      {
+        ...base,
+        config: {mark: {invalid: 'break-paths-show-domains'}},
+        data: {values: route.map((d) => ({...d, group: d.lon === null ? 'missing' : 'valid'}))},
+        mark: 'point',
+        encoding: {...coordinates, color: {field: 'group', type: 'nominal'}},
+      },
+      (view) => expect(view.scale('color').domain()).toEqual(['missing', 'valid']),
+    );
+    expect(items).toHaveLength(4);
+  });
+
+  it('filters a path scale domain without removing the gap in the trail', async () => {
+    const items = await render(
+      {
+        ...base,
+        mark: {type: 'trail', invalid: 'break-paths-filter-domains'},
+        data: {values: route.map((d) => ({...d, value: d.lon === null ? 999 : d.lon}))},
+        encoding: {...coordinates, size: {field: 'value', type: 'quantitative', scale: {nice: false}}},
+      },
+      (view) => expect(view.scale('size').domain()).toEqual([0, 3]),
+    );
+    expect(items.map((item) => item.defined)).toEqual([true, true, false, true, true]);
+  });
+
+  it.each(['line', 'point'] as const)(
+    'uses explicit x and y instead of geographic coordinates for %s',
+    async (mark) => {
+      const items = await render({
+        ...base,
+        mark,
+        data: {values: route.map((d, i) => ({...d, index: i}))},
+        encoding: {...coordinates, x: {field: 'index', type: 'quantitative'}, y: {field: 'lat', type: 'quantitative'}},
+      });
+      expect(items).toHaveLength(5);
+      if (mark === 'line') expect(items.map((item) => item.defined)).toEqual([true, true, true, true, true]);
+    },
+  );
 
   it('connects across gaps in filter mode and preserves rows in show mode', async () => {
     const input = {...base, data: {values: route}};
