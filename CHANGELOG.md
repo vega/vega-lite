@@ -1,5 +1,17 @@
 # Changelog
 
+# [6.6.0](https://github.com/vega/vega-lite/compare/v6.5.0...v6.6.0) (2026-12-31)
+
+### Bug Fixes
+
+* preserve datum encodings with ts-json-schema-generator v3 ([#10013](https://github.com/vega/vega-lite/issues/10013)) ([4ef2b30](https://github.com/vega/vega-lite/commit/4ef2b301858d2a94ba31dda175fe3545bb356086))
+* preserve default projection type in layered charts ([#9964](https://github.com/vega/vega-lite/issues/9964)) ([08fec4d](https://github.com/vega/vega-lite/commit/08fec4d4b13db26228fa345581a83e345baa680a))
+* use caret ranges for vega dependencies and raise floors ([#10045](https://github.com/vega/vega-lite/issues/10045)) ([7e49af4](https://github.com/vega/vega-lite/commit/7e49af4c90e9eb6dcc0439ff7c02cf8c39da4ccf))
+
+### Features
+
+* **selections:** Region/Lasso Selections - v6 ([#9723](https://github.com/vega/vega-lite/issues/9723)) ([3b5f5d4](https://github.com/vega/vega-lite/commit/3b5f5d4c3f084420d8abbbfc7a8dd5bdbf7b1adc))
+
 # [6.5.0](https://github.com/vega/vega-lite/compare/v6.4.3...v6.5.0) (2026-10-08)
 
 ### Bug Fixes
