@@ -202,13 +202,13 @@ Set `translate` to `false` to disable panning, leave it as `true` to use the def
 
 For example, try to pan the <select id="type_translate" onchange="buildTranslate()"><option>brush</option><option>scatterplot</option></select> on <select id="event_translate" onchange="buildTranslate()"><option>drag</option><option>shift-drag</option></select>.
 
-<div id="translate" class="vl-example" data-name="selection_translate_brush_drag"></div>
+<div id="translate_vis" class="vl-example" data-name="selection_translate_brush_drag"></div>
 
 <script type="text/javascript">
 function buildTranslate() {
   const type = document.getElementById('type_translate').value;
   const event = document.getElementById('event_translate').value;
-  changeSpec('translate', 'selection_translate_' + type + '_' + event);
+  changeSpec('translate_vis', 'selection_translate_' + type + '_' + event);
 }
 </script>
 
@@ -227,13 +227,13 @@ Set `zoom` to `false` to disable resizing, keep the default `true` to use `wheel
 
 For example, you can zoom the <select id="type_zoom" onchange="buildZoom()"><option>brush</option><option>scatterplot</option></select> on <select id="event_zoom" onchange="buildZoom()"><option>wheel</option><option>shift-wheel</option></select>.
 
-<div id="zoom" class="vl-example" data-name="selection_zoom_brush_wheel"></div>
+<div id="zoom_vis" class="vl-example" data-name="selection_zoom_brush_wheel"></div>
 
 <script type="text/javascript">
 function buildZoom() {
   const type = document.getElementById('type_zoom').value;
   const event = document.getElementById('event_zoom').value;
-  changeSpec('zoom', 'selection_zoom_' + type + '_' + event);
+  changeSpec('zoom_vis', 'selection_zoom_' + type + '_' + event);
 }
 </script>
 
