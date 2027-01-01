@@ -1,3 +1,5 @@
+import {parse, View} from 'vega';
+import {compile} from '../../../src/compile/compile.js';
 import {tooltip} from '../../../src/compile/mark/encode/index.js';
 import {parseUnitSelection} from '../../../src/compile/selection/parse.js';
 import nearest from '../../../src/compile/selection/nearest.js';
@@ -145,6 +147,33 @@ describe('Nearest Selection Transform', () => {
 
     const marks2 = nearest.marks(model, selCmpts['one'] as SelectionComponent<'point'>, marks);
     expect(nearest.marks(model, selCmpts['two'] as SelectionComponent<'point'>, marks2)).toEqual(voronoiMark());
+  });
+
+  it('reads from invisible copies of stacked bars with a corner radius', async () => {
+    const {spec} = compile({
+      data: {values: [{a: 'A', b: 'x', v: 1}]},
+      layer: [
+        {
+          params: [{name: 'pts', select: {type: 'point', nearest: true}}],
+          mark: {type: 'bar', cornerRadiusEnd: 5},
+          encoding: {
+            x: {field: 'a', type: 'nominal'},
+            y: {field: 'v', type: 'quantitative'},
+            color: {field: 'b', type: 'nominal'},
+          },
+        },
+        {mark: 'rule', encoding: {y: {datum: 1}}},
+      ],
+    });
+
+    expect(spec.marks.map((mark) => mark.name)).toEqual([
+      undefined,
+      'layer_0_stack_sites',
+      'layer_0_voronoi',
+      'layer_1_marks',
+    ]);
+    expect(spec.marks[2].from).toEqual({data: 'layer_0_stack_sites'});
+    await expect(new View(parse(spec), {renderer: 'none'}).runAsync()).resolves.toBeDefined();
   });
 
   it('supports 1D voronoi', () => {

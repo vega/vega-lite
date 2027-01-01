@@ -28,12 +28,15 @@ const nearest: SelectionCompiler<'point'> = {
       return marks;
     }
 
+    // Usually the unit's mark, but stacked bars with a corner radius add a separate one after their group.
+    const source = model.component.mark.at(-1).name;
+
     const cellDef = {
       name: model.getName(VORONOI),
       type: 'path',
       interactive: true,
       aria: false,
-      from: {data: model.getName('marks')},
+      from: {data: source},
       encode: {
         update: {
           fill: {value: 'transparent'},
@@ -57,7 +60,7 @@ const nearest: SelectionCompiler<'point'> = {
     let exists = false;
     marks.forEach((mark, i) => {
       const name = mark.name ?? '';
-      if (name === model.component.mark[0].name) {
+      if (name === source) {
         index = i;
       } else if (name.includes(VORONOI)) {
         exists = true;

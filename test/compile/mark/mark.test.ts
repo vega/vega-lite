@@ -428,6 +428,20 @@ describe('Mark', () => {
         expect(model.children[1].component.mark[0].interactive).toBeTruthy();
       });
     });
+
+    it('should not copy stacked bars with a corner radius if no selection is nearest', () => {
+      const model = parseUnitModelWithScaleAndSelection({
+        mark: {type: 'bar', cornerRadiusEnd: 5},
+        params: [{name: 'pts', select: {type: 'point'}}],
+        encoding: {
+          x: {type: 'nominal', field: 'a'},
+          y: {type: 'quantitative', field: 'v'},
+          color: {type: 'nominal', field: 'b'},
+        },
+      });
+
+      expect(parseMarkGroups(model)).toHaveLength(1);
+    });
   });
 
   describe('getSort', () => {

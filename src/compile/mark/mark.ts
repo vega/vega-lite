@@ -3,7 +3,7 @@ import {FieldRefOption, isFieldDef, isValueDef, vgField} from '../../channeldef.
 import {DataSourceType} from '../../data.js';
 import {pathGroupingFields} from '../../encoding.js';
 import {AREA, BAR, LINE, Mark, TRAIL, isPathMark} from '../../mark.js';
-import {contains, getFirstDefined, isNullOrFalse, keys, omit, pick} from '../../util.js';
+import {contains, getFirstDefined, isNullOrFalse, keys, omit, pick, vals} from '../../util.js';
 import {VG_CORNERRADIUS_CHANNELS, VgCompare, VgEncodeEntry} from '../../vega.schema.js';
 import {getMarkConfig, getMarkPropOrConfig, getStyles, signalOrValueRef, sortParams} from '../common.js';
 import {UnitModel} from '../unit.js';
@@ -96,6 +96,7 @@ const STACK_GROUP_PREFIX = 'stack_group_';
 function getGroupsForStackedBarWithCornerRadius(model: UnitModel, cornerRadiusEnd: CornerRadiusEnd | undefined) {
   // Generate the mark
   const [mark] = getMarkGroup(model, {fromPrefix: STACK_GROUP_PREFIX});
+  const markUpdate = mark.encode.update;
 
   // Get the scale for the stacked field
   const fieldScale = model.scaleName(model.stack.fieldChannel);
@@ -225,6 +226,27 @@ function getGroupsForStackedBarWithCornerRadius(model: UnitModel, cornerRadiusEn
     groupUpdate.strokeOffset = {value: 0};
   }
 
+  // The voronoi for nearest selections can only read from a mark in its own scope, so it cannot
+  // use the bars nested in the groups. Give it invisible copies of them outside the groups.
+  const voronoiSource = vals(model.component.selection ?? {}).some((s) => s.type === 'point' && s.nearest)
+    ? [
+        {
+          name: model.getName('stack_sites'),
+          type: 'rect',
+          interactive: false,
+          aria: false,
+          ...pick(mark, ['clip', 'key', 'sort']),
+          from: {data: model.requestDataName(DataSourceType.Main)},
+          encode: {
+            update: {
+              ...pick(markUpdate, ['x', 'xc', 'x2', 'width', 'y', 'yc', 'y2', 'height']),
+              opacity: {value: 0},
+            },
+          },
+        },
+      ]
+    : [];
+
   return [
     {
       type: 'group',
@@ -255,6 +277,7 @@ function getGroupsForStackedBarWithCornerRadius(model: UnitModel, cornerRadiusEn
         },
       ],
     },
+    ...voronoiSource,
   ];
 }
 
