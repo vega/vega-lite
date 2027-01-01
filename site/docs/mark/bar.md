@@ -47,7 +47,7 @@ Bar marks are useful in many visualizations, including bar charts, [stacked bar 
 
 A bar mark definition can contain any [standard mark properties](mark.html#mark-def) and the following special properties:
 
-{% include table.html props="width,height,orient,align,baseline,binSpacing,cornerRadius,cornerRadiusEnd,cornerRadiusTopLeft,cornerRadiusTopRight,cornerRadiusBottomRight,cornerRadiusBottomLeft" source="MarkDef" %}
+{% include table.html props="width,height,orient,align,baseline,binSpacing,pixelAlign,cornerRadius,cornerRadiusEnd,cornerRadiusTopLeft,cornerRadiusTopRight,cornerRadiusBottomRight,cornerRadiusBottomLeft" source="MarkDef" %}
 
 ## Examples
 
@@ -101,7 +101,7 @@ If the data is not pre-aggregated (i.e. each record in the data field represents
 
 <span class="vl-example" data-name="histogram"></span>
 
-If you prefer to have histogram without gaps between bars, you can set the [`binSpacing` mark property](#properties) to `0`.
+Set [`binSpacing`](#properties) to `0` for a histogram without gaps between bars. When bars fill automatically computed bins on a linear scale, Vega-Lite aligns their shared edges to pixels along the binned axis only. This avoids faint seams without rounding the bars' heights (or lengths for horizontal bars). Set `"pixelAlign": false` to keep the usual antialiasing.
 
 <span class="vl-example" data-name="histogram_no_spacing"></span>
 

@@ -47,7 +47,9 @@ The `rect` mark represents an arbitrary rectangle.
 
 A rect mark definition can contain any [standard mark properties](mark.html#mark-def) and the following special properties:
 
-{% include table.html props="width,height,align,baseline,cornerRadius,binSpacing" source="MarkConfig" %}
+{% include table.html props="width,height,align,baseline,cornerRadius,binSpacing,pixelAlign" source="MarkConfig" %}
+
+Heatmap tiles that fill both unpadded bands use pixel alignment by default to avoid faint seams. Rectangles smaller than a pixel in either dimension still use antialiasing. Set `"pixelAlign": false` on the mark to keep the usual antialiasing at all sizes.
 
 ## Examples
 
