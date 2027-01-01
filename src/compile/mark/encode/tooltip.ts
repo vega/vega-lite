@@ -1,6 +1,6 @@
 import {array, isArray, isObject, isString} from 'vega-util';
 import {isArgmaxDef, isArgminDef} from '../../../aggregate.js';
-import {isBinned} from '../../../bin.js';
+import {isBinned, isBinning} from '../../../bin.js';
 import {Channel, getMainRangeChannel, isXorY, RADIUS, THETA, TOOLTIP} from '../../../channel.js';
 import {
   defaultTitle,
@@ -271,10 +271,11 @@ function addLineBreaksToTooltip(
     isFieldDef(channelDef) &&
     isDiscrete(channelDef.type) &&
     !channelDef.timeUnit &&
+    !isBinning(channelDef.bin) &&
     !getFormatMixins(channelDef).format &&
     !getFormatMixins(channelDef).formatType
   ) {
-    const fieldString = `${expr}["${channelDef.field}"]`;
+    const fieldString = vgField(channelDef, {expr});
     return {
       signal: `isValid(${fieldString}) ? isArray(${fieldString}) ? join(${fieldString}, '\\n') : ${fieldString} : ""+${fieldString}`,
     };

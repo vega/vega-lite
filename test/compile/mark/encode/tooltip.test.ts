@@ -303,6 +303,39 @@ describe('compile/mark/encode/tooltip', () => {
       expect(sig).toContain('yearmonth_date');
     });
 
+    it('generates tooltip with the bin range for binned discrete fields', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: {type: 'bar', tooltip: true},
+        encoding: {
+          x: {field: 'IMDB Rating', bin: true, type: 'ordinal'},
+          y: {aggregate: 'count', type: 'quantitative'},
+        },
+      });
+      const {signal} = tooltip(model).tooltip as {signal: string};
+      expect(signal).not.toContain('datum["IMDB Rating"]');
+      expect(signal).toContain('datum["bin_maxbins_10_IMDB Rating"]');
+      expect(signal).toContain('datum["bin_maxbins_10_IMDB Rating_end"]');
+    });
+
+    it('generates tooltip with the aggregated values for aggregated discrete fields', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: 'bar',
+        encoding: {
+          x: {aggregate: 'max', field: 'points', type: 'quantitative'},
+          y: {field: 'team', type: 'nominal'},
+          tooltip: [
+            {aggregate: {argmax: 'points'}, field: 'name', type: 'nominal', title: 'best'},
+            {aggregate: 'min', field: 'name', type: 'nominal', title: 'first'},
+          ],
+        },
+      });
+      const best = 'datum["argmax_points"]["name"]';
+      const first = 'datum["min_name"]';
+      expect(tooltip(model).tooltip).toEqual({
+        signal: `{"best": isValid(${best}) ? isArray(${best}) ? join(${best}, '\\n') : ${best} : ""+${best}, "first": isValid(${first}) ? isArray(${first}) ? join(${first}, '\\n') : ${first} : ""+${first}}`,
+      });
+    });
+
     it('generates correct keys and values for channels with title with quotes', () => {
       const model = parseUnitModelWithScaleAndLayoutSize({
         mark: {type: 'point', tooltip: true},
