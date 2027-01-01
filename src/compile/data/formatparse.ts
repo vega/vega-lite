@@ -137,7 +137,9 @@ export function getImplicitFromEncoding(model: Model) {
       if (!(fieldDef.field in implicit)) {
         implicit[fieldDef.field] = 'flatten';
       }
-    } else if (isScaleFieldDef(fieldDef) && isSortField(fieldDef.sort) && accessPathDepth(fieldDef.sort.field) > 1) {
+    }
+
+    if (isScaleFieldDef(fieldDef) && isSortField(fieldDef.sort) && accessPathDepth(fieldDef.sort.field) > 1) {
       // Flatten fields that we sort by but that are not otherwise flattened.
       if (!(fieldDef.sort.field in implicit)) {
         implicit[fieldDef.sort.field] = 'flatten';

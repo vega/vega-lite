@@ -27,6 +27,23 @@ describe('compile/data/formatparse', () => {
       });
     });
 
+    it('should flatten nested fields that are used to sort domains of nested and temporal fields', () => {
+      const model = parseUnitModel({
+        mark: 'point',
+        encoding: {
+          x: {field: 'foo.a', type: 'ordinal', sort: {field: 'foo.bar', op: 'mean'}},
+          y: {field: 'b', type: 'ordinal', timeUnit: 'month', sort: {field: 'foo.baz', op: 'mean'}},
+        },
+      });
+
+      expect(getImplicitFromEncoding(model)).toEqual({
+        'foo.a': 'flatten',
+        'foo.bar': 'flatten',
+        b: 'date',
+        'foo.baz': 'flatten',
+      });
+    });
+
     it('should return a correct customized parse.', () => {
       const model = parseUnitModel({
         data: {url: 'a.json', format: {parse: {c: 'number', d: 'date'}}},
