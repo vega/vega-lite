@@ -457,6 +457,11 @@ export function domainSort(
   } else if (isSortByEncoding(sort)) {
     const {encoding, order} = sort;
     const fieldDefToSortBy = model.fieldDef(encoding);
+    // A layered sort may refer to a channel that is absent from one child.
+    // There is no field to sort that child's domain by, so keep its default.
+    if (!fieldDefToSortBy) {
+      return undefined;
+    }
     const {aggregate, field} = fieldDefToSortBy;
 
     const isStackedMeasure = stack && !stackDimensions.has(field);
