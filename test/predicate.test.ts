@@ -1,4 +1,5 @@
 import {expression} from '../src/compile/predicate.js';
+import {LogicalComposition} from '../src/logical.js';
 import {
   fieldFilterExpression,
   FieldValidPredicate,
@@ -255,6 +256,18 @@ describe('filter', () => {
         '((datum["x"] >= 0) || (datum.price > 10) || (!(datum["x"]===5)))',
     );
   });
+
+  it.each([
+    [{and: []}, 'true'],
+    [{or: []}, 'false'],
+    [{not: {or: []}}, '!(false)'],
+    [{and: [{field: 'color', equal: 'red'}, {or: []}]}, '(datum["color"]==="red") && (false)'],
+  ] as [LogicalComposition<Predicate>, string][])(
+    'generates a valid expression for the empty composition in %j',
+    (filter, expr) => {
+      expect(expression(null, filter)).toBe(expr);
+    },
+  );
 
   describe('fieldFilterExpression', () => {
     it('generates a range predicate using inequalities when useInRange=false', () => {
