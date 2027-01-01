@@ -1,6 +1,172 @@
+import * as log from '../../src/log/index.js';
 import {parseLayerModel} from '../util.js';
 
 describe('Layer', () => {
+  describe('datum-only layer data warning', () => {
+    it(
+      'warns when a datum-only layer inherits data',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          data: {values: [{a: 1}, {a: 2}]},
+          layer: [
+            {
+              mark: 'line',
+              encoding: {
+                x: {field: 'a', type: 'quantitative'},
+                y: {field: 'a', type: 'quantitative'},
+              },
+            },
+            {
+              mark: 'rule',
+              encoding: {
+                y: {datum: 300},
+              },
+            },
+          ],
+        });
+
+        expect(localLogger.warns).toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+
+    it(
+      'does not warn when the datum-only layer has its own data',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          data: {values: [{a: 1}, {a: 2}]},
+          layer: [
+            {
+              mark: 'line',
+              encoding: {
+                x: {field: 'a', type: 'quantitative'},
+                y: {field: 'a', type: 'quantitative'},
+              },
+            },
+            {
+              data: {values: [{}]},
+              mark: 'rule',
+              encoding: {
+                y: {datum: 300},
+              },
+            },
+          ],
+        });
+
+        expect(localLogger.warns).not.toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+
+    it(
+      'does not warn when the datum-only layer inherits singleton data',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          data: {values: [{a: 1}, {a: 2}]},
+          layer: [
+            {
+              mark: 'line',
+              encoding: {
+                x: {field: 'a', type: 'quantitative'},
+                y: {field: 'a', type: 'quantitative'},
+              },
+            },
+            {
+              data: {values: [{}]},
+              layer: [
+                {
+                  mark: 'rule',
+                  encoding: {
+                    y: {datum: 300},
+                  },
+                },
+              ],
+            },
+          ],
+        });
+
+        expect(localLogger.warns).not.toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+
+    it(
+      'does not warn when the layer encoding uses a field',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          data: {values: [{a: 1}, {a: 2}]},
+          layer: [
+            {
+              mark: 'rule',
+              encoding: {
+                y: {datum: 300},
+                color: {field: 'a', type: 'nominal'},
+              },
+            },
+          ],
+        });
+
+        expect(localLogger.warns).not.toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+
+    it(
+      'warns when a value-only layer inherits data',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          data: {values: [{a: 1}, {a: 2}]},
+          layer: [
+            {
+              mark: 'rule',
+              encoding: {
+                y: {value: 300},
+              },
+            },
+          ],
+        });
+
+        expect(localLogger.warns).toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+
+    it(
+      'does not warn when a conditional encoding uses a field',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          data: {values: [{a: 1}, {a: 2}]},
+          layer: [
+            {
+              mark: 'point',
+              encoding: {
+                y: {datum: 300},
+                color: {
+                  value: 'gray',
+                  condition: {test: 'datum.a > 0', field: 'a', type: 'nominal'},
+                },
+              },
+            },
+          ],
+        });
+
+        expect(localLogger.warns).not.toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+
+    it(
+      'does not warn without inherited data',
+      log.wrap((localLogger) => {
+        parseLayerModel({
+          layer: [
+            {
+              mark: 'rule',
+              encoding: {
+                y: {datum: 300},
+              },
+            },
+          ],
+        });
+
+        expect(localLogger.warns).not.toContain(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+      }),
+    );
+  });
   describe('parseScale', () => {
     it('should merge domains', () => {
       const model = parseLayerModel({

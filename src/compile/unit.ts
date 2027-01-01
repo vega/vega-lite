@@ -21,6 +21,7 @@ import {
 import {
   getFieldDef,
   getFieldOrDatumDef,
+  hasConditionalFieldDef,
   isFieldDef,
   isFieldOrDatumDef,
   isTypedFieldDef,
@@ -28,11 +29,12 @@ import {
   PositionFieldDef,
 } from '../channeldef.js';
 import {Config} from '../config.js';
-import {isGraticuleGenerator} from '../data.js';
+import {isGraticuleGenerator, isInlineData} from '../data.js';
 import * as vlEncoding from '../encoding.js';
 import {Encoding, initEncoding} from '../encoding.js';
 import {ExprRef, replaceExprRef} from '../expr.js';
 import {LegendInternal} from '../legend.js';
+import * as log from '../log/index.js';
 import {GEOSHAPE, isBarOrArea, isMarkDef, Mark, MarkDef} from '../mark.js';
 import {Projection} from '../projection.js';
 import {Domain, hasDiscreteDomain, Scale} from '../scale.js';
@@ -63,6 +65,26 @@ import {
 } from './selection/assemble.js';
 import {parseUnitSelection} from './selection/parse.js';
 import {CURR} from './selection/point.js';
+
+function encodingUsesField(encoding: Encoding<string>): boolean {
+  let result = false;
+  vlEncoding.forEach(encoding, (channelDef) => {
+    result = result || isFieldDef(channelDef) || hasConditionalFieldDef(channelDef);
+  });
+  return result;
+}
+
+function inheritsDataWithMultipleRows(model: Model): boolean {
+  for (let current = model.parent; current; current = current.parent) {
+    if (current.data !== undefined) {
+      return (
+        current.data !== null &&
+        !(isInlineData(current.data) && isArray(current.data.values) && current.data.values.length <= 1)
+      );
+    }
+  }
+  return false;
+}
 
 /**
  * Internal model of Vega-Lite specification for the compiler.
@@ -104,6 +126,17 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
     }
 
     const encoding = (this.encoding = initEncoding(spec.encoding || {}, mark, markDef.filled, config));
+
+    if (
+      spec.data === undefined &&
+      parent?.type === 'layer' &&
+      inheritsDataWithMultipleRows(this) &&
+      keys(encoding).length > 0 &&
+      !encodingUsesField(encoding)
+    ) {
+      log.warn(log.message.DATUM_ONLY_LAYER_INHERITS_DATA);
+    }
+
     this.markDef = initMarkdef(markDef, encoding, config);
 
     this.size = initLayoutSize({
