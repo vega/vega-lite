@@ -4,9 +4,10 @@ import {AncestorParse} from './index.js';
 import {isMinMaxOp} from '../../aggregate.js';
 import {getMainRangeChannel, SingleDefChannel} from '../../channel.js';
 import {
+  getFormatMixins,
   isFieldDef,
-  isFieldOrDatumDefForTimeFormat,
   isScaleFieldDef,
+  isTemporalFieldDef,
   isTypedFieldDef,
   TypedFieldDef,
 } from '../../channeldef.js';
@@ -124,7 +125,9 @@ export function getImplicitFromEncoding(model: Model) {
   const implicit: Dict<string> = {};
 
   function add(fieldDef: TypedFieldDef<string>) {
-    if (isFieldOrDatumDefForTimeFormat(fieldDef)) {
+    // Custom formatters change labels without overriding date parsing for temporal fields and time units.
+    const {formatType} = getFormatMixins(fieldDef);
+    if (formatType === 'time' || (formatType !== 'number' && isTemporalFieldDef(fieldDef))) {
       implicit[fieldDef.field] = 'date';
     } else if (
       fieldDef.type === 'quantitative' &&
