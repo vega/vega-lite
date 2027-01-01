@@ -135,7 +135,7 @@ export class TimeUnitNode extends DataFlowNode {
       }
     }
 
-    for (const child of other.children) {
+    for (const child of [...other.children]) {
       other.removeChild(child);
       child.parent = this;
     }

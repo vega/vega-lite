@@ -467,15 +467,18 @@ describe('compile/data/bin', () => {
       const binNodeB = new BinNode(parent, {foo: {bin: {}, field: 'foo', as: [['bar', 'bar_end']]}});
       const childA = new PlaceholderDataFlowNode(binNodeA);
       const childB = new PlaceholderDataFlowNode(binNodeB);
+      const childC = new PlaceholderDataFlowNode(binNodeB);
 
       binNodeA.merge(binNodeB, () => {
         /* do nothing */
       });
 
       expect(binNodeB.children).toHaveLength(0);
-      expect(binNodeA.children).toHaveLength(2);
+      expect(binNodeA.children).toHaveLength(3);
       expect(binNodeA.children).toContain(childA);
       expect(binNodeA.children).toContain(childB);
+      expect(binNodeA.children).toContain(childC);
+      expect(parent.children).toEqual([binNodeA]);
     });
 
     it('should keep non-conflicting bins of BinNodes when merging', () => {

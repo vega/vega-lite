@@ -163,7 +163,7 @@ export class BinNode extends DataFlowNode {
       }
     }
 
-    for (const child of other.children) {
+    for (const child of [...other.children]) {
       other.removeChild(child);
       child.parent = this;
     }

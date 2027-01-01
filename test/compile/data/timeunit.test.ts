@@ -331,6 +331,23 @@ describe('compile/data/timeunit', () => {
     });
   });
 
+  describe('merge', () => {
+    it('should reassign all children', () => {
+      const parent = new PlaceholderDataFlowNode(null);
+      const timeUnitA = TimeUnitNode.makeFromTransform(parent, {field: 'date', as: 'month_date', timeUnit: 'month'});
+      const timeUnitB = TimeUnitNode.makeFromTransform(parent, {field: 'date', as: 'month_date', timeUnit: 'month'});
+      const childA = new PlaceholderDataFlowNode(timeUnitA);
+      const childB = new PlaceholderDataFlowNode(timeUnitB);
+      const childC = new PlaceholderDataFlowNode(timeUnitB);
+
+      timeUnitA.merge(timeUnitB);
+
+      expect(timeUnitB.children).toHaveLength(0);
+      expect(timeUnitA.children).toEqual([childA, childB, childC]);
+      expect(parent.children).toEqual([timeUnitA]);
+    });
+  });
+
   describe('clone', () => {
     it('should never clone parent', () => {
       const parent = new PlaceholderDataFlowNode(null);
