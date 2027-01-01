@@ -279,6 +279,59 @@ describe('compile/data/facet', () => {
 
       expect(data.find((d) => d.name === 'crossed_facet_domain')).toBeUndefined();
     });
+
+    it('should sort crossed facets by the original data if the child has an independent discrete scale', () => {
+      const model = parseFacetModelWithScale({
+        $schema: 'https://vega.github.io/schema/vega-lite/v6.json',
+        data: {name: 'a'},
+        facet: {
+          column: {field: 'c', type: 'nominal', sort: {op: 'median', field: 'v'}},
+          row: {field: 'r', type: 'nominal', sort: {op: 'median', field: 'v'}},
+        },
+        spec: {
+          mark: 'point',
+          encoding: {
+            x: {field: 'k', type: 'ordinal'},
+            y: {field: 'v', type: 'quantitative'},
+          },
+        },
+        resolve: {scale: {x: 'independent'}},
+      });
+
+      const data = new FacetNode(null, model, 'facetName', 'dataName').assemble();
+      const key = `join([isValid(datum["c"]) ? length(toString(datum["c"])) + ':' + toString(datum["c"]) : '-1:'], '|')`;
+
+      // The column needs the cardinality of x from the crossed data
+      expect(data.slice(1, 3)).toEqual([
+        {
+          name: 'column_domain_sort',
+          source: 'dataName',
+          transform: [
+            {type: 'aggregate', groupby: ['c'], fields: ['v'], ops: ['median'], as: ['median_v']},
+            {type: 'formula', expr: key, as: 'column_facet_key'},
+          ],
+        },
+        {
+          name: 'column_domain',
+          source: 'cross_column_domain_row_domain',
+          transform: [
+            {type: 'aggregate', groupby: ['c'], fields: ['distinct_k'], ops: ['max'], as: ['distinct_k']},
+            {
+              type: 'formula',
+              expr: `data("column_domain_sort")[indexof(pluck(data("column_domain_sort"), "column_facet_key"), ${key})]["median_v"]`,
+              as: 'median_v',
+            },
+          ],
+        },
+      ]);
+
+      // The row doesn't, so it can use the original data
+      expect(data[3]).toEqual({
+        name: 'row_domain',
+        source: 'dataName',
+        transform: [{type: 'aggregate', groupby: ['r'], fields: ['v'], ops: ['median'], as: ['median_v']}],
+      });
+    });
   });
 
   describe('dependentFields', () => {
