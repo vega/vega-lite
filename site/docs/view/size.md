@@ -100,7 +100,9 @@ The total size of a Vega-Lite visualization may be determined by multiple factor
 In order to `fit` a chart into specified dimensions, it has to satisfy two requirements:
 
 - The view must be either a [single](spec.html#single) view or a [layered](layer.html) view. Fit does not work with other kinds of composed views (`facet`/`hconcat`/`vconcat`/`repeat`).
-- The width and height of the chart cannot depend on an explicitly specified `step` of a discrete scale. Discrete scale `step` has higher precendence than `fit`, and the respective channel of fit will be dropped. E.g., an explicit `step` on a `width` will drop `x` from `fit` and make it `fit-y`.
+- A discrete scale's `step` takes precedence over fitting that dimension, whether the step is explicit or comes from the view configuration. For example, a step-based width changes `fit` to `fit-y` when the height is fixed. With `fit-x` alone, Vega-Lite falls back to `pad` to leave room for axes and labels.
+
+This also applies to a shared step-based width in `vconcat` and a shared step-based height in `hconcat`. To fit a vertical stack of bar charts to a specific width, set the same numeric `width` on each child and use `fit-x` with a shared x scale.
 
 #### Example
 

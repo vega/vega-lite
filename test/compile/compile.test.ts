@@ -109,6 +109,76 @@ describe('compile/compile', () => {
   );
 
   it(
+    'drops fit-x for a shared step width in vconcat and preserves other autosize options',
+    log.wrap((localLogger) => {
+      const child = {mark: 'bar', encoding: {x: {field: 'category', type: 'ordinal'}}} as const;
+      const {spec} = compile({
+        vconcat: [child, child],
+        resolve: {scale: {x: 'shared'}},
+        autosize: {type: 'fit-x', contains: 'padding', resize: true},
+      });
+      expect(spec.autosize).toEqual({type: 'pad', contains: 'padding', resize: true});
+      expect(localLogger.warns).toEqual([log.message.droppingFit('x')]);
+    }),
+  );
+
+  it(
+    'drops fit-y for a shared step height in hconcat',
+    log.wrap((localLogger) => {
+      const child = {mark: 'bar', height: {step: 30}, encoding: {y: {field: 'category', type: 'ordinal'}}} as const;
+      const {spec} = compile({
+        hconcat: [child, child],
+        resolve: {scale: {y: 'shared'}},
+        autosize: 'fit-y',
+      });
+      expect(spec.autosize).toBeUndefined();
+      expect(localLogger.warns).toEqual([log.message.droppingFit('y')]);
+    }),
+  );
+
+  it(
+    'keeps fit-x when the shared width is fixed, even with discrete x values',
+    log.wrap((localLogger) => {
+      const child = {mark: 'bar', width: 300, encoding: {x: {field: 'category', type: 'ordinal'}}} as const;
+      const {spec} = compile({
+        vconcat: [child, child],
+        resolve: {scale: {x: 'shared'}},
+        autosize: 'fit-x',
+      });
+      expect(spec.autosize).toBe('fit-x');
+      expect(localLogger.warns).toEqual([]);
+    }),
+  );
+
+  it(
+    'does not enable fit-y when dropping only fit-x',
+    log.wrap((localLogger) => {
+      const {spec} = compile({
+        data: {values: [{category: 'A'}]},
+        mark: 'point',
+        encoding: {x: {field: 'category', type: 'nominal'}},
+        autosize: 'fit-x',
+      });
+      expect(spec.autosize).toBeUndefined();
+      expect(localLogger.warns).toEqual([log.message.droppingFit('x')]);
+    }),
+  );
+
+  it(
+    'does not warn about step width when fitting only the height',
+    log.wrap((localLogger) => {
+      const {spec} = compile({
+        data: {values: [{category: 'A'}]},
+        mark: 'point',
+        encoding: {x: {field: 'category', type: 'nominal'}},
+        autosize: 'fit-y',
+      });
+      expect(spec.autosize).toBe('fit-y');
+      expect(localLogger.warns).toEqual([]);
+    }),
+  );
+
+  it(
     'should NOT drop fit in top-level properties for specified width/height chart',
     log.wrap((localLogger) => {
       const {spec} = compile({
