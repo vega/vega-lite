@@ -1,5 +1,6 @@
 import {Data, GroupMark} from 'vega';
 import {compile} from '../../../src/compile/compile.js';
+import {Transform} from '../../../src/transform.js';
 
 function findData(data: readonly Data[], name: string): Data {
   const d = data.find((datum) => datum.name === name);
@@ -31,6 +32,29 @@ describe('compile/data/subtree', () => {
         expect.objectContaining({type: 'filter'}),
       ]);
     });
+
+    it.each([
+      ['window', {window: [{op: 'sum', field: 'b', as: 'total'}]}],
+      ['joinaggregate', {joinaggregate: [{op: 'sum', field: 'b', as: 'total'}]}],
+    ] as [string, Transform][])(
+      'should group a %s transform without groupby by the facet fields',
+      (type, transform) => {
+        const {spec} = compile({
+          data: {url: 'data.json'},
+          facet: {field: 'a', type: 'nominal'},
+          spec: {
+            transform: [transform],
+            mark: 'point',
+            encoding: {y: {field: 'total', type: 'quantitative'}},
+          },
+        });
+
+        expect(findData(spec.data, 'source_0').transform).toContainEqual(
+          expect.objectContaining({type, as: ['total'], groupby: ['a']}),
+        );
+        expect(transform).not.toHaveProperty('groupby'); // the input spec is not modified
+      },
+    );
 
     it('should preserve the sort index through an aggregate below the facet', () => {
       const {spec} = compile({
