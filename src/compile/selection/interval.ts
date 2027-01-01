@@ -221,10 +221,13 @@ const interval: SelectionCompiler<'interval'> = {
     // this based on the `unit` property. Hide the brush mark if it corresponds
     // to a unit different from the one in the store.
     if (selCmpt.resolve === 'global') {
+      const test = model.hasProjection
+        ? `${store}.length ? ${store}[0].unit === ${unitName(model)} : true`
+        : `${store}.length && ${store}[0].unit === ${unitName(model)}`;
       for (const key of keys(update)) {
         update[key] = [
           {
-            test: `${store}.length && ${store}[0].unit === ${unitName(model)}`,
+            test,
             ...update[key],
           },
           {value: 0},
