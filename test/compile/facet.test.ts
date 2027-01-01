@@ -652,6 +652,36 @@ describe('FacetModel', () => {
       ]);
     });
 
+    it.each([
+      {sort: ['B', 'A'], prob: 'prob'},
+      {sort: {field: 'v', op: 'max' as const, order: 'descending' as const}, prob: 'prob'},
+      {sort: 'descending' as const, prob: 'g'},
+    ])('should compute quantiles per facet with sort $sort and probability field $prob', async ({sort, prob}) => {
+      const {spec} = compile({
+        data: {
+          values: [
+            {g: 'A', v: 1},
+            {g: 'A', v: 3},
+            {g: 'B', v: 101},
+            {g: 'B', v: 103},
+          ],
+        },
+        facet: {column: {field: 'g', type: 'nominal', sort}},
+        spec: {
+          transform: [{quantile: 'v', probs: [0.5], as: [prob, 'value']}],
+          mark: 'point',
+          encoding: {y: {field: 'value', type: 'quantitative', scale: {zero: false, nice: false}}},
+        },
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'});
+      await view.runAsync();
+
+      const {cells} = getFacetLayoutItems(view);
+      expect(cells.map((cell) => cell.datum.g)).toEqual(['B', 'A']);
+      expect(view.scale('y').domain()).toEqual([2, 102]);
+    });
+
     it('should add calculate cardinality for independent scales', () => {
       const model: FacetModel = parseFacetModelWithScale({
         facet: {
