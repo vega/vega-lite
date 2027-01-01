@@ -55,7 +55,9 @@ After setting `width` or `height` to `"container"`, you need to ensure that the 
 **Limitations:**
 
 - This responsive mode is available only for single view or layer specifications.
-- Vega updates the plot size whenever the container changes size, for whatever reason: a window resize, a CSS layout change, or a script resizing the element. This requires Vega 6.4 or later and a browser with [`ResizeObserver`](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) support.
+- Vega updates the plot size whenever the container changes size, for whatever reason: a window resize, a CSS layout change, or a script resizing the element. This requires Vega-Lite 6.5 or later, Vega 6.4 or later, and a browser with [`ResizeObserver`](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) support.
+
+A container hidden with `display: none` has zero layout size, so a chart embedded in it can initially have zero width or height. With container resize support, Vega measures the container again when it becomes visible, without a window resize. If your Vega version only responds to window resize events, embed the chart after making its container visible.
 
 ### Specifying Width and Height per Discrete Step
 
