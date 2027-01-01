@@ -769,6 +769,23 @@ describe('compile/compile', () => {
   });
 });
 
+it('should sort both borders of a horizontal error band along the same axis as the area', () => {
+  const {spec} = compile({
+    data: {values: []},
+    mark: {type: 'errorband', orient: 'horizontal', borders: true},
+    encoding: {
+      x: {field: 'value', type: 'quantitative'},
+      y: {field: 'time', type: 'quantitative'},
+    },
+  });
+
+  expect(spec.marks).toMatchObject([
+    {type: 'area', sort: {field: 'y'}},
+    {type: 'line', sort: {field: 'y'}},
+    {type: 'line', sort: {field: 'y'}},
+  ]);
+});
+
 it('should generate right tooltip', () => {
   const {spec} = compile({
     data: {url: 'data/population.json'},
