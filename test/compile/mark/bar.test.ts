@@ -1,10 +1,60 @@
+import {parse, type Scene, View} from 'vega';
 import {PositionFieldDef, SecondaryFieldDef} from '../../../src/channeldef.js';
+import {compile} from '../../../src/compile/compile.js';
 import {bar} from '../../../src/compile/mark/bar.js';
 import {DEFAULT_STEP} from '../../../src/config.js';
 import {defaultBarConfig} from '../../../src/mark.js';
 import {parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
 
 describe('Mark: Bar', () => {
+  describe('positions within one time unit', () => {
+    const date = {field: 'date', timeUnit: 'yearmonthdate'} as const;
+    const start = {...date, type: 'temporal', bandPosition: 0.1} as const;
+    const end = {...date, bandPosition: 0.9};
+    const low = {field: 'low', type: 'quantitative'} as const;
+
+    it.each([
+      {encoding: {x: start, x2: end, y: low}, width: 80, height: 100},
+      {encoding: {y: start, y2: end, x: low}, width: 100, height: 80},
+      {encoding: {x: {...start, bandPosition: 0}, x2: {...end, bandPosition: 0.5}, y: low}, width: 50, height: 100},
+      {
+        encoding: {x: {...date, type: 'temporal'}, x2: {...end, bandPosition: 0.5}, y: {...low, aggregate: 'mean'}},
+        width: 50,
+        height: 100,
+      },
+    ] as const)('draws a $width by $height first bar for $encoding', ({encoding, width, height}) => {
+      const {spec} = compile({
+        data: {
+          values: [
+            {date: '2024-01-01T12:00:00', low: 10},
+            {date: '2024-01-02T12:00:00', low: 20},
+          ],
+        },
+        width: 200,
+        height: 200,
+        mark: 'bar',
+        encoding,
+      });
+      const view = new View(parse(spec), {renderer: 'none'}).run();
+      const {root} = view.scenegraph() as unknown as {root: Scene};
+      const bars = root.items[0].items.find((m) => m.role === 'mark').items;
+      view.finalize();
+      expect(bars).toHaveLength(2);
+      expect(bars[0].width).toBeCloseTo(width);
+      expect(bars[0].height).toBeCloseTo(height);
+    });
+
+    it.each([
+      {mark: {type: 'bar', orient: 'horizontal'}, x: start, x2: end},
+      {mark: 'bar', x: start, x2: {...end, field: 'stop'}},
+      {mark: 'bar', x: start, x2: {...end, timeUnit: 'year'}},
+      {mark: 'bar', x: {field: 'date', type: 'temporal', timeUnit: 'binnedyearmonthdate'}, x2: {field: 'stop'}},
+    ] as const)('keeps a horizontal range for %o', ({mark, x, x2}) => {
+      const model = parseUnitModelWithScaleAndLayoutSize({mark, encoding: {x, x2, y: low}});
+      expect(model.markDef.orient).toBe('horizontal');
+    });
+  });
+
   describe('simple vertical', () => {
     const model = parseUnitModelWithScaleAndLayoutSize({
       data: {url: 'data/cars.json'},

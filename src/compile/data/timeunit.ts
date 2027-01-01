@@ -24,7 +24,6 @@ import {
 import {ModelWithField, isUnitModel} from '../model.js';
 import {DataFlowNode} from './dataflow.js';
 import {isRectBasedMark} from '../../mark.js';
-import {isXorY} from '../../channel.js';
 
 export type TimeUnitComponent = (TimeUnitTransform | BinnedTimeUnitOffset) & {
   rectBandPosition?: number;
@@ -84,9 +83,9 @@ export class TimeUnitNode extends DataFlowNode {
         }
 
         if (isUnitModel(model)) {
-          const {mark, markDef, config} = model;
+          const {markDef, config} = model;
           const bandPosition = getBandPosition({fieldDef, markDef, config});
-          if (isRectBasedMark(mark) && isXorY(channel) && bandPosition !== 0.5) {
+          if (model.hasRectBandOffset(channel, bandPosition)) {
             component.rectBandPosition = bandPosition;
           }
         }

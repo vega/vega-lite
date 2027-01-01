@@ -3,8 +3,10 @@ import {isArray, stringValue} from 'vega-util';
 import {Axis, AxisInternal, isConditionalAxisValue} from '../axis.js';
 import {
   Channel,
+  ExtendedChannel,
   GEOPOSITION_CHANNELS,
   getSecondaryRangeChannel,
+  isXorY,
   NonPositionScaleChannel,
   NONPOSITION_SCALE_CHANNELS,
   PolarPositionScaleChannel,
@@ -33,7 +35,7 @@ import * as vlEncoding from '../encoding.js';
 import {Encoding, initEncoding} from '../encoding.js';
 import {ExprRef, replaceExprRef} from '../expr.js';
 import {LegendInternal} from '../legend.js';
-import {GEOSHAPE, isBarOrArea, isMarkDef, Mark, MarkDef} from '../mark.js';
+import {GEOSHAPE, isBarOrArea, isMarkDef, isRectBasedMark, Mark, MarkDef} from '../mark.js';
 import {Projection} from '../projection.js';
 import {Domain, hasDiscreteDomain, Scale} from '../scale.js';
 import {isSelectionParameter, SelectionParameter} from '../selection.js';
@@ -51,7 +53,7 @@ import {assembleLayoutSignals} from './layoutsize/assemble.js';
 import {initLayoutSize} from './layoutsize/init.js';
 import {parseUnitLayoutSize} from './layoutsize/parse.js';
 import {LegendInternalIndex} from './legend/component.js';
-import {defaultFilled, initMarkdef} from './mark/init.js';
+import {defaultFilled, initMarkdef, timeUnitBandChannel} from './mark/init.js';
 import {parseMarkGroups} from './mark/mark.js';
 import {isLayerModel, Model, ModelWithField} from './model.js';
 import {ScaleIndex} from './scale/component.js';
@@ -104,6 +106,16 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
     }
 
     const encoding = (this.encoding = initEncoding(spec.encoding || {}, mark, markDef.filled, config));
+    const bandChannel = timeUnitBandChannel(mark, encoding);
+    if (bandChannel) {
+      // Reuse temporal interpolation and band-end handling for explicitly positioned x2/y2.
+      const channel2 = getSecondaryRangeChannel(bandChannel);
+      const end = encoding[channel2];
+      if (isFieldDef(end) && end.bandPosition !== undefined) {
+        const typedEnd = {...end, type: 'temporal'};
+        encoding[channel2] = typedEnd;
+      }
+    }
     this.markDef = initMarkdef(markDef, encoding, config);
 
     this.size = initLayoutSize({
@@ -149,6 +161,16 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
 
   public axis(channel: PositionChannel): AxisInternal {
     return (this.specifiedAxes as any)[channel];
+  }
+
+  // Two explicit positions within one time unit use the original band boundaries.
+  public hasRectBandOffset(channel: ExtendedChannel, bandPosition: number): boolean {
+    return (
+      isRectBasedMark(this.mark) &&
+      isXorY(channel) &&
+      bandPosition !== 0.5 &&
+      channel !== timeUnitBandChannel(this.mark, this.encoding)
+    );
   }
 
   /**

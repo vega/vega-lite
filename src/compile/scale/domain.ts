@@ -10,7 +10,7 @@ import {
   MULTIDOMAIN_SORT_OP_INDEX as UNIONDOMAIN_SORT_OP_INDEX,
 } from '../../aggregate.js';
 import {isBinning, isBinParams, isParameterExtent} from '../../bin.js';
-import {getSecondaryRangeChannel, isScaleChannel, isXorY, ScaleChannel} from '../../channel.js';
+import {getSecondaryRangeChannel, isScaleChannel, ScaleChannel} from '../../channel.js';
 import {
   binRequiresRange,
   getBandPosition,
@@ -29,7 +29,7 @@ import {DataSourceType} from '../../data.js';
 import {DateTime} from '../../datetime.js';
 import {ExprRef} from '../../expr.js';
 import * as log from '../../log/index.js';
-import {isPathMark, isRectBasedMark} from '../../mark.js';
+import {isPathMark} from '../../mark.js';
 import {Domain, hasDiscreteDomain, isDomainUnionWith, isParameterDomain, ScaleConfig, ScaleType} from '../../scale.js';
 import {ParameterExtent} from '../../selection.js';
 import {DEFAULT_SORT_OP, EncodingSortField, isSortArray, isSortByEncoding, isSortField} from '../../sort.js';
@@ -361,7 +361,7 @@ function parseSingleChannelDomain(
       const data = model.requestDataName(dataSourceTypeForScaleDomain);
 
       const bandPosition = getBandPosition({fieldDef, fieldDef2, markDef, config});
-      const isRectWithOffset = isRectBasedMark(mark) && bandPosition !== 0.5 && isXorY(channel);
+      const isRectWithOffset = model.hasRectBandOffset(channel, bandPosition);
       return makeImplicit([
         {
           data,
