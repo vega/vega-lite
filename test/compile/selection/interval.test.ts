@@ -1,4 +1,6 @@
+import {parse, View} from 'vega';
 import {parseSelector} from 'vega-event-selector';
+import {compile} from '../../../src/compile/compile.js';
 import {assembleUnitSelectionSignals} from '../../../src/compile/selection/assemble.js';
 import interval, {GEO_INIT_TICK} from '../../../src/compile/selection/interval.js';
 import {parseUnitSelection} from '../../../src/compile/selection/parse.js';
@@ -1091,6 +1093,98 @@ describe('Interval Selections', () => {
           name: 'four_tuple',
           on: [{events: [{signal: 'four_latitude_1'}, {signal: GEO_INIT_TICK}], update}],
         });
+      });
+    });
+
+    it('builds brush marks that stay visible when geo interval store is empty', () => {
+      const marks = interval.marks(model, selCmpts['one'], [{hello: 'world'}]) as any[];
+      expect(marks).toHaveLength(3);
+      const [brushBg, originalMark, brushFg] = marks;
+      expect(originalMark).toEqual({hello: 'world'});
+
+      const expectedTest = 'data("one_store").length ? data("one_store")[0].unit === "" : true';
+      expect(brushBg.name).toBe('one_brush_bg');
+      expect(brushBg.encode.update.x[0].test).toBe(expectedTest);
+      expect(brushFg.name).toBe('one_brush');
+      expect(brushFg.encode.update.x[0].test).toBe(expectedTest);
+      expect(brushFg.encode.update.stroke[0].test).toBe(
+        'one_longitude_1[0] !== one_longitude_1[1] && one_latitude_1[0] !== one_latitude_1[1]',
+      );
+    });
+
+    it('preserves brush mark on map when no marks intersect selection (#9555)', async () => {
+      const {spec} = compile({
+        width: 400,
+        height: 300,
+        data: {values: [{lon: -122.4, lat: 37.7}]},
+        projection: {type: 'mercator'},
+        params: [{name: 'brush', select: {type: 'interval'}}],
+        mark: 'circle',
+        encoding: {
+          longitude: {field: 'lon', type: 'quantitative'},
+          latitude: {field: 'lat', type: 'quantitative'},
+        },
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'});
+      await view.runAsync();
+
+      // Simulate brushing an empty region on the map that contains no data points.
+      view.signal('brush_longitude', [100, 150]).signal('brush_latitude', [100, 150]);
+      await view.runAsync();
+
+      expect(view.data('brush_store')).toHaveLength(0);
+
+      const items = (markName: string) => {
+        const found: any[] = [];
+        const walk = (item: any) => {
+          if (!item) return;
+          if (item.mark?.name === markName) found.push(item);
+          if (Array.isArray(item.items)) item.items.forEach(walk);
+        };
+        walk((view.scenegraph() as unknown as {root: unknown}).root);
+        return found;
+      };
+
+      const [bgItem] = items('brush_brush_bg');
+      const [fgItem] = items('brush_brush');
+      expect({x: bgItem.x, x2: bgItem.x2, y: bgItem.y, y2: bgItem.y2}).toEqual({
+        x: 100,
+        x2: 150,
+        y: 100,
+        y2: 150,
+      });
+      expect({x: fgItem.x, x2: fgItem.x2, y: fgItem.y, y2: fgItem.y2, stroke: fgItem.stroke}).toEqual({
+        x: 100,
+        x2: 150,
+        y: 100,
+        y2: 150,
+        stroke: 'white',
+      });
+
+      // Clearing the brush still collapses the rect and clears its stroke.
+      view.signal('brush_longitude', [0, 0]).signal('brush_latitude', [0, 0]);
+      await view.runAsync();
+      const [clearedBg] = items('brush_brush_bg');
+      const [clearedFg] = items('brush_brush');
+      expect({x: clearedBg.x, x2: clearedBg.x2, y: clearedBg.y, y2: clearedBg.y2}).toEqual({
+        x: 0,
+        x2: 0,
+        y: 0,
+        y2: 0,
+      });
+      expect({
+        x: clearedFg.x,
+        x2: clearedFg.x2,
+        y: clearedFg.y,
+        y2: clearedFg.y2,
+        stroke: clearedFg.stroke,
+      }).toEqual({
+        x: 0,
+        x2: 0,
+        y: 0,
+        y2: 0,
+        stroke: null,
       });
     });
   });
