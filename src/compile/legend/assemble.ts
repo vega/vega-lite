@@ -155,6 +155,11 @@ export function assembleLegends(model: Model): VgLegend[] {
   const legendsByGroup: Record<string, LegendEntry[]> = {};
 
   for (const channel of util.keys(legendComponentIndex)) {
+    // A disabled legend must not suppress another channel's legend for the same field.
+    if (legendComponentIndex[channel].get('disable')) {
+      continue;
+    }
+
     const fieldKey = getFieldKeyForChannel(model, channel);
 
     const groupKey = getLegendGroupKey(fieldKey, channel);

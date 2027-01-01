@@ -99,6 +99,44 @@ describe('legend/assemble', () => {
     expect(legends[0].stroke).toBe('color');
   });
 
+  it('keeps the shape legend when the shared color legend is disabled in a layer', () => {
+    const model = parseLayerModel({
+      layer: [
+        {mark: 'line', encoding: {color: {field: 'cat', type: 'nominal', legend: null}}},
+        {
+          mark: 'point',
+          encoding: {
+            color: {field: 'cat', type: 'nominal'},
+            shape: {field: 'cat', type: 'nominal'},
+          },
+        },
+      ],
+    });
+    model.parseScale();
+    model.parseLegends();
+
+    const legends = model.assembleLegends();
+    expect(legends).toHaveLength(1);
+    expect(legends[0].shape).toBe('shape');
+    expect(legends[0].stroke).toBeUndefined();
+  });
+
+  it('keeps the color legend when the shape legend for the same field is disabled', () => {
+    const model = parseUnitModelWithScale({
+      mark: 'point',
+      encoding: {
+        color: {field: 'cat', type: 'nominal'},
+        shape: {field: 'cat', type: 'nominal', legend: null},
+      },
+    });
+    model.parseLegends();
+
+    const legends = model.assembleLegends();
+    expect(legends).toHaveLength(1);
+    expect(legends[0].stroke).toBe('color');
+    expect(legends[0].shape).toBeUndefined();
+  });
+
   it('merges legend of the same field and favor symbol legend over gradient', () => {
     const model = parseUnitModelWithScale({
       data: {
