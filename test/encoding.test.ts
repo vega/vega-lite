@@ -146,6 +146,59 @@ describe('encoding', () => {
     });
   });
 
+  describe('initEncoding with a secondary channel', () => {
+    it(
+      'should drop a secondary field without the main channel',
+      log.wrap((localLogger) => {
+        const secondaryChannels = [
+          ['x2', 'x', 'bar'],
+          ['y2', 'y', 'bar'],
+          ['theta2', 'theta', 'arc'],
+          ['radius2', 'radius', 'arc'],
+          ['latitude2', 'latitude', 'rule'],
+          ['longitude2', 'longitude', 'rule'],
+        ] as const;
+
+        for (const [channel, mainChannel, mark] of secondaryChannels) {
+          const encoding = initEncoding({[channel]: {field: 'a'}}, mark, true, defaultConfig);
+
+          expect(encoding).toEqual({});
+          expect(localLogger.warns.at(-1)).toEqual(
+            log.message.secondaryChannelWithoutMainChannel(channel, mainChannel),
+          );
+        }
+      }),
+    );
+
+    it(
+      'should drop a secondary field if the main channel has only a value',
+      log.wrap((localLogger) => {
+        const encoding = initEncoding({x: {value: 0}, x2: {field: 'a'}}, 'bar', true, defaultConfig);
+
+        expect(encoding).toEqual({x: {value: 0}});
+        expect(localLogger.warns[0]).toEqual(log.message.secondaryChannelWithoutMainChannel('x2', 'x'));
+      }),
+    );
+
+    it('should keep a secondary field if the main channel has a datum', () => {
+      const encoding = initEncoding({x: {datum: 0}, x2: {field: 'a'}}, 'bar', true, defaultConfig);
+
+      expect(encoding.x2).toEqual({field: 'a'});
+    });
+
+    it('should keep a secondary value or datum without the main channel', () => {
+      const encoding = initEncoding({x2: {value: 5}, y2: {datum: 1}}, 'bar', true, defaultConfig);
+
+      expect(encoding).toEqual({x2: {value: 5}, y2: {datum: 1, type: 'quantitative'}});
+    });
+
+    it('should keep theta2 if theta is specified with angle', () => {
+      const encoding = initEncoding({angle: {field: 'a'}, theta2: {field: 'b'}}, 'arc', true, defaultConfig);
+
+      expect(encoding.theta2).toEqual({field: 'b'});
+    });
+  });
+
   describe('extractTransformsFromEncoding', () => {
     it('should indlude axis in extracted encoding', () => {
       const encoding = extractTransformsFromEncoding(

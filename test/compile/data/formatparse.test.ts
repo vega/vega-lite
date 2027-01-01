@@ -88,6 +88,18 @@ describe('compile/data/formatparse', () => {
       expect(getImplicitFromEncoding(model)).toEqual({});
     });
 
+    it('should parse a secondary field with the type of the main datum', () => {
+      const model = parseUnitModel({
+        mark: 'bar',
+        encoding: {
+          x: {datum: {year: 2000}, type: 'temporal'},
+          x2: {field: 'a'},
+        },
+      });
+
+      expect(getImplicitFromEncoding(model)).toEqual({a: 'date'});
+    });
+
     it('should not parse the same field twice', () => {
       const model = parseFacetModel({
         data: {

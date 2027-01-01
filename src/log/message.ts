@@ -252,6 +252,10 @@ export function offsetEncodingScaleIgnored(channel: OffsetScaleChannel) {
   return `${channel} encoding has no scale, so specified scale is ignored.`;
 }
 
+export function secondaryChannelWithoutMainChannel(channel: ExtendedChannel, mainChannel: ExtendedChannel) {
+  return `${channel} dropped as it requires ${mainChannel} with a field or datum.`;
+}
+
 export function invalidEncodingChannel(channel: ExtendedChannel) {
   return `${channel}-encoding is dropped as ${channel} is not a valid encoding channel.`;
 }
