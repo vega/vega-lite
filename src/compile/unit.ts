@@ -342,6 +342,10 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
       // }
     }
 
+    if (mark.marks && !mark.from) {
+      mark.marks = mark.marks.map(this.correctDataNames);
+    }
+
     return mark;
   };
 

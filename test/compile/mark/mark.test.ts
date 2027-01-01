@@ -1,3 +1,5 @@
+import {parse, View} from 'vega';
+import {compile} from '../../../src/compile/compile.js';
 import {getSort, parseMarkGroups} from '../../../src/compile/mark/mark.js';
 import {UnitModel} from '../../../src/compile/unit.js';
 import {GEOSHAPE} from '../../../src/mark.js';
@@ -330,6 +332,81 @@ describe('Mark', () => {
       expect(update.cornerRadius).toEqual({value: 2});
       expect(update.cornerRadiusTopLeft).toBeUndefined();
       expect(update.cornerRadiusBottomRight).toBeUndefined();
+    });
+
+    it('should move clip to a view-level group instead of clipping the inner rect on stacked rounded bars', async () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: {
+          type: 'bar',
+          cornerRadius: 6,
+          clip: true,
+        },
+        encoding: {
+          x: {field: 'c', type: 'nominal'},
+          y: {field: 'v', type: 'quantitative', scale: {domain: [0, 30]}},
+          color: {field: 's', type: 'nominal'},
+        },
+      });
+
+      const markGroup = parseMarkGroups(model);
+      expect(markGroup).toHaveLength(1);
+      expect(markGroup[0].encode.update).toEqual({
+        width: {field: {group: 'width'}},
+        height: {field: {group: 'height'}},
+        clip: {value: true},
+      });
+
+      const stackGroup = markGroup[0].marks[0];
+      expect(stackGroup.from.facet.name).toBe('stack_group_main');
+      expect(stackGroup.encode.update.clip).toEqual({value: true});
+      const innerRect = stackGroup.marks[0].marks[0];
+      expect(innerRect.type).toBe('rect');
+      expect(innerRect.clip).toBeUndefined();
+
+      const vgSpec = compile({
+        width: 280,
+        height: 200,
+        data: {
+          values: [
+            {c: 'A', s: 'S1', v: 10},
+            {c: 'A', s: 'S2', v: 8},
+            {c: 'B', s: 'S1', v: 14},
+            {c: 'B', s: 'S2', v: 10},
+          ],
+        },
+        mark: {type: 'bar', cornerRadius: 6, clip: true},
+        encoding: {
+          x: {field: 'c', type: 'nominal'},
+          y: {field: 'v', type: 'quantitative', scale: {domain: [0, 30]}},
+          color: {field: 's', type: 'nominal'},
+        },
+      }).spec;
+      const view = new View(parse(vgSpec), {renderer: 'none'});
+      await view.runAsync();
+      const svg = await view.toSVG();
+      expect(svg).not.toContain('width="0"');
+      expect(svg).not.toContain('height="0"');
+    });
+
+    it('should also remove clip from the inner rect for horizontal stacked rounded bars', () => {
+      const model = parseUnitModelWithScaleAndLayoutSize({
+        mark: {
+          type: 'bar',
+          cornerRadiusEnd: 5,
+          clip: true,
+        },
+        encoding: {
+          x: {field: 'foo', type: 'quantitative', aggregate: 'sum'},
+          y: {field: 'bar', type: 'nominal'},
+          color: {field: 'series', type: 'nominal'},
+        },
+      });
+
+      const markGroup = parseMarkGroups(model);
+      expect(markGroup[0].encode.update.clip).toEqual({value: true});
+      const innerRect = markGroup[0].marks[0].marks[0].marks[0];
+      expect(innerRect.type).toBe('rect');
+      expect(innerRect.clip).toBeUndefined();
     });
 
     it('should not emit the raw markDef tooltip directive when the generated tooltip is empty', () => {

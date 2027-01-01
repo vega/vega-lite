@@ -225,37 +225,56 @@ function getGroupsForStackedBarWithCornerRadius(model: UnitModel, cornerRadiusEn
     groupUpdate.strokeOffset = {value: 0};
   }
 
-  return [
-    {
-      type: 'group',
-      from: {
-        facet: {
-          data: model.requestDataName(DataSourceType.Main),
-          name: STACK_GROUP_PREFIX + model.requestDataName(DataSourceType.Main),
-          groupby,
-          aggregate: {
-            fields: [
-              stackField({suffix: 'start'}),
-              stackField({suffix: 'start'}),
-              stackField({suffix: 'end'}),
-              stackField({suffix: 'end'}),
-            ],
-            ops: ['min', 'max', 'min', 'max'],
+  const clip = mark.clip;
+  delete mark.clip;
+
+  const stackGroup = {
+    type: 'group',
+    from: {
+      facet: {
+        data: model.requestDataName(DataSourceType.Main),
+        name: STACK_GROUP_PREFIX + model.requestDataName(DataSourceType.Main),
+        groupby,
+        aggregate: {
+          fields: [
+            stackField({suffix: 'start'}),
+            stackField({suffix: 'start'}),
+            stackField({suffix: 'end'}),
+            stackField({suffix: 'end'}),
+          ],
+          ops: ['min', 'max', 'min', 'max'],
+        },
+      },
+    },
+    encode: {
+      update: groupUpdate,
+    },
+    marks: [
+      {
+        type: 'group',
+        encode: {update: innerGroupUpdate},
+        marks: [mark],
+      },
+    ],
+  };
+
+  if (clip) {
+    return [
+      {
+        type: 'group',
+        encode: {
+          update: {
+            width: {field: {group: 'width'}},
+            height: {field: {group: 'height'}},
+            clip: {value: clip},
           },
         },
+        marks: [stackGroup],
       },
-      encode: {
-        update: groupUpdate,
-      },
-      marks: [
-        {
-          type: 'group',
-          encode: {update: innerGroupUpdate},
-          marks: [mark],
-        },
-      ],
-    },
-  ];
+    ];
+  }
+
+  return [stackGroup];
 }
 
 export function getSort(model: UnitModel): VgCompare {
