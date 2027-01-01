@@ -6,6 +6,7 @@ import {assembleLabelTitle} from '../../src/compile/header/assemble.js';
 import * as log from '../../src/log/index.js';
 import {DEFAULT_SPACING} from '../../src/spec/base.js';
 import {FacetFieldDef, FacetMapping} from '../../src/spec/facet.js';
+import {NormalizedFacetSpec, NormalizedUnitSpec} from '../../src/spec/index.js';
 import {ORDINAL} from '../../src/type.js';
 import {parseFacetModel, parseFacetModelWithScale} from '../util.js';
 
@@ -182,6 +183,87 @@ describe('FacetModel', () => {
       })[0];
 
       expect(columnHeader.title.text.signal).toBeTruthy();
+    });
+
+    describe('with independent scales in a layer', () => {
+      const x = {field: 'a', type: 'quantitative'} as const;
+      const b = {field: 'b', type: 'quantitative'} as const;
+      const c = {field: 'c', type: 'quantitative'} as const;
+      const facet = {field: 'd', type: 'nominal'} as const;
+      const resolve = {scale: {y: 'independent'}} as const;
+      const line = (y: typeof b | typeof c | {field: string; type: 'temporal'}): NormalizedUnitSpec => ({
+        mark: 'line',
+        encoding: {x, y},
+      });
+      const layer = [line(b), line(c)];
+
+      function assembleAxes(spec: NormalizedFacetSpec) {
+        const vgSpec = compile({data: {values: [{a: 1, b: 2, c: 3, d: 4}]}, ...spec}).spec;
+        // Vega throws if an axis refers to a scale that is not in scope.
+        expect(() => parse(vgSpec)).not.toThrow();
+
+        const mainAxes = (marks: any[]) =>
+          marks
+            .flatMap((mark) => mark.axes ?? [])
+            .filter((axis) => axis.labels !== false)
+            .map(({scale, orient}) => `${scale} ${orient}`);
+        return {
+          cell: mainAxes(vgSpec.marks.filter(({name}) => name === 'cell')),
+          header: mainAxes(vgSpec.marks.filter(({name}) => name !== 'cell')),
+        };
+      }
+
+      it.each([
+        ['facet', facet],
+        ['column', {column: facet}],
+        ['row', {row: facet}],
+      ])('keeps their axes in the cells for %s', (_, facetMapping) => {
+        const {cell, header} = assembleAxes({facet: facetMapping, spec: {layer, resolve}});
+        expect(cell).toEqual(['child_layer_0_y left', 'child_layer_1_y right']);
+        expect(header).toEqual(['x bottom']);
+      });
+
+      it('keeps their axes in the cells for x', () => {
+        const {cell, header} = assembleAxes({
+          facet: {row: facet},
+          spec: {
+            layer: [
+              {mark: 'point', encoding: {x, y: b}},
+              {mark: 'point', encoding: {x: c, y: b}},
+            ],
+            resolve: {scale: {x: 'independent'}},
+          },
+        });
+        expect(cell).toEqual(['child_layer_0_x bottom', 'child_layer_1_x top']);
+        expect(header).toEqual(['y left']);
+      });
+
+      it('keeps their axes in the cells if the layer is nested in another layer', () => {
+        const {cell, header} = assembleAxes({
+          facet: {column: facet},
+          spec: {layer: [{layer, resolve}, line(b)]},
+        });
+        expect(cell).toEqual(['child_layer_0_layer_0_y left', 'child_layer_0_layer_1_y right']);
+        expect(header).toEqual(['y left', 'x bottom']);
+      });
+
+      it('keeps their axes in the cells if the scale types cannot be merged', () => {
+        const {cell, header} = assembleAxes({
+          facet: {column: facet},
+          spec: {layer: [line(b), line({field: 'c', type: 'temporal'})]},
+        });
+        expect(cell).toEqual(['child_layer_0_y left', 'child_layer_1_y right']);
+        expect(header).toEqual(['x bottom']);
+      });
+
+      it('still shares the axes of the other layers', () => {
+        const {cell, header} = assembleAxes({
+          facet: {column: facet},
+          spec: {layer: [line(b), {layer: [{mark: 'rule', encoding: {x}}], resolve}]},
+        });
+        expect(cell).toEqual([]);
+        expect(header).toEqual(['y left', 'x bottom']);
+      });
     });
   });
 
