@@ -142,7 +142,7 @@ export function assembleLabelTitle(
     text: {
       signal: labelExpr
         ? replaceAll(
-            replaceAll(labelExpr, 'datum.label', titleTextExpr),
+            replaceAll(labelExpr, 'datum.label', `(${titleTextExpr})`),
             'datum.value',
             vgField(facetFieldDef, {expr: 'parent'}),
           )
