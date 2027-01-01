@@ -1,6 +1,6 @@
 import {QuantileTransform as VgQuantileTransform} from 'vega';
 import {QuantileTransform} from '../../transform.js';
-import {duplicate, hash} from '../../util.js';
+import {duplicate, hash, unique} from '../../util.js';
 import {DataFlowNode} from './dataflow.js';
 
 /**
@@ -19,6 +19,10 @@ export class QuantileTransformNode extends DataFlowNode {
     this.transform = duplicate(transform); // duplicate to prevent side effects
     const specifiedAs = this.transform.as ?? [undefined, undefined];
     this.transform.as = [specifiedAs[0] ?? 'prob', specifiedAs[1] ?? 'value'];
+  }
+
+  public addDimensions(fields: readonly string[]) {
+    this.transform.groupby = unique((this.transform.groupby ?? []).concat(fields), (d) => d);
   }
 
   public dependentFields() {

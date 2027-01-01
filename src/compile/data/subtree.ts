@@ -1,9 +1,11 @@
 import {DataSourceType} from '../../data.js';
+import {fieldIntersection} from '../../util.js';
 import {AggregateNode} from './aggregate.js';
 import {DataFlowNode, OutputNode} from './dataflow.js';
 import {FacetNode} from './facet.js';
 import {JoinAggregateTransformNode} from './joinaggregate.js';
 import {FACET_SCALE_PREFIX} from './optimize.js';
+import {QuantileTransformNode} from './quantile.js';
 import {StackNode} from './stack.js';
 import {WindowTransformNode} from './window.js';
 
@@ -24,7 +26,8 @@ function cloneSubtree(facet: FacetNode) {
         copy instanceof AggregateNode ||
         copy instanceof StackNode ||
         copy instanceof WindowTransformNode ||
-        copy instanceof JoinAggregateTransformNode
+        copy instanceof JoinAggregateTransformNode ||
+        copy instanceof QuantileTransformNode
       ) {
         copy.addDimensions(facet.fields);
       }
@@ -44,6 +47,10 @@ function cloneSubtree(facet: FacetNode) {
  * Checks whether facet node can swap with the given child to move further down the dataflow.
  */
 function canMoveFacetBelow(facet: FacetNode, child: DataFlowNode): boolean {
+  if (child instanceof QuantileTransformNode) {
+    // A quantile output may overwrite a field needed to split or sort the facets.
+    return facet.canMoveBelowAggregate && !fieldIntersection(child.producedFields(), facet.dependentFields());
+  }
   if (child instanceof OutputNode) {
     return false;
   }
@@ -63,7 +70,9 @@ export function moveFacetDown(node: DataFlowNode) {
       // move down until we hit a fork, an output node, or an aggregate that would break sorting
       const child = node.children[0];
 
-      if (
+      if (child instanceof QuantileTransformNode) {
+        child.addDimensions([...node.fields, ...node.sortIndexFields]);
+      } else if (
         child instanceof AggregateNode ||
         child instanceof StackNode ||
         child instanceof WindowTransformNode ||
