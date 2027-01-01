@@ -1,3 +1,4 @@
+import {NormalizedLayerSpec, NormalizedUnitSpec} from '../../../src/spec/index.js';
 import {parseModelWithScaleAndLayoutSize, parseUnitModelWithScaleAndLayoutSize} from '../../util.js';
 
 describe('compile/layout', () => {
@@ -90,6 +91,35 @@ describe('compile/layout', () => {
 
       expect(model.component.layoutSize.get('width')).toBe('step');
       expect(model.component.layoutSize.get('height')).toBe('step');
+    });
+  });
+
+  describe('parseLayerLayoutSize', () => {
+    it('should ignore layers without a scale if the scales are independent', () => {
+      const rule: NormalizedUnitSpec = {mark: 'rule', encoding: {x: {datum: 2, type: 'quantitative'}}};
+      const line: NormalizedUnitSpec = {
+        mark: 'line',
+        encoding: {x: {field: 'a', type: 'quantitative'}, y: {field: 'b', type: 'quantitative'}},
+      };
+
+      const layers: NormalizedLayerSpec['layer'][] = [
+        [line, line, rule],
+        [rule, line, line],
+        [line, line, {layer: [rule, rule]}],
+      ];
+      for (const layer of layers) {
+        const model = parseModelWithScaleAndLayoutSize({
+          data: {values: []},
+          layer,
+          resolve: {scale: {y: 'independent'}},
+        });
+
+        expect(model.component.layoutSize.get('height')).toBe(300);
+        for (const child of model.children) {
+          expect(child.component.layoutSize.get('height')).toBe('merged');
+          expect(child.getSizeSignalRef('height')).toEqual({signal: 'height'});
+        }
+      }
     });
   });
 

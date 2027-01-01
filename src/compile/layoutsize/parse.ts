@@ -1,10 +1,10 @@
-import {getPositionScaleChannel, getSizeChannel, POSITION_SCALE_CHANNELS} from '../../channel.js';
+import {getPositionScaleChannel, getSizeChannel, PositionScaleChannel, POSITION_SCALE_CHANNELS} from '../../channel.js';
 import {getViewConfigContinuousSize, getViewConfigDiscreteSize} from '../../config.js';
 import {hasDiscreteDomain} from '../../scale.js';
 import {isStep} from '../../spec/base.js';
 import {isVgRangeStep} from '../../vega.schema.js';
 import {ConcatModel} from '../concat.js';
-import {Model} from '../model.js';
+import {isLayerModel, Model} from '../model.js';
 import {defaultScaleResolve} from '../resolve.js';
 import {Explicit, mergeValuesWithExplicit} from '../split.js';
 import {UnitModel} from '../unit.js';
@@ -51,12 +51,18 @@ function parseNonUnitLayoutSizeForChannel(model: Model, layoutSizeType: LayoutSi
   const channel = getPositionScaleChannel(sizeType);
   const resolve = model.component.resolve;
   const layoutSizeCmpt = model.component.layoutSize;
+  const scaleResolve = resolve.scale[channel] ?? defaultScaleResolve(channel, model);
+
+  let children = model.children;
+  if (isLayerModel(model) && children.some((child) => hasScale(child, channel))) {
+    // Layers without the scale (e.g. rules) span the size of the other layers.
+    children = children.filter((child) => hasScale(child, channel));
+  }
 
   let mergedSize: Explicit<LayoutSize>;
   // Try to merge layout size
-  for (const child of model.children) {
+  for (const child of children) {
     const childSize = child.component.layoutSize.getWithExplicit(sizeType);
-    const scaleResolve = resolve.scale[channel] ?? defaultScaleResolve(channel, model);
     if (scaleResolve === 'independent' && childSize.value === 'step') {
       // Do not merge independent scales with range-step as their size depends
       // on the scale domains, which can be different between scales.
@@ -90,6 +96,10 @@ function parseNonUnitLayoutSizeForChannel(model: Model, layoutSizeType: LayoutSi
       value: undefined,
     });
   }
+}
+
+function hasScale(model: Model, channel: PositionScaleChannel): boolean {
+  return !!model.component.scales[channel] || model.children.some((child) => hasScale(child, channel));
 }
 
 export function parseUnitLayoutSize(model: UnitModel) {
