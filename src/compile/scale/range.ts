@@ -1,5 +1,5 @@
 import {RangeScheme, SignalRef} from 'vega';
-import {isArray, isNumber, isObject} from 'vega-util';
+import {isArray, isNumber, isObject, isString} from 'vega-util';
 import {isBinning} from '../../bin.js';
 import {
   ANGLE,
@@ -137,6 +137,10 @@ export function parseRangeForChannel(channel: ScaleChannel, model: UnitModel): E
         switch (property) {
           case 'range': {
             const range = specifiedScale.range;
+            if (isString(range) && specifiedScale.scheme !== undefined) {
+              // A named range (e.g., "diverging") only picks a default scheme, so an explicit scheme takes precedence.
+              continue;
+            }
             if (isArray(range)) {
               if (isXorY(channel)) {
                 return makeExplicit(
