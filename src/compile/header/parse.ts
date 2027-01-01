@@ -2,12 +2,12 @@ import {AxisOrient, SignalRef} from 'vega';
 import {isArray} from 'vega-util';
 import {FacetChannel, FACET_CHANNELS} from '../../channel.js';
 import {title as fieldDefTitle} from '../../channeldef.js';
-import {contains, getFirstDefined} from '../../util.js';
+import {contains} from '../../util.js';
 import {isSignalRef} from '../../vega.schema.js';
 import {assembleAxis} from '../axis/assemble.js';
 import {FacetModel} from '../facet.js';
 import {parseGuideResolve} from '../resolve.js';
-import {getHeaderProperty} from './common.js';
+import {getHeaderProperty, hasHeaderLabels} from './common.js';
 import {HeaderChannel, HeaderComponent} from './component.js';
 
 export function getHeaderType(orient: AxisOrient | SignalRef) {
@@ -48,8 +48,7 @@ function parseFacetHeader(model: FacetModel, channel: FacetChannel) {
 
     const labelOrient = getHeaderProperty('labelOrient', fieldDef.header, config, channel);
 
-    const labels =
-      fieldDef.header !== null ? getFirstDefined(fieldDef.header?.labels, config.header.labels, true) : false;
+    const labels = hasHeaderLabels(fieldDef.header, config, channel);
     const headerType = contains(['bottom', 'right'], labelOrient) ? 'footer' : 'header';
 
     component.layoutHeaders[channel] = {

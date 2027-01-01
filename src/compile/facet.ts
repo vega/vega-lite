@@ -18,7 +18,7 @@ import {sortArrayIndexField} from './data/calculate.js';
 import {facetLookupKeyExpr, facetLookupKeyFieldName, isCrossedFacetWithCustomSort} from './data/facet.js';
 import {parseData} from './data/parse.js';
 import {assembleLabelTitle} from './header/assemble.js';
-import {getHeaderChannel, getHeaderProperty} from './header/common.js';
+import {getHeaderChannel, getHeaderProperty, hasHeaderLabels} from './header/common.js';
 import {HEADER_CHANNELS, HEADER_TYPES} from './header/component.js';
 import {parseFacetHeaders} from './header/parse.js';
 import {parseChildrenLayoutSize} from './layoutsize/parse.js';
@@ -398,7 +398,7 @@ export class FacetModel extends ModelWithField<EncodingFacetMapping<string, Sign
 
   private assembleLabelTitle() {
     const {facet, config} = this;
-    if (facet.facet) {
+    if (facet.facet && hasHeaderLabels(facet.facet.header, config, 'facet')) {
       // Facet always uses title to display labels
       return assembleLabelTitle(facet.facet, 'facet', config);
     }
@@ -409,8 +409,8 @@ export class FacetModel extends ModelWithField<EncodingFacetMapping<string, Sign
     };
 
     for (const channel of HEADER_CHANNELS) {
-      if (facet[channel]) {
-        const labelOrient = getHeaderProperty('labelOrient', facet[channel]?.header, config, channel);
+      if (facet[channel] && hasHeaderLabels(facet[channel].header, config, channel)) {
+        const labelOrient = getHeaderProperty('labelOrient', facet[channel].header, config, channel);
         if (ORTHOGONAL_ORIENT[channel].includes(labelOrient)) {
           // Row/Column with orthogonal labelOrient must use title to display labels
           return assembleLabelTitle(facet[channel], channel, config);
