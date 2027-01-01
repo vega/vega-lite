@@ -406,6 +406,40 @@ describe('normalize()', () => {
       });
     });
 
+    it('passes shared sort-only order to children of layer', () => {
+      const output = normalize(
+        {
+          data: {url: 'data/population.json'},
+          encoding: {
+            x: {field: 'a', type: 'quantitative'},
+            order: {sort: 'descending'},
+          },
+          layer: [{mark: 'area'}, {mark: 'line', encoding: {order: {field: 'b', type: 'quantitative'}}}],
+        },
+        defaultConfig,
+      );
+
+      expect(output).toEqual({
+        data: {url: 'data/population.json'},
+        layer: [
+          {
+            mark: 'area',
+            encoding: {
+              x: {field: 'a', type: 'quantitative'},
+              order: {sort: 'descending'},
+            },
+          },
+          {
+            mark: 'line',
+            encoding: {
+              x: {field: 'a', type: 'quantitative'},
+              order: {field: 'b', type: 'quantitative', sort: 'descending'},
+            },
+          },
+        ],
+      });
+    });
+
     it(
       'correctly overrides shared projection and throws warnings',
       log.wrap((localLogger: LocalLogger) => {
