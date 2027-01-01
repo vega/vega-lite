@@ -21,7 +21,7 @@ import {Step} from '../spec/base.js';
 import {NormalizedUnitSpec} from '../spec/unit.js';
 import {TitleParams} from '../title.js';
 import {AggregatedFieldDef, CalculateTransform, Transform} from '../transform.js';
-import {accessWithDatumToUnescapedPath, replaceAll, titleCase} from '../util.js';
+import {accessWithDatumToUnescapedPath, removePathFromField, replaceAll, titleCase} from '../util.js';
 import {CompositeMarkNormalizer} from './base.js';
 import {
   compositeMarkContinuousAxis,
@@ -438,6 +438,7 @@ function errorBarAggregationAndCalculation<
   let errorBarSpecificAggregate: AggregatedFieldDef[] = [];
   let postAggregateCalculates: CalculateTransform[] = [];
   const continuousFieldName: string = continuousAxisChannelDef.field;
+  const aliasedFieldName = removePathFromField(continuousFieldName);
 
   let tooltipSummary: CompositeMarkTooltipSummary[];
   let tooltipTitleWithFieldName = false;
@@ -458,18 +459,18 @@ function errorBarAggregationAndCalculation<
 
     if (extent === 'stderr' || extent === 'stdev') {
       errorBarSpecificAggregate = [
-        {op: extent, field: continuousFieldName, as: `extent_${continuousFieldName}`},
-        {op: center, field: continuousFieldName, as: `center_${continuousFieldName}`},
+        {op: extent, field: continuousFieldName, as: `extent_${aliasedFieldName}`},
+        {op: center, field: continuousFieldName, as: `center_${aliasedFieldName}`},
       ];
 
       postAggregateCalculates = [
         {
-          calculate: `${accessWithDatumToUnescapedPath(`center_${continuousFieldName}`)} + ${accessWithDatumToUnescapedPath(`extent_${continuousFieldName}`)}`,
-          as: `upper_${continuousFieldName}`,
+          calculate: `${accessWithDatumToUnescapedPath(`center_${aliasedFieldName}`)} + ${accessWithDatumToUnescapedPath(`extent_${aliasedFieldName}`)}`,
+          as: `upper_${aliasedFieldName}`,
         },
         {
-          calculate: `${accessWithDatumToUnescapedPath(`center_${continuousFieldName}`)} - ${accessWithDatumToUnescapedPath(`extent_${continuousFieldName}`)}`,
-          as: `lower_${continuousFieldName}`,
+          calculate: `${accessWithDatumToUnescapedPath(`center_${aliasedFieldName}`)} - ${accessWithDatumToUnescapedPath(`extent_${aliasedFieldName}`)}`,
+          as: `lower_${aliasedFieldName}`,
         },
       ];
 
@@ -494,9 +495,9 @@ function errorBarAggregationAndCalculation<
       }
 
       errorBarSpecificAggregate = [
-        {op: lowerExtentOp, field: continuousFieldName, as: `lower_${continuousFieldName}`},
-        {op: upperExtentOp, field: continuousFieldName, as: `upper_${continuousFieldName}`},
-        {op: centerOp, field: continuousFieldName, as: `center_${continuousFieldName}`},
+        {op: lowerExtentOp, field: continuousFieldName, as: `lower_${aliasedFieldName}`},
+        {op: upperExtentOp, field: continuousFieldName, as: `upper_${aliasedFieldName}`},
+        {op: centerOp, field: continuousFieldName, as: `center_${aliasedFieldName}`},
       ];
 
       tooltipSummary = [
@@ -530,28 +531,28 @@ function errorBarAggregationAndCalculation<
       postAggregateCalculates = [
         {
           calculate: accessWithDatumToUnescapedPath(continuousAxisChannelDef2.field),
-          as: `upper_${continuousFieldName}`,
+          as: `upper_${aliasedFieldName}`,
         },
-        {calculate: accessWithDatumToUnescapedPath(continuousFieldName), as: `lower_${continuousFieldName}`},
+        {calculate: accessWithDatumToUnescapedPath(continuousFieldName), as: `lower_${aliasedFieldName}`},
       ];
     } else if (inputType === 'aggregated-error') {
       tooltipSummary = [{fieldPrefix: '', titlePrefix: continuousFieldName}];
       postAggregateCalculates = [
         {
           calculate: `${accessWithDatumToUnescapedPath(continuousFieldName)} + ${accessWithDatumToUnescapedPath(continuousAxisChannelDefError.field)}`,
-          as: `upper_${continuousFieldName}`,
+          as: `upper_${aliasedFieldName}`,
         },
       ];
 
       if (continuousAxisChannelDefError2) {
         postAggregateCalculates.push({
           calculate: `${accessWithDatumToUnescapedPath(continuousFieldName)} + ${accessWithDatumToUnescapedPath(continuousAxisChannelDefError2.field)}`,
-          as: `lower_${continuousFieldName}`,
+          as: `lower_${aliasedFieldName}`,
         });
       } else {
         postAggregateCalculates.push({
           calculate: `${accessWithDatumToUnescapedPath(continuousFieldName)} - ${accessWithDatumToUnescapedPath(continuousAxisChannelDefError.field)}`,
-          as: `lower_${continuousFieldName}`,
+          as: `lower_${aliasedFieldName}`,
         });
       }
     }

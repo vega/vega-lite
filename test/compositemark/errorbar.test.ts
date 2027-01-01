@@ -70,6 +70,53 @@ describe('normalizeErrorBar with raw data input', () => {
     });
   });
 
+  it.each([
+    {
+      extent: 'stderr' as const,
+      transform: [
+        {
+          aggregate: [
+            {op: 'stderr', field: 'three\\.four', as: 'extent_three.four'}, // aliases should be unescaped
+            {op: 'mean', field: 'three\\.four', as: 'center_three.four'},
+          ],
+          groupby: ['one\\.two'], // field reference should be escaped
+        },
+        {calculate: "datum['center_three.four'] + datum['extent_three.four']", as: 'upper_three.four'},
+        {calculate: "datum['center_three.four'] - datum['extent_three.four']", as: 'lower_three.four'},
+      ],
+    },
+    {
+      extent: 'iqr' as const,
+      transform: [
+        {
+          aggregate: [
+            {op: 'q1', field: 'three\\.four', as: 'lower_three.four'},
+            {op: 'q3', field: 'three\\.four', as: 'upper_three.four'},
+            {op: 'median', field: 'three\\.four', as: 'center_three.four'},
+          ],
+          groupby: ['one\\.two'],
+        },
+      ],
+    },
+  ])('should produce correct aliases for escaped field names with extent $extent', ({extent, transform}) => {
+    const output = normalize(
+      {
+        data: {url: 'data/population.json'},
+        mark: {type: 'errorbar', extent},
+        encoding: {
+          x: {field: 'one\\.two', type: 'ordinal'},
+          y: {field: 'three\\.four', type: 'quantitative'},
+        },
+      },
+      defaultConfig,
+    );
+
+    assertIsUnitSpec(output);
+    expect(output.transform).toEqual(transform);
+    expect(output.encoding.y).toEqual({field: 'lower_three\\.four', type: 'quantitative', title: 'three\\.four'});
+    expect(output.encoding.y2).toEqual({field: 'upper_three\\.four'});
+  });
+
   it('should produce an error if both axes have aggregate errorbar', () => {
     expect(() => {
       normalize(
@@ -1046,6 +1093,34 @@ describe('normalizeErrorBar with aggregated error input', () => {
       {field: 'lower_people', title: 'people - people_error', type: 'quantitative'},
       {field: 'age', type: 'ordinal'},
     ]);
+  });
+
+  it.each([
+    {name: 'upper and lower values', encoding: {y2: {field: 'people\\.max'}}},
+    {name: 'error values', encoding: {yError: {field: 'people\\.error'}}},
+    {
+      name: 'asymmetric error values',
+      encoding: {yError: {field: 'people\\.error'}, yError2: {field: 'people\\.error2'}},
+    },
+  ])('should produce unescaped aliases for escaped field names with pre-aggregated $name', ({encoding}) => {
+    const outputSpec = normalize(
+      {
+        data,
+        mark,
+        encoding: {
+          x: {field: 'age', type: 'ordinal'},
+          y: {field: 'people\\.min', type: 'quantitative'},
+          ...encoding,
+        },
+      },
+      defaultConfig,
+    );
+
+    assertIsUnitSpec(outputSpec);
+
+    expect(outputSpec.transform.filter(isCalculate).map((t) => t.as)).toEqual(['upper_people.min', 'lower_people.min']);
+    expect(outputSpec.encoding.y).toMatchObject({field: 'lower_people\\.min'});
+    expect(outputSpec.encoding.y2).toEqual({field: 'upper_people\\.min'});
   });
 
   it('should produce a correct tooltip title for errorbar with pre-aggregated error values', () => {
