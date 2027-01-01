@@ -568,6 +568,64 @@ describe('FacetModel', () => {
       });
     });
 
+    it('should pivot each facet independently', async () => {
+      const {spec} = compile({
+        data: {
+          values: [
+            {region: 'A', category: 'sales', amount: 2},
+            {region: 'B', category: 'sales', amount: 3},
+          ],
+        },
+        facet: {column: {field: 'region', type: 'nominal', sort: ['B', 'A']}},
+        spec: {
+          transform: [{pivot: 'category', value: 'amount'}],
+          mark: 'text',
+          encoding: {text: {field: 'sales', type: 'quantitative'}},
+        },
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'});
+      await view.runAsync();
+      const {cells} = getFacetLayoutItems(view);
+      expect(cells.map((item) => item.datum.region)).toEqual(['B', 'A']);
+    });
+
+    it('keeps a pivot with a limit inside the facet', async () => {
+      const {spec} = compile({
+        data: {
+          values: [
+            {region: 'A', category: 'x', amount: 10},
+            {region: 'A', category: 'y', amount: 20},
+            {region: 'B', category: 'y', amount: 30},
+            {region: 'B', category: 'z', amount: 40},
+          ],
+        },
+        facet: {column: {field: 'region', type: 'nominal'}},
+        spec: {
+          transform: [{pivot: 'category', value: 'amount', limit: 1}],
+          mark: 'text',
+          encoding: {text: {field: 'y', type: 'quantitative'}},
+        },
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'});
+      await view.runAsync();
+      const markDatums: Record<string, unknown>[] = [];
+      const collect = (item: any) => {
+        if (!item) {
+          return;
+        }
+        if (item.mark?.name === 'child_marks' && item.datum) {
+          markDatums.push(item.datum);
+        }
+        for (const child of item.items ?? []) {
+          collect(child);
+        }
+      };
+      collect((view.scenegraph() as unknown as {root: unknown}).root);
+      expect(markDatums).toEqual([expect.objectContaining({x: 10}), expect.objectContaining({y: 30})]);
+    });
+
     it('should create one crossed facet tuple per row-column pair at runtime', async () => {
       const {spec} = compile({
         data: {
