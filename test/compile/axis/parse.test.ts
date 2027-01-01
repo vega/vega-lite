@@ -57,6 +57,23 @@ describe('Axis', () => {
       expect(axisComponent['x'][0].implicit.labelAlign).toBe('right');
     });
 
+    it.each([0, 45, -90, {signal: 'angle'}])('should prefer axis.titleAngle = %j over config', (titleAngle) => {
+      const model = parseUnitModelWithScale({
+        mark: 'point',
+        encoding: {
+          y: {
+            field: 'a',
+            type: 'quantitative',
+            axis: {titleAngle},
+          },
+        },
+        config: {axisY: {titleAngle: 30}},
+      });
+      const axisComponent = parseUnitAxes(model);
+      expect(axisComponent['y']).toHaveLength(1);
+      expect(axisComponent['y'][0].explicit.titleAngle).toEqual(titleAngle);
+    });
+
     it('should produce grid, orient, tickCount, labelExpr in the component when axis config is specified.', () => {
       const model = parseUnitModelWithScale({
         mark: 'point',

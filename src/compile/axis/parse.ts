@@ -182,7 +182,6 @@ function isExplicit<T extends string | number | boolean | unknown>(
   axis = axis || {};
 
   switch (property) {
-    case 'titleAngle':
     case 'labelAngle':
       return value === (isSignalRef(axis.labelAngle) ? axis.labelAngle : normalizeAngle(axis.labelAngle));
     case 'values':
