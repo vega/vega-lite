@@ -256,9 +256,14 @@ export function logicalExpr<T>(op: LogicalComposition<T>, cb: (...args: readonly
   if (isLogicalNot(op)) {
     return `!(${logicalExpr(op.not, cb)})`;
   } else if (isLogicalAnd(op)) {
-    return `(${op.and.map((and: LogicalComposition<T>) => logicalExpr(and, cb)).join(') && (')})`;
+    // An empty `and` is true and an empty `or` is false, like `[].every()` and `[].some()`.
+    return op.and.length === 0
+      ? 'true'
+      : `(${op.and.map((and: LogicalComposition<T>) => logicalExpr(and, cb)).join(') && (')})`;
   } else if (isLogicalOr(op)) {
-    return `(${op.or.map((or: LogicalComposition<T>) => logicalExpr(or, cb)).join(') || (')})`;
+    return op.or.length === 0
+      ? 'false'
+      : `(${op.or.map((or: LogicalComposition<T>) => logicalExpr(or, cb)).join(') || (')})`;
   } else {
     return cb(op);
   }
