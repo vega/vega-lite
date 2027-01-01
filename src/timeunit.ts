@@ -326,7 +326,7 @@ export function fieldExpr(
 
   let lastTimeUnit: TimeUnit;
 
-  const dateExpr: DateTimeExpr = {};
+  const dateExpr: DateTimeExpr = utc ? {utc: true} : {};
 
   for (const part of TIMEUNIT_PARTS) {
     if (containsTimeUnit(fullTimeUnit, part)) {
