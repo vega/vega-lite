@@ -540,12 +540,7 @@ export interface TickThicknessMixins {
 }
 
 export interface GenericMarkDef<M> {
-  /**
-   * The mark type. This could a primitive mark type
-   * (one of `"bar"`, `"circle"`, `"square"`, `"tick"`, `"line"`,
-   * `"area"`, `"point"`, `"geoshape"`, `"rule"`, and `"text"`)
-   * or a composite mark type (`"boxplot"`, `"errorband"`, `"errorbar"`).
-   */
+  /** The mark type. */
   type: M;
 }
 
@@ -626,6 +621,9 @@ export interface MarkDef<M extends string | Mark = Mark, ES extends ExprRef | Si
       'startAngle' | 'endAngle' | 'width' | 'height'
     >,
     MarkDefMixins<ES> {
+  /** The primitive mark type. */
+  type: M;
+
   // Omit startAngle/endAngle since we use theta/theta2 from Vega-Lite schema to avoid confusion
   // We still support start/endAngle  only in config, just in case people use Vega config with Vega-Lite.
 
