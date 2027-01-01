@@ -1,4 +1,6 @@
+import {parse, View} from 'vega';
 import {BIN_RANGE_DELIMITER} from '../../../../src/compile/common.js';
+import {compile} from '../../../../src/compile/compile.js';
 import {tooltip, tooltipRefForEncoding} from '../../../../src/compile/mark/encode/index.js';
 import {defaultConfig} from '../../../../src/config.js';
 import * as log from '../../../../src/log/index.js';
@@ -13,6 +15,26 @@ function filteredTooltipSignal(field: string, test: string) {
 
 describe('compile/mark/encode/tooltip', () => {
   describe('tooltip', () => {
+    it.each([
+      ['bar', 'month', 2, 'Jan – Feb'],
+      ['point', 'utcyearmonth', 3, 'Jan 2024 – Mar 2024'],
+    ] as const)('shows the first and last units in a %s tooltip for %s with step %i', (type, unit, step, range) => {
+      const {spec} = compile({
+        data: {values: [{date: '2024-01-15'}, {date: '2024-02-15'}]},
+        mark: {type, tooltip: true},
+        encoding: {
+          x: {field: 'date', timeUnit: {unit, step}, title: 'Period'},
+          y: {aggregate: 'count', title: 'Records'},
+        },
+      });
+
+      const view = new View(parse(spec), {renderer: 'none'}).run();
+      expect(view.data('marks')).toMatchObject([
+        {tooltip: {Period: range, Records: '2'}, description: expect.stringContaining(range)},
+      ]);
+      view.finalize();
+    });
+
     it('generates tooltip object signal for all encoding fields', () => {
       const model = parseUnitModelWithScaleAndLayoutSize({
         mark: 'point',
