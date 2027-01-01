@@ -1,5 +1,7 @@
 import {LegendOrient} from 'vega';
 import * as properties from '../../../src/compile/legend/properties.js';
+import {NormalizedLayerSpec, NormalizedUnitSpec} from '../../../src/spec/index.js';
+import {parseModelWithScaleAndLayoutSize} from '../../util.js';
 
 describe('compile/legend', () => {
   describe('defaultDirection()', () => {
@@ -124,6 +126,42 @@ describe('compile/legend', () => {
     it('return the value of the shape encoding', () => {
       const overlap = properties.defaultSymbolType('point', 'color', {value: 'triangle'}, undefined);
       expect(overlap).toBe('triangle');
+    });
+  });
+
+  describe('defaultGradientLength()', () => {
+    const unit: NormalizedUnitSpec = {
+      mark: 'rect',
+      encoding: {
+        x: {field: 'a', type: 'nominal'},
+        y: {field: 'b', type: 'nominal'},
+        color: {field: 'c', type: 'quantitative'},
+      },
+    };
+
+    function facetGradientLength(child: NormalizedUnitSpec | NormalizedLayerSpec, scale: 'shared' | 'independent') {
+      const model = parseModelWithScaleAndLayoutSize({
+        data: {values: []},
+        facet: {field: 'f', type: 'nominal'},
+        spec: child,
+        resolve: {scale: {y: scale}},
+      });
+      model.parseLegends();
+      return model.component.legends.color.get('gradientLength');
+    }
+
+    it('should return the max length for an independent step size in a facet', () => {
+      expect(facetGradientLength(unit, 'independent')).toBe(200);
+    });
+
+    it('should return the max length for an independent step size in a layer in a facet', () => {
+      expect(facetGradientLength({layer: [unit]}, 'independent')).toBe(200);
+      expect(facetGradientLength({layer: [{layer: [unit]}]}, 'independent')).toBe(200);
+    });
+
+    it('should use the plot size for a shared scale in a facet', () => {
+      expect(facetGradientLength(unit, 'shared')).toEqual({signal: 'clamp(child_height, 64, 200)'});
+      expect(facetGradientLength({layer: [unit]}, 'shared')).toEqual({signal: 'clamp(child_height, 64, 200)'});
     });
   });
 });
