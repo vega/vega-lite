@@ -133,16 +133,20 @@ function potentialStackedChannel(
   return undefined;
 }
 
-function getDimensionChannel(channel: 'x' | 'y' | 'theta' | 'radius') {
-  switch (channel) {
+function getDimensionChannels(
+  fieldChannel: StackProperties['fieldChannel'],
+  encoding: Encoding<string>,
+): StackProperties['groupbyChannels'] {
+  switch (fieldChannel) {
     case 'x':
-      return 'y';
+      return ['y', 'yOffset'];
     case 'y':
-      return 'x';
+      return ['x', 'xOffset'];
+    // An unbinned quantitative polar channel controls each arc's extent within the stack.
     case 'theta':
-      return 'radius';
+      return isUnbinnedQuantitative(encoding.radius) ? [] : ['radius'];
     case 'radius':
-      return 'theta';
+      return isUnbinnedQuantitative(encoding.theta) ? [] : ['theta'];
   }
 }
 
@@ -178,32 +182,19 @@ export function stack(m: Mark | MarkDef, encoding: Encoding<string>): StackPrope
     return null;
   }
 
-  const dimensionChannel: 'x' | 'y' | 'theta' | 'radius' = getDimensionChannel(fieldChannel);
   const groupbyChannels: StackProperties['groupbyChannels'] = [];
   const groupbyFields: Set<FieldName> = new Set();
 
-  if (encoding[dimensionChannel]) {
-    const dimensionDef = encoding[dimensionChannel];
-    const dimensionField = isFieldDef(dimensionDef) ? vgField(dimensionDef, {}) : undefined;
-
-    if (dimensionField && dimensionField !== stackedField) {
-      // avoid grouping by the stacked field
-      groupbyChannels.push(dimensionChannel);
-      groupbyFields.add(dimensionField);
+  for (const channel of getDimensionChannels(fieldChannel, encoding)) {
+    const def = encoding[channel];
+    if (isFieldDef(def)) {
+      const field = vgField(def);
+      if (field && field !== stackedField) {
+        groupbyChannels.push(channel);
+        groupbyFields.add(field);
+      }
     }
   }
-
-  const dimensionOffsetChannel = dimensionChannel === 'x' ? 'xOffset' : 'yOffset';
-  const dimensionOffsetDef = encoding[dimensionOffsetChannel];
-  const dimensionOffsetField = isFieldDef(dimensionOffsetDef) ? vgField(dimensionOffsetDef, {}) : undefined;
-
-  if (dimensionOffsetField && dimensionOffsetField !== stackedField) {
-    // avoid grouping by the stacked field
-    groupbyChannels.push(dimensionOffsetChannel);
-    groupbyFields.add(dimensionOffsetField);
-  }
-
-  // If the dimension has offset, don't stack anymore
 
   // Should have grouping level of detail that is different from the dimension field
   const stackBy = NONPOSITION_CHANNELS.reduce((sc, channel) => {
