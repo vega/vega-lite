@@ -40,7 +40,7 @@ import {isSelectionParameter, SelectionParameter} from '../selection.js';
 import {LayoutSizeMixins, NormalizedUnitSpec} from '../spec/index.js';
 import {isFrameMixins} from '../spec/base.js';
 import {stack, StackProperties} from '../stack.js';
-import {keys} from '../util.js';
+import {accessWithDatumToUnescapedPath, keys, removePathFromField, replacePathInField} from '../util.js';
 import {VgData, VgLayout, VgMarkGroup} from '../vega.schema.js';
 import {assembleAxisSignals} from './axis/assemble.js';
 import {AxisInternalIndex} from './axis/component.js';
@@ -261,7 +261,6 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
     const domain = scale?.domain;
     const offset = xOffset || yOffset;
     const offsetEncoding = isFieldDef(offset) ? offset : undefined;
-    const orderFieldName = `_${field}_sort_index`;
 
     if (!order && Array.isArray(domain) && typeof field === 'string' && colorEncodingType === 'nominal') {
       // align grouped chart order with color domain
@@ -273,10 +272,12 @@ export class UnitModel extends ModelWithField<Encoding<string>> {
           return;
         }
 
-        const orderExpression = `indexof(${stringValue(domain)}, datum['${field}'])`;
+        const flatField = removePathFromField(field);
+        const orderExpression = `indexof(${stringValue(domain)}, ${accessWithDatumToUnescapedPath(flatField)})`;
         const sort = this.markDef?.orient === 'horizontal' ? 'ascending' : 'descending';
-        this.transforms.push({calculate: orderExpression, as: orderFieldName});
-        this.encoding.order = {field: orderFieldName, type: 'quantitative', sort};
+        // `as` is a plain column name while `field` is a path, so special characters are only escaped in the latter
+        this.transforms.push({calculate: orderExpression, as: `_${flatField}_sort_index`});
+        this.encoding.order = {field: `_${replacePathInField(field)}_sort_index`, type: 'quantitative', sort};
       }
     }
   }
