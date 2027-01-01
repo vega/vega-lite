@@ -3,6 +3,7 @@ import {FieldRefOption, isFieldDef, isValueDef, vgField} from '../../channeldef.
 import {DataSourceType} from '../../data.js';
 import {pathGroupingFields} from '../../encoding.js';
 import {AREA, BAR, LINE, Mark, TRAIL, isPathMark} from '../../mark.js';
+import {isContinuousToContinuous} from '../../scale.js';
 import {contains, getFirstDefined, isNullOrFalse, keys, omit, pick} from '../../util.js';
 import {VG_CORNERRADIUS_CHANNELS, VgCompare, VgEncodeEntry} from '../../vega.schema.js';
 import {getMarkConfig, getMarkPropOrConfig, getStyles, signalOrValueRef, sortParams} from '../common.js';
@@ -274,6 +275,14 @@ export function getSort(model: UnitModel): VgCompare {
     const dimensionChannel = markDef.orient === 'horizontal' ? 'y' : 'x';
     const dimensionChannelDef = encoding[dimensionChannel];
     if (isFieldDef(dimensionChannelDef)) {
+      if (dimensionChannel === 'y' && isContinuousToContinuous(model.getScaleType('y'))) {
+        const interpolate = getMarkPropOrConfig('interpolate', markDef, config);
+        if (interpolate === 'step-before' || interpolate === 'step-after') {
+          // Screen y increases downwards, reversing the meaning of before and after on a normal y scale.
+          // Imputed stack tuples carry the bin midpoint rather than the original bounds.
+          return {field: vgField(dimensionChannelDef, {expr: 'datum', binSuffix: stack?.impute ? 'mid' : undefined})};
+        }
+      }
       return {field: dimensionChannel};
     }
   }
