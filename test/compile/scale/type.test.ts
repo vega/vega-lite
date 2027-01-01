@@ -123,6 +123,13 @@ describe('compile/scale', () => {
           });
         });
 
+        it('should return band scale for ordinal and nominal theta on text marks', () => {
+          for (const type of [ORDINAL, NOMINAL]) {
+            expect(scaleType({}, THETA, {type}, 'text')).toEqual(ScaleType.BAND);
+            expect(scaleType({type: 'point'}, THETA, {type}, 'text')).toEqual(ScaleType.POINT);
+          }
+        });
+
         it('should return point scale for X,Y when mark is point', () => {
           [ORDINAL, NOMINAL].forEach((t) => {
             [X, Y].forEach((channel) => {
