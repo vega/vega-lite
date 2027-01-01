@@ -42,7 +42,7 @@
         },
         {
           "type": "formula",
-          "expr": "datum.b === null ? datum.imputed_b_value : datum.b",
+          "expr": "datum[\"b\"] === null ? datum[\"imputed_b_value\"] : datum[\"b\"]",
           "as": "b"
         }
       ]

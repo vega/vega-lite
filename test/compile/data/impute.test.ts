@@ -1,3 +1,4 @@
+import {parseExpression} from 'vega-expression';
 import {ImputeNode} from '../../../src/compile/data/impute.js';
 import {Transform} from '../../../src/transform.js';
 import {parseUnitModelWithScale} from '../../util.js';
@@ -52,7 +53,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.y === null ? datum.imputed_y_value : datum.y',
+          expr: 'datum["y"] === null ? datum["imputed_y_value"] : datum["y"]',
           as: 'y',
         },
       ]);
@@ -88,7 +89,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.y === null ? datum.imputed_y_value : datum.y',
+          expr: 'datum["y"] === null ? datum["imputed_y_value"] : datum["y"]',
           as: 'y',
         },
       ]);
@@ -124,10 +125,39 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.y === null ? datum.imputed_y_value : datum.y',
+          expr: 'datum["y"] === null ? datum["imputed_y_value"] : datum["y"]',
           as: 'y',
         },
       ]);
+    });
+
+    it('should support method with field names that are not valid identifiers', () => {
+      for (const [field, name] of [
+        ['my value', 'my value'],
+        ['my-value', 'my-value'],
+        ['a\\.b', 'a.b'],
+        ["it\\'s", "it's"],
+      ]) {
+        const impute = new ImputeNode(null, {impute: field, key: 'x', method: 'mean'});
+        const [, window, formula] = impute.assemble() as any;
+        expect(window.fields).toEqual([field]);
+        expect(window.as).toEqual([`imputed_${name}_value`]);
+        expect(formula).toEqual({
+          type: 'formula',
+          expr: `datum["${name}"] === null ? datum["imputed_${name}_value"] : datum["${name}"]`,
+          as: name,
+        });
+        expect(() => parseExpression(formula.expr)).not.toThrow();
+      }
+    });
+
+    it('should read nested fields by their path', () => {
+      const impute = new ImputeNode(null, {impute: 'a.b', key: 'x', method: 'mean'});
+      expect(impute.assemble()[2]).toEqual({
+        type: 'formula',
+        expr: 'datum["a"] && datum["a"]["b"] === null ? datum["imputed_a.b_value"] : datum["a"] && datum["a"]["b"]',
+        as: 'a.b',
+      });
     });
 
     it('should handle sequence keyvals without start', () => {
@@ -160,7 +190,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.y === null ? datum.imputed_y_value : datum.y',
+          expr: 'datum["y"] === null ? datum["imputed_y_value"] : datum["y"]',
           as: 'y',
         },
       ]);
@@ -196,7 +226,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.y === null ? datum.imputed_y_value : datum.y',
+          expr: 'datum["y"] === null ? datum["imputed_y_value"] : datum["y"]',
           as: 'y',
         },
       ]);
@@ -289,7 +319,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.variety === null ? datum.imputed_variety_value : datum.variety',
+          expr: 'datum["variety"] === null ? datum["imputed_variety_value"] : datum["variety"]',
           as: 'variety',
         },
       ]);
@@ -326,7 +356,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.variety === null ? datum.imputed_variety_value : datum.variety',
+          expr: 'datum["variety"] === null ? datum["imputed_variety_value"] : datum["variety"]',
           as: 'variety',
         },
       ]);
@@ -362,7 +392,7 @@ describe('compile/data/impute', () => {
         },
         {
           type: 'formula',
-          expr: 'datum.variety === null ? datum.imputed_variety_value : datum.variety',
+          expr: 'datum["variety"] === null ? datum["imputed_variety_value"] : datum["variety"]',
           as: 'variety',
         },
       ]);
