@@ -12,7 +12,6 @@ import {
   getSecondaryRangeChannel,
   isGeoPositionChannel,
   isScaleChannel,
-  isXorY,
 } from '../../channel.js';
 import {
   binRequiresRange,
@@ -30,7 +29,6 @@ import {Dict, duplicate, hash, keys, replacePathInField, setEqual} from '../../u
 import {isUnitModel, ModelWithField} from '../model.js';
 import {UnitModel} from '../unit.js';
 import {DataFlowNode} from './dataflow.js';
-import {isRectBasedMark} from '../../mark.js';
 import {OFFSETTED_RECT_END_SUFFIX, OFFSETTED_RECT_START_SUFFIX} from './timeunit.js';
 
 type Measures = Dict<Partial<Record<AggregateOp, {aliases: Set<string>; aggregateParam?: number}>>>;
@@ -46,11 +44,11 @@ function addDimension(dims: Set<string>, channel: Channel, fieldDef: FieldDef<st
     dims.add(vgField(fieldDef, {}));
     dims.add(vgField(fieldDef, {suffix: 'end'}));
 
-    const {mark, markDef, config} = model;
+    const {markDef, config} = model;
 
     const bandPosition = getBandPosition({fieldDef, markDef, config});
 
-    if (isRectBasedMark(mark) && bandPosition !== 0.5 && isXorY(channel)) {
+    if (model.hasRectBandOffset(channel, bandPosition)) {
       dims.add(vgField(fieldDef, {suffix: OFFSETTED_RECT_START_SUFFIX}));
       dims.add(vgField(fieldDef, {suffix: OFFSETTED_RECT_END_SUFFIX}));
     }
