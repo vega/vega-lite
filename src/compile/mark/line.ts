@@ -16,9 +16,12 @@ export const line: MarkCompiler = {
       }),
       ...encode.pointPosition('x', model, {defaultPos: 'mid'}),
       ...encode.pointPosition('y', model, {defaultPos: 'mid'}),
-      ...encode.nonPosition('size', model, {
-        vgChannel: 'strokeWidth', // VL's line size is strokeWidth
-      }),
+      // an explicit strokeWidth encoding takes precedence over size
+      ...(model.encoding.strokeWidth
+        ? {}
+        : encode.nonPosition('size', model, {
+            vgChannel: 'strokeWidth', // VL's line size is strokeWidth
+          })),
       ...encode.defined(model),
     };
   },
