@@ -58,6 +58,19 @@ describe('compile/data/aggregate', () => {
   });
 
   describe('makeFromEncoding', () => {
+    it('aggregates a field named constructor', () => {
+      const model = parseUnitModel({
+        mark: 'point',
+        encoding: {y: {aggregate: 'sum', field: 'constructor', type: 'quantitative'}},
+      });
+
+      expect(AggregateNode.makeFromEncoding(null, model).assemble()).toMatchObject({
+        ops: ['sum'],
+        fields: ['constructor'],
+        as: ['sum_constructor'],
+      });
+    });
+
     it('should produce the correct summary component for sum(Acceleration) and count(*)', () => {
       const model = parseUnitModel({
         mark: 'point',
@@ -312,6 +325,20 @@ describe('compile/data/aggregate', () => {
   });
 
   describe('makeFromTransform', () => {
+    it('keeps a field named toString when merging into a cloned aggregate', () => {
+      const parent = AggregateNode.makeFromTransform(null, {aggregate: [{op: 'count', as: 'n'}]}).clone();
+      const child = AggregateNode.makeFromTransform(null, {
+        aggregate: [{op: 'mean', field: 'toString', as: 'average'}],
+      });
+
+      expect(parent.merge(child)).toBe(true);
+      expect(parent.assemble()).toMatchObject({
+        ops: ['count', 'mean'],
+        fields: [null, 'toString'],
+        as: ['n', 'average'],
+      });
+    });
+
     it('should produce the correct summary component from transform array', () => {
       const t: AggregateTransform = {
         aggregate: [

@@ -1,4 +1,5 @@
 import {AggregateOp, AggregateTransform as VgAggregateTransform} from 'vega';
+import {hasOwnProperty} from 'vega-util';
 import {
   getAggregateOp,
   getAggregateParam,
@@ -75,7 +76,7 @@ function mergeMeasures(parentMeasures: Measures, childMeasures: Measures) {
     // when we merge a measure, we either have to add an aggregation operator or even a new field
     const ops = childMeasures[field];
     for (const op of keys(ops)) {
-      if (field in parentMeasures) {
+      if (hasOwnProperty(parentMeasures, field)) {
         // add operator to existing measure field
         const parentAggregateParam = parentMeasures[field][op]?.aggregateParam;
         const childAggregateParam = ops[op].aggregateParam;
@@ -128,7 +129,7 @@ export class AggregateNode extends DataFlowNode {
       }
     });
 
-    const meas: Measures = {};
+    const meas: Measures = Object.create(null);
     const dims = new Set<string>();
 
     if (!isAggregate) {
@@ -180,7 +181,7 @@ export class AggregateNode extends DataFlowNode {
 
   public static makeFromTransform(parent: DataFlowNode, t: AggregateTransform): AggregateNode {
     const dims = new Set<string>();
-    const meas: Measures = {};
+    const meas: Measures = Object.create(null);
 
     for (const s of t.aggregate) {
       const {op, field, as} = s;
