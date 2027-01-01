@@ -28,6 +28,10 @@
           "as": "bLabel"
         },
         {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"cx\"]) || (isString(datum[\"cx\"]) && trim(datum[\"cx\"]) !== '')) && abs(datum[\"cx\"]) <= 180 && (isNumber(datum[\"cy\"]) || (isString(datum[\"cy\"]) && trim(datum[\"cy\"]) !== '')) && abs(datum[\"cy\"]) <= 90"
+        },
+        {
           "type": "geojson",
           "fields": ["cx", "cy"],
           "signal": "layer_1_geojson_0"

@@ -1,19 +1,19 @@
 import {Transforms as VgTransform, Vector2} from 'vega';
 import {isString} from 'vega-util';
 import {GeoPositionChannel, LATITUDE, LATITUDE2, LONGITUDE, LONGITUDE2, SHAPE} from '../../channel.js';
-import {getFieldOrDatumDef, isDatumDef, isFieldDef, isValueDef} from '../../channeldef.js';
 import {GEOJSON} from '../../type.js';
 import {duplicate, hash} from '../../util.js';
 import {VgExprRef} from '../../vega.schema.js';
 import {UnitModel} from '../unit.js';
 import {DataFlowNode} from './dataflow.js';
+import {geoFields} from './geoposition.js';
 
 export class GeoJSONNode extends DataFlowNode {
   public clone() {
     return new GeoJSONNode(null, duplicate(this.fields), this.geojson, this.signal);
   }
 
-  public static parseAll(parent: DataFlowNode, model: UnitModel): DataFlowNode {
+  public static parseAll(parent: DataFlowNode, model: UnitModel, fields = geoFields(model)): DataFlowNode {
     if (model.component.projection && !model.component.projection.isFit) {
       return parent;
     }
@@ -24,16 +24,7 @@ export class GeoJSONNode extends DataFlowNode {
       [LONGITUDE, LATITUDE],
       [LONGITUDE2, LATITUDE2],
     ] as Vector2<GeoPositionChannel>[]) {
-      const pair = coordinates.map((channel) => {
-        const def = getFieldOrDatumDef(model.encoding[channel]);
-        return isFieldDef(def)
-          ? def.field
-          : isDatumDef(def)
-            ? {expr: `${def.datum}`}
-            : isValueDef(def)
-              ? {expr: `${def['value']}`}
-              : undefined;
-      }) as [GeoPositionChannel, GeoPositionChannel];
+      const pair = coordinates.map((channel) => fields[channel]) as Vector2<string | VgExprRef>;
 
       if (pair[0] || pair[1]) {
         parent = new GeoJSONNode(parent, pair, null, model.getName(`geojson_${geoJsonCounter++}`));

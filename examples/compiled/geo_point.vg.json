@@ -12,6 +12,10 @@
       "format": {"type": "csv"},
       "transform": [
         {
+          "type": "filter",
+          "expr": "(isNumber(datum[\"longitude\"]) || (isString(datum[\"longitude\"]) && trim(datum[\"longitude\"]) !== '')) && abs(datum[\"longitude\"]) <= 180 && (isNumber(datum[\"latitude\"]) || (isString(datum[\"latitude\"]) && trim(datum[\"latitude\"]) !== '')) && abs(datum[\"latitude\"]) <= 90"
+        },
+        {
           "type": "geojson",
           "fields": ["longitude", "latitude"],
           "signal": "geojson_0"
