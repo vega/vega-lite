@@ -696,6 +696,10 @@ footer .edit-page {
 }
 
 /* Code Examples */
+.example-view {
+  overflow-x: auto;
+}
+
 .example {
   display: flex;
   align-items: stretch;
@@ -972,4 +976,9 @@ kbd {
   .highlight {
     overflow-x: auto;
   }
+}
+
+.example-view[tabindex="0"]:focus-visible {
+  outline: 2px solid #285a90;
+  outline-offset: -2px;
 }
