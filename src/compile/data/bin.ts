@@ -5,7 +5,7 @@ import {ExtendedChannel} from '../../channel.js';
 import {binRequiresRange, FieldName, isTypedFieldDef, normalizeBin, TypedFieldDef, vgField} from '../../channeldef.js';
 import {Config} from '../../config.js';
 import {BinTransform} from '../../transform.js';
-import {Dict, duplicate, hash, isEmpty, keys, replacePathInField, unique, vals} from '../../util.js';
+import {Dict, duplicate, fieldIntersection, hash, isEmpty, keys, replacePathInField, unique, vals} from '../../util.js';
 import {binFormatExpression} from '../format.js';
 import {isUnitModel, Model, ModelWithField} from '../model.js';
 import {parseSelectionExtent} from '../selection/parse.js';
@@ -146,6 +146,44 @@ export class BinNode extends DataFlowNode {
     return new BinNode(parent, {
       [key]: binComponent,
     });
+  }
+
+  /**
+   * Move each bin that depends on a layer transform to right after the last transform that produces its field.
+   * Other bins stay in place, so that layers can share them regardless of their filters.
+   *
+   * @returns The new end of the chain that ended in `head`.
+   */
+  public deferDependentBins(head: DataFlowNode, transformNodes: readonly DataFlowNode[]): DataFlowNode {
+    for (const node of [...transformNodes].reverse()) {
+      const deferred: Dict<BinComponent> = {};
+      for (const key of keys(this.bins)) {
+        const bin = this.bins[key];
+        if (fieldIntersection(node.producedFields(), new Set([bin.field]))) {
+          deferred[key] = bin;
+          delete this.bins[key];
+        }
+      }
+      if (isEmpty(deferred)) {
+        continue;
+      }
+
+      // The transforms form a chain, so a node has at most one child here.
+      const [next] = node.children;
+      if (next) {
+        node.removeChild(next);
+      }
+      const binNode = new BinNode(node, deferred);
+      if (next) {
+        next.parent = binNode;
+      } else {
+        head = binNode;
+      }
+    }
+    if (isEmpty(this.bins)) {
+      this.remove();
+    }
+    return head;
   }
 
   /**
