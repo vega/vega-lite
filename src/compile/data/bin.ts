@@ -158,6 +158,11 @@ export class BinNode extends DataFlowNode {
         renameSignal(other.bins[key].signal, this.bins[key].signal);
         // Ensure that we don't have duplicate names for signal pairs
         this.bins[key].as = unique([...this.bins[key].as, ...other.bins[key].as], hash);
+        if (!this.bins[key].formula) {
+          // Only discrete bins have a range formula
+          this.bins[key].formula = other.bins[key].formula;
+          this.bins[key].formulaAs = other.bins[key].formulaAs;
+        }
       } else {
         this.bins[key] = other.bins[key];
       }
