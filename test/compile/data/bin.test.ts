@@ -461,6 +461,23 @@ describe('compile/data/bin', () => {
       expect(transforms[2]).toEqual({type: 'formula', expr: 'datum["foo_end"]', as: 'bar_end'});
     });
 
+    it('should keep the range formula of either node when merging', () => {
+      const bin = {bin: {}, field: 'foo', as: [['foo', 'foo_end']] as [string, string][]};
+      const range = {formula: 'datum.foo + "-" + datum.foo_end', formulaAs: 'foo_range'};
+
+      for (const [a, b] of [
+        [{...bin}, {...bin, ...range}],
+        [{...bin, ...range}, {...bin}],
+      ]) {
+        const parent = new PlaceholderDataFlowNode(null);
+        const binNodeA = new BinNode(parent, {foo: a});
+        binNodeA.merge(new BinNode(parent, {foo: b}), () => {
+          /* do nothing */
+        });
+        expect(binNodeA.assemble()).toContainEqual({type: 'formula', expr: range.formula, as: range.formulaAs});
+      }
+    });
+
     it('should resassign children of BinNode when merging', () => {
       const parent = new PlaceholderDataFlowNode(null);
       const binNodeA = new BinNode(parent, {foo: {bin: {}, field: 'foo', as: [['foo', 'foo_end']]}});
